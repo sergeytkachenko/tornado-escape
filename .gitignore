@@ -1,0 +1,14 @@
+# Зібрані файли місця: їх створюють build.py і build_test.py
+*.rbxlx
+*.rbxl
+*.rbxlx.lock
+*.rbxl.lock
+
+# Python
+__pycache__/
+*.pyc
+
+# Тимчасове
+*.bak
+.DS_Store
+Thumbs.db

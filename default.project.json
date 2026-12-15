@@ -1,0 +1,20 @@
+{
+  "name": "TornadoEscape",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": { "Config": { "$path": "src/Config.luau" } },
+    "ServerScriptService": {
+      "GameManager": { "$path": "src/GameManager.server.luau" },
+      "Admin": { "$path": "src/Admin.server.luau" }
+    },
+    "StarterPlayer": { "$properties": { "EnableMouseLockOption": false }, "StarterPlayerScripts": {
+      "ShiftLock": { "$path": "src/ShiftLock.client.luau" },
+      "TreadmillFX": { "$path": "src/TreadmillFX.client.luau" },
+      "Shop": { "$path": "src/Shop.client.luau" },
+      "Fly": { "$path": "src/Fly.client.luau" },
+      "HUD": { "$path": "src/HUD.client.luau" },
+      "TornadoFX": { "$path": "src/TornadoFX.client.luau" }
+    } },
+    "Workspace": { "$properties": { "StreamingEnabled": false } }
+  }
+}
