@@ -17,6 +17,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
+import uuid
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -64,27 +65,59 @@ def call(method, url, body=None, content_type=None, need_key=True, timeout=120):
         die(f"{method} {url.split('?')[0]} -> немає зв'язку: {e.reason}")
 
 
-def upload(path, version_type):
+def upload(path, published):
+    """Завантажити файл місця через Assets API. Повертає номер нової версії."""
     data = Path(path).read_bytes()
     for word in (b"SelfTest", b"TestCmd", b"TEST BUILD", b"TestAdmin"):
         if word in data:
             die(f"у файлі {path} є тестовий код ({word.decode()}). Тестову збірку публікувати не можна.")
-    url = f"{API}/universes/v1/{UNIVERSE}/places/{PLACE}/versions?versionType={version_type}"
-    result = call("POST", url, body=data, content_type="application/xml", timeout=300)
-    version = result.get("versionNumber")
+
+    boundary = "----tornado" + uuid.uuid4().hex
+    request = json.dumps({"assetId": PLACE, "assetType": "Place", "published": bool(published)})
+    body = b"".join([
+        f"--{boundary}\r\n".encode(),
+        b'Content-Disposition: form-data; name="request"\r\n\r\n',
+        request.encode("utf-8"), b"\r\n",
+        f"--{boundary}\r\n".encode(),
+        b'Content-Disposition: form-data; name="fileContent"; filename="place.rbxlx"\r\n',
+        b"Content-Type: application/xml\r\n\r\n",
+        data, b"\r\n",
+        f"--{boundary}--\r\n".encode(),
+    ])
+    started = call("PATCH", f"{API}/assets/v1/assets/{PLACE}", body=body,
+                   content_type=f"multipart/form-data; boundary={boundary}", timeout=300)
+    operation = started.get("path")
+    if not operation:
+        die(f"Roblox не повернув операцію: {json.dumps(started)[:300]}")
+
+    # Roblox обробляє файл не одразу: чекаємо, поки операція завершиться
+    deadline = time.time() + 300
+    status = started
+    while not status.get("done"):
+        if time.time() > deadline:
+            die("Roblox не обробив файл місця за 5 хвилин")
+        time.sleep(3)
+        status = call("GET", f"{API}/assets/v1/{operation}")
+    if status.get("error"):
+        error = status["error"]
+        die(f"Roblox відхилив файл місця: {error.get('code', '')} {error.get('message', '')}")
+    response = status.get("response") or {}
+    version = response.get("revisionId")
     if not version:
-        die(f"Roblox не повернув номер версії: {json.dumps(result)[:300]}")
+        die(f"Roblox не повернув номер версії: {json.dumps(status)[:300]}")
+    if bool(response.get("isPublished")) != bool(published):
+        die(f"Roblox каже isPublished={response.get('isPublished')}, а мало бути {bool(published)}")
     return int(version)
 
 
 def cmd_save(path):
-    version = upload(path, "Saved")
+    version = upload(path, False)
     print(f"Збережено версію {version} (не опубліковано)")
     output("version", version)
 
 
 def cmd_publish(path):
-    version = upload(path, "Published")
+    version = upload(path, True)
     print(f"Опубліковано версію {version}")
     output("version", version)
 
