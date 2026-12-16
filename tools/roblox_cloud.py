@@ -4,13 +4,12 @@
     python tools/roblox_cloud.py save TornadoEscape.rbxl       # зберегти, не публікуючи
     python tools/roblox_cloud.py smoke 18                      # хмарний тест версії 18
     python tools/roblox_cloud.py publish TornadoEscape.rbxl    # опублікувати
-    python tools/roblox_cloud.py verify                        # чи бачить Roblox оновлення
+    python tools/roblox_cloud.py verify                        # що Roblox знає про гру (довідка)
     python tools/roblox_cloud.py smoke-script                  # показати скрипт хмарного тесту
 
 Ключ береться зі змінної середовища ROBLOX_API_KEY і ніде не друкується.
 ID гри й місця лежать у factory/roblox.json.
 """
-import datetime
 import json
 import os
 import sys
@@ -179,19 +178,17 @@ def cmd_smoke(version):
 
 
 def cmd_verify():
+    """Показати, що Roblox знає про гру. Це довідка, а не перевірка публікації.
+
+    Поле updated міняється, коли в місці з'являється нова збережена версія, а не коли її публікують,
+    тому судити за ним про публікацію не можна. Що версію опубліковано, підтверджує сама операція
+    завантаження: upload() зупиняється, якщо Roblox не повернув isPublished=true.
+    """
     data = call("GET", f"https://games.roblox.com/v1/games?universeIds={UNIVERSE}", need_key=False)
     game = (data.get("data") or [{}])[0]
-    updated = game.get("updated", "")
     print(f"Гра: {game.get('name')}")
-    print(f"Оновлено: {updated}, відвідувань: {game.get('visits')}, зараз грають: {game.get('playing')}")
-    try:
-        when = datetime.datetime.fromisoformat(updated.replace("Z", "+00:00")[:19] + "+00:00")
-    except ValueError:
-        die("не вдалося прочитати час оновлення")
-    age = (datetime.datetime.now(datetime.timezone.utc) - when).total_seconds()
-    if age > 900:
-        die(f"Roblox показує оновлення {int(age / 60)} хв тому. Публікація не дійшла?")
-    print(f"Публікація дійшла ({int(age)} с тому)")
+    print(f"Місце востаннє змінювалось: {game.get('updated')}")
+    print(f"Відвідувань: {game.get('visits')}, зараз грають: {game.get('playing')}, у вподобаних: {game.get('favoritedCount')}")
 
 
 def main():

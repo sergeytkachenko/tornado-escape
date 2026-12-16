@@ -83,11 +83,10 @@ jobs:
         if: steps.plan.outputs.go == 'yes' && env.MODE != 'check'
         run: python tools/roblox_cloud.py publish TornadoEscape.rbxl
 
-      - name: Чи дійшла публікація
+      - name: Що Roblox знає про гру
         if: steps.publish.outcome == 'success'
-        run: |
-          sleep 20
-          python tools/roblox_cloud.py verify
+        continue-on-error: true
+        run: python tools/roblox_cloud.py verify
 
       - name: Тег версії
         if: steps.publish.outcome == 'success'
@@ -96,8 +95,13 @@ jobs:
           tag="v${{ steps.publish.outputs.version }}"
           git config user.name "tornado-factory"
           git config user.email "tornado-factory@users.noreply.github.com"
-          git tag -a "$tag" -m "Опубліковано в Roblox як $tag"
-          git push origin "$tag"
+          # Однаковий вміст Roblox не зберігає вдруге й повертає той самий номер версії
+          if git rev-parse --verify --quiet "refs/tags/$tag" >/dev/null; then
+            echo "Тег $tag уже є: вміст місця не змінився"
+          else
+            git tag -a "$tag" -m "Опубліковано в Roblox як $tag"
+            git push origin "$tag"
+          fi
           {
             echo "### Опубліковано $tag"
             echo "Коміт: $(git log -1 --format='%h %s')"

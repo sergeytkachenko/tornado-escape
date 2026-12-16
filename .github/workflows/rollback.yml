@@ -46,9 +46,8 @@ jobs:
           rojo build default.project.json --output TornadoEscape.rbxl
       - name: Опублікувати
         run: python tools/roblox_cloud.py publish TornadoEscape.rbxl
-      - name: Чи дійшла публікація
+      - name: Підсумок
         run: |
-          sleep 20
-          python tools/roblox_cloud.py verify
+          python tools/roblox_cloud.py verify || true
           echo "### Відкат до $TAG опубліковано" >> "$GITHUB_STEP_SUMMARY"
           echo "Тепер поставте фабрику на паузу й виправте main." >> "$GITHUB_STEP_SUMMARY"
