@@ -906,6 +906,7 @@ local function saveData(p)
 			rebirths = s.rebirths.Value,
 			dailyDay = s.dailyDay,
 			dailyStreak = s.dailyStreak,
+			tutorialDone = s.tutorialDone,
 		})
 		if topStore then
 			topStore:SetAsync(tostring(p.UserId), s.totalCups.Value)
@@ -1291,6 +1292,9 @@ local function onPlayerAdded(p)
 	if not p.Parent then
 		return
 	end
+	-- Новачок бачить підказку. Хто вже грав (є кубки, швидкість чи переродження), тому вона не потрібна.
+	local tutorialDone = type(data) == "table"
+		and (data.tutorialDone == true or totalCups.Value > 0 or speed.Value >= 1000 or rebirths.Value > 0)
 
 	local s = {
 		speed = speed,
@@ -1305,8 +1309,11 @@ local function onPlayerAdded(p)
 		dailyDay = dailyDay,
 		dailyStreak = dailyStreak,
 		canSave = loaded,
+		tutorialDone = tutorialDone,
+		trainTicks = 0,
 	}
 	stats[p] = s
+	p:SetAttribute("TutorialStep", if tutorialDone then 0 else 1)
 	totalCups.Parent = p
 	rebirths.Parent = p
 	leaderstats.Parent = p
@@ -1420,6 +1427,9 @@ local treadmills = {}
 local function makeTreadmill(x, z, world, railColor)
 	local model = Instance.new("Model")
 	model.Name = "Treadmill"
+	if world then
+		model:SetAttribute("World", world.id) -- стрілка для новачка веде лише до звичайних доріжок
+	end
 	model.Parent = treadmillFolder
 
 	part({
@@ -1553,6 +1563,47 @@ end
 
 local lockNotice = setmetatable({}, { __mode = "k" }) -- щоб не засипати гравця підказками про закритий світ
 
+----------------------------------------------------------------------
+-- Підказка новачку. Крок веде сервер в атрибуті TutorialStep, а HUD лише показує текст і стрілку:
+-- 1 — іди на бігову доріжку, 2 — тренуйся, 3 — тікай у забігу, 4 — магазин, 0 — навчання пройдено
+----------------------------------------------------------------------
+local TUTORIAL_TRAIN_TICKS = 12 -- скільки тактів по RUN_TICK треба простояти на доріжці (6 секунд)
+
+local function setTutorialStep(p, step)
+	if p:GetAttribute("TutorialStep") ~= step then
+		p:SetAttribute("TutorialStep", step)
+	end
+end
+
+local function tutorialTrain(p, s, training)
+	local step = p:GetAttribute("TutorialStep")
+	if step ~= 1 and step ~= 2 then
+		return
+	end
+	if training then
+		s.trainTicks += 1
+		p:SetAttribute("TutorialProgress", math.min(1, s.trainTicks / TUTORIAL_TRAIN_TICKS))
+		setTutorialStep(p, if s.trainTicks >= TUTORIAL_TRAIN_TICKS then 3 else 2)
+	elseif step == 2 then
+		setTutorialStep(p, 1)
+	end
+end
+
+-- Перший забіг після тренування (втік чи спіймали) завершує навчання
+local function tutorialRaced(p)
+	local s = stats[p]
+	if not s or p:GetAttribute("TutorialStep") ~= 3 then
+		return
+	end
+	s.tutorialDone = true
+	setTutorialStep(p, 4)
+	task.delay(14, function()
+		if p.Parent and p:GetAttribute("TutorialStep") == 4 then
+			setTutorialStep(p, 0)
+		end
+	end)
+end
+
 -- Приріст швидкості: на біговій доріжці досить просто стояти, за звичайний біг дається трохи
 task.spawn(function()
 	while true do
@@ -1566,6 +1617,7 @@ task.spawn(function()
 			if hum and root and hum.Health > 0 and participants[p] ~= "dead" then
 				local v = root.AssemblyLinearVelocity
 				local tm = findTreadmill(root.Position)
+				local training = false
 				if tm then
 					-- Іти не треба: стрічка лише намальована рухомою і гравця не зносить
 					wanted[tm] = math.max(wanted[tm] or 0, hum.WalkSpeed)
@@ -1583,9 +1635,13 @@ task.spawn(function()
 						end
 					else
 						earned[tm] = addSpeed(p, Config.TREADMILL_GAIN * (world and world.mult or 1))
+						training = true
 					end
 				elseif Vector3.new(v.X, 0, v.Z).Magnitude > 4 then
 					addSpeed(p, Config.RUN_GAIN)
+				end
+				if not s.tutorialDone then
+					tutorialTrain(p, s, training)
 				end
 				local onTreadmill = tm ~= nil
 				if p:GetAttribute("OnTreadmill") ~= onTreadmill then
@@ -1869,6 +1925,7 @@ local function catchPlayer(p, hum, root)
 	flungEvent:FireClient(p, Vector3.new(math.random(-70, 70), 170, math.random(-30, 60)))
 	sfxEvent:FireClient(p, "caught")
 	notifyEvent:FireClient(p, ("Торнадо наздогнав! +%d ⚡ за %d м"):format(bonus, dist), Color3.fromRGB(255, 90, 90))
+	tutorialRaced(p)
 	task.delay(2, function()
 		if hum.Parent and hum.Health > 0 then
 			hum.Health = 0
@@ -1892,6 +1949,7 @@ local function finishPlayer(p)
 		("🏆 Ти втік від торнадо! +%d 🏆, +%d ⚡"):format(cupsGain, bonus),
 		Color3.fromRGB(255, 215, 60)
 	)
+	tutorialRaced(p)
 	task.delay(1.5, function()
 		if p.Parent then
 			teleport(p, lobbyPos())

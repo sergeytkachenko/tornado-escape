@@ -1,4 +1,4 @@
--- HUD: статус раунду, швидкість, відстань до торнадо, тряска камери, відкидання
+-- HUD: статус раунду, швидкість, відстань до торнадо, тряска камери, відкидання, підказка новачку
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -191,3 +191,221 @@ RunService:BindToRenderStep("TornadoHUD", Enum.RenderPriority.Camera.Value + 1, 
 		dangerLabel.Visible = false
 	end
 end)
+
+----------------------------------------------------------------------
+-- Підказка новачку. Крок веде сервер (атрибут TutorialStep: 1 — іди на доріжку, 2 — тренуйся,
+-- 3 — тікай у забігу, 4 — магазин, 0 — пройдено). Тут лише картка з текстом і стрілка до доріжки.
+----------------------------------------------------------------------
+do
+	local UserInputService = game:GetService("UserInputService")
+
+	local card = Instance.new("Frame")
+	card.Name = "Tutorial"
+	card.AnchorPoint = Vector2.new(0.5, 1)
+	card.Position = UDim2.new(0.5, 0, 1, -82)
+	card.Size = UDim2.new(0.56, 0, 0, 76)
+	card.BackgroundColor3 = Color3.fromRGB(255, 214, 64)
+	card.Visible = false
+	card.Parent = gui
+	local cardCorner = Instance.new("UICorner")
+	cardCorner.CornerRadius = UDim.new(0, 14)
+	cardCorner.Parent = card
+	local cardStroke = Instance.new("UIStroke")
+	cardStroke.Color = Color3.new(1, 1, 1)
+	cardStroke.Thickness = 3
+	cardStroke.Parent = card
+
+	local text = Instance.new("TextLabel")
+	text.Name = "Text"
+	text.Position = UDim2.new(0, 12, 0, 5)
+	text.Size = UDim2.new(1, -56, 1, -22)
+	text.BackgroundTransparency = 1
+	text.TextColor3 = Color3.fromRGB(30, 30, 40)
+	text.Font = Enum.Font.GothamBold
+	text.TextScaled = true
+	text.TextWrapped = true
+	text.Parent = card
+	local textLimit = Instance.new("UITextSizeConstraint")
+	textLimit.MaxTextSize = 26
+	textLimit.Parent = text
+
+	local bar = Instance.new("Frame")
+	bar.Name = "Bar"
+	bar.Position = UDim2.new(0, 12, 1, -13)
+	bar.Size = UDim2.new(1, -24, 0, 8)
+	bar.BackgroundColor3 = Color3.fromRGB(60, 50, 10)
+	bar.BackgroundTransparency = 0.7
+	bar.BorderSizePixel = 0
+	bar.Parent = card
+	local barCorner = Instance.new("UICorner")
+	barCorner.CornerRadius = UDim.new(1, 0)
+	barCorner.Parent = bar
+	local fill = Instance.new("Frame")
+	fill.Name = "Fill"
+	fill.Size = UDim2.fromScale(0, 1)
+	fill.BackgroundColor3 = Color3.fromRGB(30, 160, 80)
+	fill.BorderSizePixel = 0
+	fill.Parent = bar
+	local fillCorner = Instance.new("UICorner")
+	fillCorner.CornerRadius = UDim.new(1, 0)
+	fillCorner.Parent = fill
+
+	-- Хрестик ховає підказку до кінця цього відвідування гри
+	local hidden = false
+	local close = Instance.new("TextButton")
+	close.Name = "Close"
+	close.AnchorPoint = Vector2.new(1, 0)
+	close.Position = UDim2.new(1, -6, 0, 6)
+	close.Size = UDim2.fromOffset(34, 34)
+	close.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
+	close.BackgroundTransparency = 0.2
+	close.TextColor3 = Color3.new(1, 1, 1)
+	close.Font = Enum.Font.GothamBold
+	close.TextSize = 20
+	close.Text = "✕"
+	close.Parent = card
+	local closeCorner = Instance.new("UICorner")
+	closeCorner.CornerRadius = UDim.new(1, 0)
+	closeCorner.Parent = close
+	close.Activated:Connect(function()
+		hidden = true
+	end)
+
+	-- Стрілка: жовтий промінь від гравця до найближчої звичайної доріжки й напис над нею
+	local beam, from, to, marker
+
+	local function clearArrow()
+		if beam then
+			beam:Destroy()
+		end
+		if from then
+			from:Destroy()
+		end
+		if to then
+			to:Destroy()
+		end
+		if marker then
+			marker:Destroy()
+		end
+		beam, from, to, marker = nil, nil, nil, nil
+	end
+
+	local function nearestTreadmill(position)
+		local map = workspace:FindFirstChild("Map")
+		local folder = map and map:FindFirstChild("Treadmills")
+		local best, bestDist
+		for _, model in (folder and folder:GetChildren() or {}) do
+			local belt = model:FindFirstChild("Belt")
+			if belt and model:GetAttribute("World") == nil then
+				local dist = (belt.Position - position).Magnitude
+				if not bestDist or dist < bestDist then
+					best, bestDist = belt, dist
+				end
+			end
+		end
+		return best
+	end
+
+	local function pointArrow(root)
+		local belt = nearestTreadmill(root.Position)
+		if not belt then
+			clearArrow()
+			return
+		end
+		if beam and from and from.Parent == root and to and to.Parent == belt then
+			return
+		end
+		clearArrow()
+		from = Instance.new("Attachment")
+		from.Name = "TutorialFrom"
+		from.Position = Vector3.new(0, -2, 0)
+		from.Parent = root
+		to = Instance.new("Attachment")
+		to.Name = "TutorialTo"
+		to.Position = Vector3.new(0, 1.5, 0)
+		to.Parent = belt
+		beam = Instance.new("Beam")
+		beam.Name = "TutorialArrow"
+		beam.Attachment0 = from
+		beam.Attachment1 = to
+		beam.Width0 = 1.4
+		beam.Width1 = 2.2
+		beam.FaceCamera = true
+		beam.LightEmission = 1
+		beam.Color = ColorSequence.new(Color3.fromRGB(255, 230, 60))
+		beam.Transparency = NumberSequence.new(0.2)
+		beam.Parent = belt
+		marker = Instance.new("BillboardGui")
+		marker.Name = "TutorialMarker"
+		marker.Adornee = belt
+		marker.Size = UDim2.fromScale(13, 3.2)
+		marker.StudsOffset = Vector3.new(0, 10, 0)
+		marker.AlwaysOnTop = true
+		marker.ResetOnSpawn = false
+		local label = Instance.new("TextLabel")
+		label.Size = UDim2.fromScale(1, 1)
+		label.BackgroundTransparency = 1
+		label.TextColor3 = Color3.fromRGB(255, 230, 60)
+		label.TextStrokeTransparency = 0
+		label.Font = Enum.Font.GothamBold
+		label.TextScaled = true
+		label.Text = "⬇ СТАНЬ СЮДИ ⬇"
+		label.Parent = marker
+		marker.Parent = player:WaitForChild("PlayerGui")
+	end
+
+	local keyboard = UserInputService.KeyboardEnabled and not UserInputService.TouchEnabled
+	local RUN_HINT = if keyboard
+		then "🏃 Біжи вперед і тікай від торнадо! Пробіл — стрибок через перешкоди"
+		else "🏃 Біжи вперед і тікай від торнадо! Перестрибуй перешкоди"
+
+	task.spawn(function()
+		while true do
+			local step = player:GetAttribute("TutorialStep")
+			if step == 0 then
+				break -- навчання пройдено або гравець не новачок
+			end
+			local char = player.Character
+			local root = char and char:FindFirstChild("HumanoidRootPart")
+			local message
+			local wantArrow, wantBar = false, false
+			if step and root and not hidden then
+				local tornado = workspace:FindFirstChild("Tornado")
+				local racing = tornado ~= nil
+					and tornado:FindFirstChild("Core") ~= nil
+					and root.Position.Z > Config.START_Z - 150
+				if step == 4 then
+					message = "🛒 За кубки 🏆 купуй сліди й улюбленців у магазині! Більше тренуйся — швидше бігатимеш"
+				elseif racing then
+					message = RUN_HINT
+				elseif step == 1 then
+					message = "👟 Біжи до бігової доріжки і стань на неї!"
+					wantArrow = true
+				elseif step == 2 then
+					message = "⚡ Молодець! Стій тут — швидкість росте сама"
+					wantBar = true
+				elseif player:GetAttribute("OnTreadmill") then
+					message = "🌪️ Тепер ти швидший! Зійди з доріжки й чекай забігу"
+				else
+					message = "🌪️ Чекай забігу. Коли почнеться — тікай від торнадо до фінішу 🏁"
+				end
+			end
+			if message then
+				text.Text = message
+				bar.Visible = wantBar
+				fill.Size = UDim2.fromScale(player:GetAttribute("TutorialProgress") or 0, 1)
+				card.Visible = true
+			else
+				card.Visible = false
+			end
+			if wantArrow then
+				pointArrow(root)
+			else
+				clearArrow()
+			end
+			task.wait(0.25)
+		end
+		clearArrow()
+		card:Destroy()
+	end)
+end
