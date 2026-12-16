@@ -110,19 +110,26 @@ def upload(path, published):
     version = response.get("revisionId")
     if not version:
         die(f"Roblox не повернув номер версії: {json.dumps(status)[:300]}")
-    if bool(response.get("isPublished")) != bool(published):
-        die(f"Roblox каже isPublished={response.get('isPublished')}, а мало бути {bool(published)}")
-    return int(version)
+    is_published = bool(response.get("isPublished"))
+    if published and not is_published:
+        die(f"Roblox не підтвердив публікацію версії {version} (isPublished={response.get('isPublished')})")
+    # Однаковий вміст Roblox не зберігає вдруге: на запит «зберегти» він може повернути версію,
+    # яка вже опублікована. Це не помилка, просто публікувати нема чого нового.
+    return int(version), is_published
 
 
 def cmd_save(path):
-    version = upload(path, False)
-    print(f"Збережено версію {version} (не опубліковано)")
+    version, is_published = upload(path, False)
+    if is_published:
+        print(f"Такий самий вміст уже опубліковано як версію {version}: нової версії Roblox не створив")
+    else:
+        print(f"Збережено версію {version} (не опубліковано)")
     output("version", version)
+    output("already_published", "yes" if is_published else "no")
 
 
 def cmd_publish(path):
-    version = upload(path, True)
+    version, _ = upload(path, True)
     print(f"Опубліковано версію {version}")
     output("version", version)
 
