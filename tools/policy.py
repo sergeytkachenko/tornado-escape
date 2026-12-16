@@ -50,6 +50,15 @@ RISKY = [
 ]
 
 
+# Функції, будь-яка зміна всередині яких робить зміну великою
+RISKY_FUNCTIONS = [
+    (r"\b(saveData|loadData|initQuests)\b", "збереження й читання даних гравця"),
+    (r"\bonPlayerAdded\b", "вхід гравця"),
+    (r"\btryBuy\b|OnServerInvoke", "покупки в магазині"),
+    (r"OnServerEvent", "прийом повідомлень від клієнта"),
+]
+
+
 def git(*args):
     return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, check=True).stdout
 
@@ -91,6 +100,14 @@ def classify(base):
     diff = git("diff", "-U0", merge_base, "HEAD", "--", "src")
     seen = set()
     for line in diff.splitlines():
+        if line.startswith("@@"):
+            # Після другого @@ git пише рядок, з якого починається функція, де лежить зміна
+            context = line.split("@@", 2)[-1]
+            for pattern, what in RISKY_FUNCTIONS:
+                if what not in seen and re.search(pattern, context):
+                    seen.add(what)
+                    reasons.append(f"зміна всередині: {what} ({context.strip()[:60]})")
+            continue
         if not line or line[0] not in "+-" or line.startswith(("+++", "---")):
             continue
         code = line[1:]
