@@ -99,6 +99,13 @@ Config.TRAILS = {
 		boost = 22,
 		colors = { Color3.fromRGB(255, 245, 170), Color3.fromRGB(255, 200, 50), Color3.fromRGB(200, 130, 20) },
 	},
+	{
+		id = "star",
+		name = "Зоряний слід",
+		price = 35,
+		boost = 30,
+		colors = { Color3.fromRGB(200, 225, 255), Color3.fromRGB(125, 95, 255), Color3.fromRGB(45, 25, 120) },
+	},
 }
 
 -- Улюбленці: бігають поруч і множать приріст швидкості. Купуються за кубки.
