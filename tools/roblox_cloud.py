@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Робота з Roblox Open Cloud: зберегти версію місця, перевірити її в хмарі, опублікувати.
 
-    python tools/roblox_cloud.py save TornadoEscape.rbxlx      # зберегти, не публікуючи
+    python tools/roblox_cloud.py save TornadoEscape.rbxl       # зберегти, не публікуючи
     python tools/roblox_cloud.py smoke 18                      # хмарний тест версії 18
-    python tools/roblox_cloud.py publish TornadoEscape.rbxlx   # опублікувати
+    python tools/roblox_cloud.py publish TornadoEscape.rbxl    # опублікувати
     python tools/roblox_cloud.py verify                        # чи бачить Roblox оновлення
     python tools/roblox_cloud.py smoke-script                  # показати скрипт хмарного тесту
 
@@ -68,9 +68,15 @@ def call(method, url, body=None, content_type=None, need_key=True, timeout=120):
 def upload(path, published):
     """Завантажити файл місця через Assets API. Повертає номер нової версії."""
     data = Path(path).read_bytes()
-    for word in (b"SelfTest", b"TestCmd", b"TEST BUILD", b"TestAdmin"):
-        if word in data:
-            die(f"у файлі {path} є тестовий код ({word.decode()}). Тестову збірку публікувати не можна.")
+    binary = str(path).endswith(".rbxl")
+    if "test" in Path(path).name.lower():
+        die(f"{path} схожий на тестову збірку. Тестову збірку публікувати не можна.")
+    # У текстовому файлі тестовий код видно прямо. Двійковий стиснутий, тому за нього відповідають
+    # tools/check.py (дерево проєкту без test/) і хмарний тест (у місці немає тестових скриптів).
+    if not binary:
+        for word in (b"SelfTest", b"TestCmd", b"TEST BUILD", b"TestAdmin"):
+            if word in data:
+                die(f"у файлі {path} є тестовий код ({word.decode()}). Тестову збірку публікувати не можна.")
 
     boundary = "----tornado" + uuid.uuid4().hex
     request = json.dumps({"assetId": PLACE, "assetType": "Place", "published": bool(published)})
@@ -79,8 +85,8 @@ def upload(path, published):
         b'Content-Disposition: form-data; name="request"\r\n\r\n',
         request.encode("utf-8"), b"\r\n",
         f"--{boundary}\r\n".encode(),
-        b'Content-Disposition: form-data; name="fileContent"; filename="place.rbxlx"\r\n',
-        b"Content-Type: application/xml\r\n\r\n",
+        f'Content-Disposition: form-data; name="fileContent"; filename="place.{"rbxl" if binary else "rbxlx"}"\r\n'.encode(),
+        f'Content-Type: {"application/octet-stream" if binary else "application/xml"}\r\n\r\n'.encode(),
         data, b"\r\n",
         f"--{boundary}--\r\n".encode(),
     ])

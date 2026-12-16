@@ -53,7 +53,7 @@ jobs:
             go=no; why="фабрика на паузі (є файл factory/PAUSED). Запуск вручну пауза не зупиняє"
           elif [ -z "${ROBLOX_API_KEY}" ]; then
             go=no; why="немає секрету ROBLOX_API_KEY (docs/FACTORY.md)"
-          elif [ "$MODE" = "auto" ] && [ -n "$last" ] && git diff --quiet "$last" HEAD -- src build.py; then
+          elif [ "$MODE" = "auto" ] && [ -n "$last" ] && git diff --quiet "$last" HEAD -- src default.project.json; then
             go=no; why="код гри не мінявся після $last"
           fi
           echo "go=$go" >> "$GITHUB_OUTPUT"
@@ -63,10 +63,16 @@ jobs:
             echo "$why" >> "$GITHUB_STEP_SUMMARY"
           fi
 
+      # Хмара Roblox не приймає файл, який збирає build.py (він годиться лише для Studio),
+      # тому для публікації місце збирає Rojo з того самого default.project.json.
+      - name: Зібрати місце для публікації
+        if: steps.plan.outputs.go == 'yes'
+        run: rojo build default.project.json --output TornadoEscape.rbxl
+
       - name: Зберегти версію в Roblox (без публікації)
         id: save
         if: steps.plan.outputs.go == 'yes'
-        run: python tools/roblox_cloud.py save TornadoEscape.rbxlx
+        run: python tools/roblox_cloud.py save TornadoEscape.rbxl
 
       - name: Хмарний тест збереженої версії
         if: steps.plan.outputs.go == 'yes'
@@ -75,7 +81,7 @@ jobs:
       - name: Опублікувати
         id: publish
         if: steps.plan.outputs.go == 'yes' && env.MODE != 'check'
-        run: python tools/roblox_cloud.py publish TornadoEscape.rbxlx
+        run: python tools/roblox_cloud.py publish TornadoEscape.rbxl
 
       - name: Чи дійшла публікація
         if: steps.publish.outcome == 'success'

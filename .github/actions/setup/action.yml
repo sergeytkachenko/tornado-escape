@@ -1,5 +1,5 @@
 name: Підготовка
-description: Python і Luau для перевірок
+description: Python, Luau для перевірок і Rojo для збірки місця
 runs:
   using: composite
   steps:
@@ -15,3 +15,15 @@ runs:
         unzip -q -o "$RUNNER_TEMP/luau.zip" -d "$RUNNER_TEMP/luau"
         chmod +x "$RUNNER_TEMP"/luau/*
         echo "$RUNNER_TEMP/luau" >> "$GITHUB_PATH"
+    - name: Rojo
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        set -euo pipefail
+        mkdir -p "$RUNNER_TEMP/rojo"
+        gh release download --repo rojo-rbx/rojo --pattern 'rojo-*-linux-x86_64.zip' --dir "$RUNNER_TEMP/rojo-zip"
+        unzip -q -o "$RUNNER_TEMP"/rojo-zip/*.zip -d "$RUNNER_TEMP/rojo"
+        chmod +x "$RUNNER_TEMP/rojo/rojo"
+        echo "$RUNNER_TEMP/rojo" >> "$GITHUB_PATH"
+        "$RUNNER_TEMP/rojo/rojo" --version

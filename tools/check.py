@@ -79,8 +79,16 @@ def check_tree():
     else:
         ok("у src/ лише .luau")
     try:
-        json.loads((ROOT / "default.project.json").read_text(encoding="utf-8"))
+        project = (ROOT / "default.project.json").read_text(encoding="utf-8")
+        json.loads(project)
         ok("default.project.json правильний JSON")
+        # Із цього файла Rojo збирає місце для публікації: тестових скриптів у ньому бути не може
+        paths = re.findall(r'"\$path"\s*:\s*"([^"]+)"', project)
+        outside = [p for p in paths if not p.startswith("src/")]
+        if outside or "test" in project.lower():
+            fail("у проєкті для публікації лише src/", "зайве: " + ", ".join(outside or ["слово test"]))
+        else:
+            ok("у проєкті для публікації лише src/", f"{len(paths)} скриптів")
     except Exception as e:  # noqa: BLE001
         fail("default.project.json правильний JSON", str(e))
 
