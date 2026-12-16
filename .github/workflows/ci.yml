@@ -1,0 +1,69 @@
+name: Перевірки
+
+# Запускається на кожному pull request. Нічого не публікує.
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Збірка, синтаксис, правила балансу
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - run: python tools/check.py --strict
+
+  policy:
+    name: Мала чи велика зміна
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: github.event_name == 'pull_request'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Класифікація
+        id: policy
+        env:
+          BASE: ${{ github.base_ref }}
+        run: |
+          python tools/policy.py "origin/$BASE" | tee policy.txt
+          class=$(python tools/policy.py "origin/$BASE" --json | python -c "import json,sys; print(json.load(sys.stdin)['class'])")
+          echo "class=$class" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Мала чи велика зміна"
+            echo '```'
+            cat policy.txt
+            echo '```'
+            if [ "$class" = "large" ]; then
+              echo "Велику зміну фабрика сама не зливає. Її зливає власник, коли згоден."
+            else
+              echo "Малу зміну фабрика зливає сама, коли всі перевірки зелені."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Мітка на pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          CLASS: ${{ steps.policy.outputs.class }}
+        run: |
+          gh label create small --color 2da44e --description "Мала зміна: фабрика зливає сама" --repo "$GITHUB_REPOSITORY" 2>/dev/null || true
+          gh label create needs-ok --color d1242f --description "Велика зміна: чекає власника" --repo "$GITHUB_REPOSITORY" 2>/dev/null || true
+          if [ "$CLASS" = "large" ]; then
+            gh pr edit "$PR" --repo "$GITHUB_REPOSITORY" --add-label needs-ok --remove-label small || true
+          else
+            gh pr edit "$PR" --repo "$GITHUB_REPOSITORY" --add-label small --remove-label needs-ok || true
+          fi

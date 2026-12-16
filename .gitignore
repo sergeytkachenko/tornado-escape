@@ -12,3 +12,6 @@ __pycache__/
 *.bak
 .DS_Store
 Thumbs.db
+
+# Робочі файли перевірок
+policy.txt

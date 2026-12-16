@@ -18,7 +18,20 @@ python build_test.py     # TornadoEscape-test.rbxlx: гра з автотест�
 
 Luau поза Studio ми не компілюємо, тож синтаксичну помилку покаже лише запуск у Studio. Тому кожну зміну треба запустити.
 
-## Автотест
+## Перевірки без Studio
+
+```bash
+python tools/check.py                 # збірка, заборонене, збереження; із luau ще синтаксис і баланс
+python tools/policy.py origin/main    # мала чи велика зміна порівняно з main
+```
+
+`tools/check.py` робить усе, що можна перевірити без запуску гри. Якщо на машині є `luau` і `luau-compile` (архів `luau-ubuntu.zip` чи його аналог зі сторінки релізів luau-lang/luau), він ще компілює кожен файл і проганяє правила балансу з `tests/unit/balance_spec.luau`. У GitHub Actions це обов'язково (`--strict`).
+
+Правила балансу це межі для чисел у `Config.luau`. Щоб вийти за межу, треба змінити й сам файл правил, а така зміна вважається великою.
+
+Як із цього складається нічна фабрика: [FACTORY.md](FACTORY.md).
+
+## Автотест у Studio
 
 Тестова збірка додає два скрипти з `test/`:
 
@@ -102,11 +115,11 @@ python art/draw.py art/out
 
 1. Запиши ідею й звір її з [принципами](PRINCIPLES.md).
 2. Зміни код, допиши перевірки в автотест.
-3. `python build_test.py`, прогін у Studio, `fail=0` і нуль помилок.
+3. `python tools/check.py`. Для великої зміни ще `python build_test.py` і прогін у Studio: `fail=0` і нуль помилок.
 4. `python build.py`.
 5. Онови `docs/GAME_DESIGN.md` і `CHANGELOG.md`.
 6. Коміт.
-7. Публікація за [PUBLISHING.md](PUBLISHING.md) і тег із номером версії Roblox.
+7. Pull request у `main`. Після злиття конвеєр сам публікує й ставить тег ([FACTORY.md](FACTORY.md)). Поки фабрика не ввімкнена, публікація йде за [PUBLISHING.md](PUBLISHING.md).
 
 ## Якщо Studio керує ШІ-помічник
 

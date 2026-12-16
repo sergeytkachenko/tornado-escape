@@ -1,0 +1,50 @@
+name: Відкат
+
+# Аварійна кнопка: опублікувати код гри зі старого тега. Хмарний тест пропускається.
+# Після відкату поставте фабрику на паузу (файл factory/PAUSED) і поверніть main до ладу,
+# інакше наступна публікація знову викладе зламаний код.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Тег версії, до якої повернутись, наприклад v17"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  rollback:
+    name: Опублікувати стару версію
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
+      TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Узяти код гри з тега
+        run: |
+          set -euo pipefail
+          case "$TAG" in v[0-9]*) ;; *) echo "Тег має виглядати як v17"; exit 1 ;; esac
+          git rev-parse --verify "refs/tags/$TAG" >/dev/null
+          git checkout "refs/tags/$TAG" -- src build.py
+          python build.py
+      - name: Опублікувати
+        run: python tools/roblox_cloud.py publish TornadoEscape.rbxlx
+      - name: Чи дійшла публікація
+        run: |
+          sleep 20
+          python tools/roblox_cloud.py verify
+          echo "### Відкат до $TAG опубліковано" >> "$GITHUB_STEP_SUMMARY"
+          echo "Тепер поставте фабрику на паузу й виправте main." >> "$GITHUB_STEP_SUMMARY"

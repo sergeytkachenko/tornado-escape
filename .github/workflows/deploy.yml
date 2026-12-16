@@ -1,0 +1,100 @@
+name: Публікація
+
+# Кожна зміна в main: перевірки -> збережена версія в Roblox -> хмарний тест -> публікація -> тег.
+# Вручну (Run workflow) можна запустити пробний прогін без публікації або примусову публікацію.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "check: зберегти й перевірити в хмарі без публікації. deploy: опублікувати, навіть якщо код гри не мінявся"
+        type: choice
+        options: [check, deploy]
+        default: check
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Перевірити й опублікувати
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
+      MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'auto' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+
+      - name: Перевірки
+        run: python tools/check.py --strict
+
+      - name: Чи треба публікувати
+        id: plan
+        run: |
+          set -euo pipefail
+          last=$(git tag --list 'v[0-9]*' --sort=-v:refname --merged HEAD | head -n 1)
+          echo "Остання опублікована версія: ${last:-немає}"
+          go=yes
+          why=""
+          if [ "$MODE" = "auto" ] && [ -f factory/PAUSED ]; then
+            go=no; why="фабрика на паузі (є файл factory/PAUSED). Запуск вручну пауза не зупиняє"
+          elif [ -z "${ROBLOX_API_KEY}" ]; then
+            go=no; why="немає секрету ROBLOX_API_KEY (docs/FACTORY.md)"
+          elif [ "$MODE" = "auto" ] && [ -n "$last" ] && git diff --quiet "$last" HEAD -- src build.py; then
+            go=no; why="код гри не мінявся після $last"
+          fi
+          echo "go=$go" >> "$GITHUB_OUTPUT"
+          if [ "$go" = "no" ]; then
+            echo "Публікації не буде: $why"
+            echo "### Публікації не було" >> "$GITHUB_STEP_SUMMARY"
+            echo "$why" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Зберегти версію в Roblox (без публікації)
+        id: save
+        if: steps.plan.outputs.go == 'yes'
+        run: python tools/roblox_cloud.py save TornadoEscape.rbxlx
+
+      - name: Хмарний тест збереженої версії
+        if: steps.plan.outputs.go == 'yes'
+        run: python tools/roblox_cloud.py smoke "${{ steps.save.outputs.version }}"
+
+      - name: Опублікувати
+        id: publish
+        if: steps.plan.outputs.go == 'yes' && env.MODE != 'check'
+        run: python tools/roblox_cloud.py publish TornadoEscape.rbxlx
+
+      - name: Чи дійшла публікація
+        if: steps.publish.outcome == 'success'
+        run: |
+          sleep 20
+          python tools/roblox_cloud.py verify
+
+      - name: Тег версії
+        if: steps.publish.outcome == 'success'
+        run: |
+          set -euo pipefail
+          tag="v${{ steps.publish.outputs.version }}"
+          git config user.name "tornado-factory"
+          git config user.email "tornado-factory@users.noreply.github.com"
+          git tag -a "$tag" -m "Опубліковано в Roblox як $tag"
+          git push origin "$tag"
+          {
+            echo "### Опубліковано $tag"
+            echo "Коміт: $(git log -1 --format='%h %s')"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Підсумок пробного прогону
+        if: steps.plan.outputs.go == 'yes' && env.MODE == 'check'
+        run: |
+          echo "### Пробний прогін пройшов" >> "$GITHUB_STEP_SUMMARY"
+          echo "Версію ${{ steps.save.outputs.version }} збережено й перевірено в хмарі. Гравцям нічого не опубліковано." >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,187 @@
+-- Правила балансу. Сюди потрапляє таблиця Config (див. tools/check.py).
+-- Це межі, у яких фабрика може міняти числа сама. Вийти за межу можна лише свідомо, разом із цим файлом,
+-- а зміна цього файла вважається великою й чекає схвалення власника.
+local pass, fail = 0, 0
+
+local function check(name, cond, detail)
+	if cond then
+		pass += 1
+	else
+		fail += 1
+		print(("FAIL %s | %s"):format(name, tostring(detail or "")))
+	end
+end
+
+local function between(name, value, lo, hi)
+	check(name, type(value) == "number" and value >= lo and value <= hi, ("%s не в межах %s..%s"):format(tostring(value), lo, hi))
+end
+
+local function isText(v)
+	return type(v) == "string" and #v > 0
+end
+
+-- Основні числа ---------------------------------------------------------
+between("INTERMISSION", Config.INTERMISSION, 10, 45)
+between("ROUND_MAX_TIME", Config.ROUND_MAX_TIME, 60, 300)
+between("TRACK_LENGTH", Config.TRACK_LENGTH, 2000, 6000)
+between("TRACK_WIDTH", Config.TRACK_WIDTH, 60, 140)
+between("JUMP_BAR_STEP", Config.JUMP_BAR_STEP, 80, 400)
+check("BASE_WALKSPEED", Config.BASE_WALKSPEED == 16, "звичайна швидкість Roblox має лишатись 16")
+between("MAX_WALKSPEED", Config.MAX_WALKSPEED, 200, 400)
+between("STUN_FACTOR", Config.STUN_FACTOR, 0.2, 0.8)
+between("RUN_TICK", Config.RUN_TICK, 0.25, 1)
+between("RUN_GAIN", Config.RUN_GAIN, 1, 5)
+between("TREADMILL_GAIN", Config.TREADMILL_GAIN, 10, 60)
+between("TREADMILL_COUNT", Config.TREADMILL_COUNT, 6, 24)
+between("CUP_MULT_BONUS", Config.CUP_MULT_BONUS, 0.02, 0.25)
+between("CUPS_PER_LEVEL", Config.CUPS_PER_LEVEL, 1, 3)
+between("DISTANCE_PER_BONUS", Config.DISTANCE_PER_BONUS, 5, 100)
+between("FINISH_BONUS", Config.FINISH_BONUS, 20, 400)
+between("REBIRTH_BASE", Config.REBIRTH_BASE, 20000, 1000000)
+between("REBIRTH_BONUS", Config.REBIRTH_BONUS, 0.25, 2)
+between("DAILY_CUPS_PER_DAY", Config.DAILY_CUPS_PER_DAY, 1, 3)
+between("DAILY_SPEED_PER_DAY", Config.DAILY_SPEED_PER_DAY, 50, 2000)
+between("DAILY_MAX_STREAK", Config.DAILY_MAX_STREAK, 3, 14)
+between("AUTOSAVE_INTERVAL", Config.AUTOSAVE_INTERVAL, 30, 180)
+check("DATASTORE_NAME", Config.DATASTORE_NAME == "TornadoEscape_v1", "назву сховища міняти не можна")
+
+-- Швидкість бігу --------------------------------------------------------
+check("walkSpeedFor(0) це звичайна швидкість", Config.walkSpeedFor(0, 0) == Config.BASE_WALKSPEED)
+do
+	local prev, mono = -1, true
+	for _, points in { 0, 1, 10, 100, 1000, 10000, 100000, 1000000, 100000000 } do
+		local ws = Config.walkSpeedFor(points, 0)
+		if ws < prev or ws > Config.MAX_WALKSPEED then
+			mono = false
+		end
+		prev = ws
+	end
+	check("швидкість бігу росте й не перевищує межу", mono)
+	check("буст сліду додається", Config.walkSpeedFor(100, 5) > Config.walkSpeedFor(100, 0))
+	check("від'ємні очки не ламають формулу", Config.walkSpeedFor(-50, 0) == Config.BASE_WALKSPEED)
+end
+
+-- Торнадо ---------------------------------------------------------------
+do
+	local growing = true
+	for level = 1, 30 do
+		local a, b = Config.tornadoStats(level), Config.tornadoStats(level + 1)
+		if not (b.max > a.max and b.start >= a.start and a.start < a.max and a.accel > 0) then
+			growing = false
+		end
+	end
+	check("торнадо з кожним рівнем швидше", growing)
+	between("TORNADO_START_GAP", Config.TORNADO_START_GAP, 60, 300)
+	between("TORNADO_RAMP_TIME", Config.TORNADO_RAMP_TIME, 4, 30)
+end
+
+-- Чи може новачок утекти від торнадо першого рівня після короткого тренування?
+-- Рахуємо, за скільки секунд торнадо дійде до фінішу, і скільки секунд на звичайній доріжці
+-- (без комбо, кубків і улюбленців) треба, щоб бігти не повільніше.
+do
+	local stats = Config.tornadoStats(1)
+	local distance = Config.TORNADO_START_GAP + Config.TRACK_LENGTH - Config.TORNADO_RADIUS
+	local t, pos, v, dt = 0, 0, stats.start, 0.05
+	while pos < distance and t < 1000 do
+		v = math.min(stats.max, v + stats.accel * dt)
+		pos += v * dt
+		t += dt
+	end
+	local neededWalk = Config.TRACK_LENGTH / t
+	local points = 0
+	while Config.walkSpeedFor(points, 0) < neededWalk and points < 10000000 do
+		points += 10
+	end
+	local trainSeconds = points / (Config.TREADMILL_GAIN / Config.RUN_TICK)
+	check(
+		"новачок може втекти від торнадо 1 рівня після 2 хвилин тренування",
+		trainSeconds <= 120,
+		("треба %.0f с тренування (швидкість бігу %.1f, очок %.0f)"):format(trainSeconds, neededWalk, points)
+	)
+	check(
+		"перше торнадо не можна обігнати зовсім без тренування",
+		Config.walkSpeedFor(0, 0) < neededWalk,
+		"інакше тренування не має сенсу"
+	)
+	check("забіг вміщається в ROUND_MAX_TIME", t < Config.ROUND_MAX_TIME, ("торнадо йде до фінішу %.0f с"):format(t))
+end
+
+-- Переродження -----------------------------------------------------------
+check("кожне переродження дорожче", Config.rebirthNeed(1) > Config.rebirthNeed(0) and Config.rebirthNeed(5) > Config.rebirthNeed(4))
+
+-- Магазин ----------------------------------------------------------------
+local function checkShop(label, list, valueField, minValue, maxPrice)
+	check(label .. ": є товари", type(list) == "table" and #list >= 1)
+	local seen, ordered = {}, true
+	for i, item in list do
+		check(("%s[%d] id"):format(label, i), isText(item.id) and not seen[item.id], "порожній або повторний id")
+		seen[item.id] = true
+		check(("%s[%d] назва"):format(label, i), isText(item.name) and utf8.len(item.name) <= 24, "назва порожня або довша за 24 знаки")
+		check(("%s[%d] ціна"):format(label, i), type(item.price) == "number" and item.price >= 1 and item.price <= maxPrice and item.price % 1 == 0)
+		check(("%s[%d] %s"):format(label, i, valueField), type(item[valueField]) == "number" and item[valueField] > minValue)
+		local prev = list[i - 1]
+		if prev and not (item.price > prev.price and item[valueField] > prev[valueField]) then
+			ordered = false
+		end
+	end
+	check(label .. ": дорожче означає краще", ordered)
+end
+
+checkShop("TRAILS", Config.TRAILS, "boost", 0, 500)
+checkShop("PETS", Config.PETS, "mult", 1, 2000)
+checkShop("WORLDS", Config.WORLDS, "mult", 1, 2000)
+check("перший слід може купити той, хто втік один раз", Config.TRAILS[1].price <= Config.CUPS_PER_LEVEL)
+for i, trail in Config.TRAILS do
+	check(("TRAILS[%d] кольори"):format(i), type(trail.colors) == "table" and #trail.colors >= 1)
+	check(("TRAILS[%d] буст не ламає межу швидкості"):format(i), trail.boost <= 60)
+end
+for i, pet in Config.PETS do
+	check(("PETS[%d] множник у межах"):format(i), pet.mult <= 20)
+	check(("PETS[%d] вигляд"):format(i), isText(pet.kind) and pet.color ~= nil and pet.accent ~= nil)
+end
+for i, world in Config.WORLDS do
+	check(("WORLDS[%d] значок і множник"):format(i), isText(world.icon) and world.mult <= 50)
+end
+
+-- Події й звуки ----------------------------------------------------------
+do
+	local count = 0
+	for id, text in Config.EVENTS do
+		count += 1
+		check("EVENTS." .. tostring(id), isText(id) and isText(text) and utf8.len(text) <= 48, "назва події порожня або довша за 48 знаків")
+	end
+	check("подій не менше чотирьох", count >= 4)
+	for name, id in Config.SOUNDS do
+		check("SOUNDS." .. tostring(name), type(id) == "number" and id > 0 and id % 1 == 0)
+	end
+end
+
+-- Ритм і бонуси на трасі -------------------------------------------------
+between("BEAT_PERIOD", Config.BEAT_PERIOD, 0.8, 3)
+check("у такт можна влучити", Config.BEAT_WINDOW >= 0.15 and Config.BEAT_WINDOW < Config.BEAT_PERIOD / 2)
+between("COMBO_MAX", Config.COMBO_MAX, 3, 10)
+between("найбільший множник комбо", 1 + Config.COMBO_BONUS * Config.COMBO_MAX, 1.5, 4)
+between("PICKUP_STEP", Config.PICKUP_STEP, 80, 500)
+between("BOOST_FACTOR", Config.BOOST_FACTOR, 1.1, 2.2)
+between("BOOST_TIME", Config.BOOST_TIME, 1, 6)
+between("TRACK_CUPS", Config.TRACK_CUPS, 0, 6)
+between("PLACE_BONUS", Config.PLACE_BONUS, 0, 1)
+
+-- Завдання дня -----------------------------------------------------------
+between("QUEST_REWARD", Config.QUEST_REWARD, 1, 5)
+between("QUEST_ALL_BONUS", Config.QUEST_ALL_BONUS, 0, 10)
+check("завдань рівно шість (на це розраховує вибір завдань дня)", #Config.QUESTS == 6)
+do
+	local seen = {}
+	for i, quest in Config.QUESTS do
+		check(("QUESTS[%d] id"):format(i), isText(quest.id) and not seen[quest.id])
+		seen[quest.id] = true
+		check(("QUESTS[%d] текст"):format(i), isText(quest.text) and utf8.len(quest.text) <= 40, "текст порожній або довший за 40 знаків")
+		check(("QUESTS[%d] мета"):format(i), type(quest.goal) == "number" and quest.goal >= 1)
+	end
+end
+
+print(("DONE pass=%d fail=%d"):format(pass, fail))
+if fail > 0 then
+	error("правила балансу порушено")
+end
