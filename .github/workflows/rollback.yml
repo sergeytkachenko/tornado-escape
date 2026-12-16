@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Тег версії, до якої повернутись, наприклад v17"
+        description: "Тег версії (v18) або повний хеш коміта, до якого повернутись"
         required: true
         type: string
 
@@ -27,18 +27,24 @@ jobs:
       ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
       TAG: ${{ inputs.tag }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - name: Узяти код гри з тега
         run: |
           set -euo pipefail
-          case "$TAG" in v[0-9]*) ;; *) echo "Тег має виглядати як v17"; exit 1 ;; esac
-          git rev-parse --verify "refs/tags/$TAG" >/dev/null
-          git checkout "refs/tags/$TAG" -- src build.py
+          if printf '%s' "$TAG" | grep -Eq '^v[0-9]+$'; then
+            ref="refs/tags/$TAG"
+          elif printf '%s' "$TAG" | grep -Eq '^[0-9a-f]{40}$'; then
+            ref="$TAG"
+          else
+            echo "Потрібен тег на зразок v18 або повний хеш коміта"; exit 1
+          fi
+          git rev-parse --verify "$ref^{commit}" >/dev/null
+          git checkout "$ref" -- src build.py
           python build.py
       - name: Опублікувати
         run: python tools/roblox_cloud.py publish TornadoEscape.rbxlx

@@ -1,5 +1,7 @@
 {
   "universeId": 10788270022,
   "placeId": 120154332613700,
-  "name": "убегайте от тарнада і палучяйте кубкі"
+  "name": "убегайте от тарнада і палучяйте кубкі",
+  "baselineVersion": "v17",
+  "baselineCommit": "4cd31cd6dd6d1955ff9d5acbe7ac27c963579c70"
 }
