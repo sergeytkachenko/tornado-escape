@@ -12,21 +12,25 @@ local Config = {
 	GROUND_WIDTH = 520, -- ширина землі з деревами й будинками вздовж траси
 	JUMP_BAR_STEP = 150, -- відстань між бар'єрами, через які треба стрибати
 
-	-- Торнадо
-	TORNADO_START_SPEED = 20,
-	TORNADO_ACCEL = 1.2, -- прискорення (студ/с²)
-	TORNADO_MAX_SPEED = 160,
+	-- Торнадо: що вищий рівень, то швидше стартує, розганяється й мчить (див. Config.tornadoStats)
+	TORNADO_BASE_START = 20,
+	TORNADO_START_PER_LEVEL = 3,
+	TORNADO_BASE_MAX = 60,
+	TORNADO_MAX_PER_LEVEL = 18, -- +18 до найбільшої швидкості за кожен рівень
+	TORNADO_RAMP_TIME = 10, -- за скільки секунд торнадо розганяється до найбільшої швидкості
 	TORNADO_START_GAP = 120, -- наскільки позаду гравців з'являється
 	TORNADO_RADIUS = 22, -- зона ураження перед центром торнадо
 	TORNADO_HEIGHT = 200,
 	TORNADO_BASE_RADIUS = 16,
 	TORNADO_TOP_RADIUS = 80,
-	LEVEL_ACCEL_STEP = 0.15, -- +15% прискорення за кожен рівень
 
 	-- Швидкість гравця
 	BASE_WALKSPEED = 16,
-	SPEED_TO_WALKSPEED = 0.1, -- 10 очок швидкості = +1 WalkSpeed
-	MAX_WALKSPEED = 250,
+	-- Швидкість бігу = 16 + 7 × (очки швидкості ^ 0.29): перші очки дають багато, наступні дедалі менше
+	WALK_CURVE_MULT = 7,
+	WALK_CURVE_POWER = 0.29,
+	MAX_WALKSPEED = 400,
+	STUN_FACTOR = 0.35, -- у скільки разів повільніше біжить гравець, якого зачепила блискавка чи смерч
 	RUN_GAIN = 1, -- очок за тік звичайного бігу
 	TREADMILL_GAIN = 20, -- очок за тік бігу на біговій доріжці
 	TREADMILL_COUNT = 12,
@@ -35,6 +39,15 @@ local Config = {
 	CUPS_PER_LEVEL = 1, -- кубків за втечу = рівень торнадо × це число
 	DISTANCE_PER_BONUS = 20, -- +1 швидкість за кожні 20 студ, пробігти до смерті
 	FINISH_BONUS = 80, -- бонус за фініш (множиться на рівень)
+
+	-- Переродження: скидає швидкість, зате вона назавжди росте швидше
+	REBIRTH_BASE = 100000, -- скільки очок швидкості треба для першого переродження (для n-го: n × це число)
+	REBIRTH_BONUS = 1, -- кожне переродження додає +100% до приросту швидкості
+
+	-- Щоденна нагорода: за кожен день поспіль більше (до 7 днів)
+	DAILY_CUPS_PER_DAY = 1,
+	DAILY_SPEED_PER_DAY = 300,
+	DAILY_MAX_STREAK = 7,
 
 	-- Збереження
 	DATASTORE_NAME = "TornadoEscape_v1",
@@ -87,6 +100,69 @@ Config.TRAILS = {
 		colors = { Color3.fromRGB(255, 245, 170), Color3.fromRGB(255, 200, 50), Color3.fromRGB(200, 130, 20) },
 	},
 }
+
+-- Улюбленці: бігають поруч і множать приріст швидкості. Купуються за кубки.
+Config.PETS = {
+	{ id = "dog", name = "Песик", price = 5, mult = 1.5, kind = "dog", color = Color3.fromRGB(196, 140, 84), accent = Color3.fromRGB(120, 78, 44) },
+	{ id = "cat", name = "Котик", price = 15, mult = 2, kind = "cat", color = Color3.fromRGB(240, 160, 60), accent = Color3.fromRGB(255, 240, 220) },
+	{ id = "bunny", name = "Зайчик", price = 40, mult = 3, kind = "bunny", color = Color3.fromRGB(245, 245, 250), accent = Color3.fromRGB(255, 160, 190) },
+	{ id = "dragon", name = "Дракончик", price = 100, mult = 5, kind = "dragon", color = Color3.fromRGB(70, 190, 90), accent = Color3.fromRGB(255, 120, 40) },
+	{ id = "unicorn", name = "Єдиноріг", price = 250, mult = 8, kind = "unicorn", color = Color3.fromRGB(250, 240, 255), accent = Color3.fromRGB(255, 120, 220) },
+}
+
+-- Світи: відкривають у лобі свої бігові доріжки (приріст × mult) і забіги трасою в цьому стилі
+Config.WORLDS = {
+	{ id = "desert", name = "Пустеля", icon = "🏜️", price = 10, mult = 3 },
+	{ id = "winter", name = "Зима", icon = "❄️", price = 40, mult = 8 },
+	{ id = "city", name = "Місто", icon = "🏙️", price = 120, mult = 20 },
+}
+
+-- Випадкові події забігу: назва, яку бачать гравці
+Config.EVENTS = {
+	lightning = "⚡ Гроза: тікай від червоних кіл",
+	wind = "💨 Боковий вітер",
+	debris = "🪨 З неба падає каміння",
+	twister = "🌪️ Малі смерчі на трасі",
+	fog = "🌫️ Густий туман",
+	golden = "✨ Золотий забіг: кубки ×2",
+}
+
+-- Звуки з відкритих бібліотек Roblox (APM Music і ProSoundEffects)
+Config.SOUNDS = {
+	windLoop = 9113286969, -- тихий вітер увесь час
+	roarLoop = 9118748093, -- гул торнадо, гучнішає зблизька
+	thunder = 9116282875,
+	win = 1836473422, -- фанфари на фініші
+	musicLobby = 1842976958,
+	musicRace = 1847683499,
+	gust = 9113080188,
+	rock = 9118612665,
+	buy = 9113728049,
+	chime = 9116395089, -- переродження і щоденна нагорода
+	beep = 9117060548, -- відлік перед стартом
+	caught = 9114221327,
+}
+
+-- Швидкість бігу (WalkSpeed) з очок швидкості та бусту від сліду
+function Config.walkSpeedFor(speed, boost)
+	local ws = Config.BASE_WALKSPEED + Config.WALK_CURVE_MULT * math.max(0, speed) ^ Config.WALK_CURVE_POWER
+	return math.min(Config.MAX_WALKSPEED, ws + (boost or 0))
+end
+
+-- Параметри торнадо для рівня
+function Config.tornadoStats(level)
+	local maxSpeed = Config.TORNADO_BASE_MAX + Config.TORNADO_MAX_PER_LEVEL * level
+	return {
+		start = Config.TORNADO_BASE_START + Config.TORNADO_START_PER_LEVEL * level,
+		max = maxSpeed,
+		accel = maxSpeed / Config.TORNADO_RAMP_TIME,
+	}
+end
+
+-- Скільки очок швидкості треба для наступного переродження
+function Config.rebirthNeed(rebirths)
+	return Config.REBIRTH_BASE * (rebirths + 1)
+end
 
 function Config.colorSequence(colors)
 	if #colors == 1 then

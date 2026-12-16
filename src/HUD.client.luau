@@ -45,6 +45,8 @@ local statusLabel = makeLabel("Status", UDim2.new(0.4, 0, 0, 10), UDim2.new(0.42
 local dangerLabel = makeLabel("Danger", UDim2.new(0.4, 0, 0, 60), UDim2.new(0.42, 0, 0, 36))
 dangerLabel.Visible = false
 local speedLabel = makeLabel("Speed", UDim2.new(0.5, 0, 1, -70), UDim2.new(0.42, 0, 0, 50))
+local infoLabel = makeLabel("RoundInfo", UDim2.new(0.4, 0, 0, 102), UDim2.new(0.42, 0, 0, 30))
+infoLabel.Visible = false
 local toast = makeLabel("Toast", UDim2.new(0.5, 0, 0.32, 0), UDim2.new(0.5, 0, 0, 50))
 toast.BackgroundTransparency = 1
 toast.TextStrokeTransparency = 0
@@ -56,25 +58,54 @@ status.Changed:Connect(function()
 	statusLabel.Text = status.Value
 end)
 
+-- Траса й подія поточного забігу
+task.spawn(function()
+	local info = ReplicatedStorage:WaitForChild("RoundInfo")
+	local function show()
+		infoLabel.Text = info.Value
+		infoLabel.Visible = info.Value ~= ""
+	end
+	info.Changed:Connect(show)
+	show()
+end)
+
+-- Великі числа коротко: 12.3K, 4.5M
+local function short(n)
+	if n >= 1e9 then
+		return ("%.1fB"):format(n / 1e9)
+	elseif n >= 1e6 then
+		return ("%.1fM"):format(n / 1e6)
+	elseif n >= 1e4 then
+		return ("%.1fK"):format(n / 1e3)
+	end
+	return tostring(math.floor(n))
+end
+
 -- Швидкість
 task.spawn(function()
 	local leaderstats = player:WaitForChild("leaderstats")
 	local speed = leaderstats:WaitForChild("Швидкість")
 	local cups = leaderstats:WaitForChild("Кубки")
-	local totalCups = player:WaitForChild("TotalCups")
+	local rebirths = player:WaitForChild("Rebirths")
 	local function refresh()
-		local boost = player:GetAttribute("TrailBoost") or 0
-		local ws = math.min(
-			Config.MAX_WALKSPEED,
-			Config.BASE_WALKSPEED + speed.Value * Config.SPEED_TO_WALKSPEED + boost
+		local ws = Config.walkSpeedFor(speed.Value, player:GetAttribute("TrailBoost") or 0)
+		local mult = player:GetAttribute("GainMult") or 1
+		local text = ("⚡ %s  ·  🏃 %d  ·  🏆 %d  ·  x%s"):format(
+			short(speed.Value),
+			math.floor(ws),
+			cups.Value,
+			if mult >= 100 then short(mult) else ("%.1f"):format(mult)
 		)
-		local mult = 1 + totalCups.Value * Config.CUP_MULT_BONUS
-		speedLabel.Text = ("⚡ %d  ·  🏃 %d  ·  🏆 %d  ·  x%.2f"):format(speed.Value, math.floor(ws), cups.Value, mult)
+		if rebirths.Value > 0 then
+			text ..= ("  ·  🔁 %d"):format(rebirths.Value)
+		end
+		speedLabel.Text = text
 	end
 	speed.Changed:Connect(refresh)
 	cups.Changed:Connect(refresh)
-	totalCups.Changed:Connect(refresh)
+	rebirths.Changed:Connect(refresh)
 	player:GetAttributeChangedSignal("TrailBoost"):Connect(refresh)
+	player:GetAttributeChangedSignal("GainMult"):Connect(refresh)
 	refresh()
 end)
 
@@ -121,14 +152,27 @@ remotes:WaitForChild("Flung").OnClientEvent:Connect(function(velocity)
 	end
 end)
 
+-- Порив бокового вітру зносить гравця вбік на пів секунди
+local gustLeft, gustPush = 0, 0
+remotes:WaitForChild("Gust").OnClientEvent:Connect(function(push)
+	gustPush = push
+	gustLeft = 0.5
+end)
+
 -- Відстань до торнадо + тряска камери
 local calm = Color3.fromRGB(20, 20, 30)
 local alarm = Color3.fromRGB(200, 30, 30)
-RunService:BindToRenderStep("TornadoHUD", Enum.RenderPriority.Camera.Value + 1, function()
+RunService:BindToRenderStep("TornadoHUD", Enum.RenderPriority.Camera.Value + 1, function(dt)
 	local tornado = workspace:FindFirstChild("Tornado")
 	local core = tornado and tornado:FindFirstChild("Core")
 	local char = player.Character
 	local root = char and char:FindFirstChild("HumanoidRootPart")
+	if gustLeft > 0 and root then
+		gustLeft -= dt
+		local limit = Config.TRACK_WIDTH / 2 - 3
+		local x = math.clamp(root.Position.X + gustPush * dt * 0.6, -limit, limit)
+		root.CFrame += Vector3.new(x - root.Position.X, 0, 0)
+	end
 	if core and root and root.Position.Z > Config.START_Z - 150 then
 		local gap = root.Position.Z - core.Position.Z - Config.TORNADO_RADIUS
 		local left = FINISH_Z - root.Position.Z

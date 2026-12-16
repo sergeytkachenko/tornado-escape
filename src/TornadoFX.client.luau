@@ -1,5 +1,6 @@
 -- TornadoFX: малює воронку торнадо локально, навколо ядра, яке рухає сервер.
 -- Воронка, що вигинається, хмара зверху, пил біля землі, уламки, блискавки, темне небо.
+-- Унизу файла ще й усі звуки гри: музика, вітер, гул торнадо, звуки подій.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Lighting = game:GetService("Lighting")
@@ -194,6 +195,7 @@ local t = 0
 local storm = 0
 local nextFlash = 4
 local flashUntil = 0
+local fog = 0
 
 RunService.RenderStepped:Connect(function(dt)
 	local model = workspace:FindFirstChild("Tornado")
@@ -257,6 +259,114 @@ RunService.RenderStepped:Connect(function(dt)
 	local atmosphere = Lighting:FindFirstChildOfClass("Atmosphere")
 	if atmosphere then
 		baseDensity = baseDensity or atmosphere.Density
-		atmosphere.Density = baseDensity + 0.16 * storm
+		-- У забігу з туманом повітря стає густішим
+		local wantFog = (active and ReplicatedStorage:GetAttribute("RoundEvent") == "fog") and 1 or 0
+		fog += (wantFog - fog) * math.min(1, dt)
+		atmosphere.Density = math.min(0.95, baseDensity + 0.16 * storm + 0.42 * fog)
 	end
 end)
+
+----------------------------------------------------------------------
+-- Звуки: музика, вітер, гул торнадо і звуки подій. Кнопка 🔊 унизу ліворуч вимикає весь звук.
+----------------------------------------------------------------------
+do
+	local Players = game:GetService("Players")
+	local SoundService = game:GetService("SoundService")
+
+	local remotes = ReplicatedStorage:WaitForChild("Remotes")
+	local player = Players.LocalPlayer
+	local IDS = Config.SOUNDS
+
+	local group = Instance.new("SoundGroup")
+	group.Name = "TornadoSounds"
+	group.Parent = SoundService
+
+	local function make(name, volume, looped)
+		local sound = Instance.new("Sound")
+		sound.Name = name
+		sound.SoundId = "rbxassetid://" .. IDS[name]
+		sound.Volume = volume
+		sound.Looped = looped or false
+		sound.SoundGroup = group
+		sound.Parent = SoundService
+		return sound
+	end
+
+	local MUSIC_VOLUME = 0.25
+
+	local wind = make("windLoop", 0.22, true)
+	local roar = make("roarLoop", 0, true)
+	local musicLobby = make("musicLobby", 0, true)
+	local musicRace = make("musicRace", 0, true)
+	for _, sound in { wind, roar, musicLobby, musicRace } do
+		sound:Play()
+	end
+
+	local oneShots = {
+		thunder = make("thunder", 0.9),
+		win = make("win", 0.8),
+		gust = make("gust", 0.9),
+		buy = make("buy", 0.7),
+		chime = make("chime", 0.8),
+		beep = make("beep", 0.5),
+		caught = make("caught", 0.9),
+	}
+
+	remotes:WaitForChild("Sfx").OnClientEvent:Connect(function(name)
+		local sound = oneShots[name]
+		if sound then
+			sound.TimePosition = 0
+			sound:Play()
+		end
+	end)
+
+	-- У лобі грає спокійна музика, у забігу швидка; гул торнадо гучнішає, коли воно близько
+	RunService.Heartbeat:Connect(function(dt)
+		local tornado = workspace:FindFirstChild("Tornado")
+		local core = tornado and tornado:FindFirstChild("Core")
+		local char = player.Character
+		local root = char and char:FindFirstChild("HumanoidRootPart")
+		local racing = core ~= nil and root ~= nil and root.Position.Z > Config.START_Z - 150
+		local k = math.min(1, dt * 2)
+
+		musicRace.Volume += ((racing and MUSIC_VOLUME or 0) - musicRace.Volume) * k
+		musicLobby.Volume += ((racing and 0 or MUSIC_VOLUME * 0.8) - musicLobby.Volume) * k
+
+		local roarTarget = 0
+		if core and root then
+			local gap = math.abs(root.Position.Z - core.Position.Z)
+			roarTarget = math.clamp(1 - gap / 700, 0, 1) ^ 2 * 1.2
+		end
+		roar.Volume += (roarTarget - roar.Volume) * k
+		roar.PlaybackSpeed = 0.8 + math.min(1, roarTarget) * 0.3
+	end)
+
+	-- Кнопка вимкнення звуку
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "SoundGui"
+	gui.ResetOnSpawn = false
+	gui.Parent = player:WaitForChild("PlayerGui")
+
+	local button = Instance.new("TextButton")
+	button.Name = "Mute"
+	button.AnchorPoint = Vector2.new(0, 1)
+	button.Position = UDim2.new(0, 12, 1, -12)
+	button.Size = UDim2.fromOffset(44, 44)
+	button.BackgroundColor3 = Color3.fromRGB(20, 20, 30)
+	button.BackgroundTransparency = 0.35
+	button.TextColor3 = Color3.new(1, 1, 1)
+	button.Font = Enum.Font.GothamBold
+	button.TextSize = 22
+	button.Text = "🔊"
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 10)
+	corner.Parent = button
+	button.Parent = gui
+
+	local muted = false
+	button.Activated:Connect(function()
+		muted = not muted
+		group.Volume = muted and 0 or 1
+		button.Text = muted and "🔇" or "🔊"
+	end)
+end

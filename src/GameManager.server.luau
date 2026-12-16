@@ -33,6 +33,8 @@ end
 local flungEvent = remote("Flung")
 local notifyEvent = remote("Notify")
 local roundStartEvent = remote("RoundStart")
+local sfxEvent = remote("Sfx") -- клієнт грає звук за назвою
+local gustEvent = remote("Gust") -- порив вітру зносить гравця вбік
 
 local shopRemote = Instance.new("RemoteFunction")
 shopRemote.Name = "Shop"
@@ -47,6 +49,12 @@ local levelValue = Instance.new("IntValue")
 levelValue.Name = "Level"
 levelValue.Value = 1
 levelValue.Parent = ReplicatedStorage
+
+-- Рядок про трасу й подію поточного забігу, його показує HUD
+local roundInfo = Instance.new("StringValue")
+roundInfo.Name = "RoundInfo"
+roundInfo.Parent = ReplicatedStorage
+ReplicatedStorage:SetAttribute("RoundEvent", "none")
 
 ----------------------------------------------------------------------
 -- Освітлення: похмуре небо
@@ -135,6 +143,141 @@ local function makeTree(x, z, rng, parent)
 	return { trunk, crown }
 end
 
+-- Замість дерев: кактуси в пустелі, засніжені ялинки взимку, ліхтарі в місті
+local function makeCactus(x, z, rng, parent)
+	local h = rng:NextNumber(8, 14)
+	local green = Color3.fromRGB(70, 140, 80)
+	local trunk = part({
+		Name = "Cactus",
+		Shape = Enum.PartType.Cylinder,
+		Size = Vector3.new(h, 3, 3),
+		CFrame = CFrame.new(x, h / 2, z) * UPRIGHT,
+		Color = green,
+		Material = Enum.Material.Grass,
+	}, parent)
+	local joint = part({
+		Name = "CactusArm",
+		Size = Vector3.new(2.6, 1.8, 1.8),
+		CFrame = CFrame.new(x + 1.6, h * 0.45, z),
+		Color = green,
+		Material = Enum.Material.Grass,
+	}, parent)
+	local arm = part({
+		Name = "CactusArm",
+		Shape = Enum.PartType.Cylinder,
+		Size = Vector3.new(h * 0.4, 2, 2),
+		CFrame = CFrame.new(x + 2.6, h * 0.62, z) * UPRIGHT,
+		Color = green,
+		Material = Enum.Material.Grass,
+	}, parent)
+	return { trunk, joint, arm }
+end
+
+local PINE_LAYERS = {
+	{ size = 12, color = Color3.fromRGB(50, 110, 70), material = Enum.Material.Grass },
+	{ size = 9, color = Color3.fromRGB(90, 150, 110), material = Enum.Material.Grass },
+	{ size = 6, color = Color3.fromRGB(240, 246, 252), material = Enum.Material.Snow },
+}
+
+local function makePine(x, z, rng, parent)
+	local h = rng:NextNumber(5, 8)
+	local parts = {
+		part({
+			Name = "Trunk",
+			Shape = Enum.PartType.Cylinder,
+			Size = Vector3.new(h, 2.2, 2.2),
+			CFrame = CFrame.new(x, h / 2, z) * UPRIGHT,
+			Color = TRUNK_COLOR,
+			Material = Enum.Material.Wood,
+		}, parent),
+	}
+	local y = h + 3
+	for _, layer in PINE_LAYERS do
+		table.insert(
+			parts,
+			part({
+				Name = "Crown",
+				Shape = Enum.PartType.Ball,
+				Size = Vector3.new(layer.size, layer.size, layer.size),
+				CFrame = CFrame.new(x, y, z),
+				Color = layer.color,
+				Material = layer.material,
+			}, parent)
+		)
+		y += layer.size * 0.55
+	end
+	return parts
+end
+
+local function makeLamp(x, z, _rng, parent)
+	local h = 16
+	local pole = part({
+		Name = "LampPole",
+		Shape = Enum.PartType.Cylinder,
+		Size = Vector3.new(h, 0.8, 0.8),
+		CFrame = CFrame.new(x, h / 2, z) * UPRIGHT,
+		Color = Color3.fromRGB(60, 60, 68),
+		Material = Enum.Material.Metal,
+	}, parent)
+	local lamp = part({
+		Name = "Lamp",
+		Shape = Enum.PartType.Ball,
+		Size = Vector3.new(2.4, 2.4, 2.4),
+		CFrame = CFrame.new(x, h + 0.8, z),
+		Color = Color3.fromRGB(255, 236, 170),
+		Material = Enum.Material.Neon,
+	}, parent)
+	return { pole, lamp }
+end
+
+-- Теми траси. Луг є завжди, решта з'являється, коли хтось на сервері купив цей світ.
+local THEMES = {
+	meadow = {
+		name = "Луг",
+		icon = "🌳",
+		ground = Color3.fromRGB(96, 142, 70),
+		groundMat = Enum.Material.Grass,
+		road = Color3.fromRGB(108, 108, 114),
+		roadMat = Enum.Material.Concrete,
+		air = Color3.fromRGB(150, 150, 160),
+		decay = Color3.fromRGB(90, 90, 100),
+		prop = makeTree,
+	},
+	desert = {
+		name = "Пустеля",
+		icon = "🏜️",
+		ground = Color3.fromRGB(214, 186, 120),
+		groundMat = Enum.Material.Sand,
+		road = Color3.fromRGB(156, 128, 96),
+		roadMat = Enum.Material.Sandstone,
+		air = Color3.fromRGB(200, 176, 136),
+		decay = Color3.fromRGB(140, 112, 80),
+		prop = makeCactus,
+	},
+	winter = {
+		name = "Зима",
+		icon = "❄️",
+		ground = Color3.fromRGB(236, 241, 248),
+		groundMat = Enum.Material.Snow,
+		road = Color3.fromRGB(176, 196, 214),
+		roadMat = Enum.Material.Concrete,
+		air = Color3.fromRGB(196, 208, 224),
+		decay = Color3.fromRGB(120, 135, 155),
+		prop = makePine,
+	},
+	city = {
+		name = "Місто",
+		icon = "🏙️",
+		ground = Color3.fromRGB(78, 82, 90),
+		groundMat = Enum.Material.Asphalt,
+		road = Color3.fromRGB(54, 54, 60),
+		roadMat = Enum.Material.Asphalt,
+		air = Color3.fromRGB(140, 144, 158),
+		decay = Color3.fromRGB(84, 86, 98),
+		prop = makeLamp,
+	},
+}
+
 -- Лобі
 part({
 	Name = "Lobby",
@@ -181,6 +324,7 @@ billboard(
 )
 
 -- Земля і дорога (сегментами, бо Part не може бути довшим за 2048 студ)
+local groundParts, roadParts = {}, {} -- їх перефарбовує тема траси
 local trackStart = START_Z - 100
 local groundStart = HALF_LOBBY
 local groundEnd = FINISH_Z + 120
@@ -188,26 +332,32 @@ do
 	local z = groundStart
 	while z < groundEnd do
 		local len = math.min(400, groundEnd - z)
-		part({
-			Name = "Ground",
-			Size = Vector3.new(GROUND_W, 4, len),
-			CFrame = CFrame.new(0, -2.2, z + len / 2),
-			Color = Color3.fromRGB(96, 142, 70),
-			Material = Enum.Material.Grass,
-		})
+		table.insert(
+			groundParts,
+			part({
+				Name = "Ground",
+				Size = Vector3.new(GROUND_W, 4, len),
+				CFrame = CFrame.new(0, -2.2, z + len / 2),
+				Color = Color3.fromRGB(96, 142, 70),
+				Material = Enum.Material.Grass,
+			})
+		)
 		z += len
 	end
 
 	z = trackStart
 	while z < FINISH_Z do
 		local len = math.min(400, FINISH_Z - z)
-		part({
-			Name = "Road",
-			Size = Vector3.new(W, 4, len),
-			CFrame = CFrame.new(0, -2, z + len / 2),
-			Color = Color3.fromRGB(108, 108, 114),
-			Material = Enum.Material.Concrete,
-		})
+		table.insert(
+			roadParts,
+			part({
+				Name = "Road",
+				Size = Vector3.new(W, 4, len),
+				CFrame = CFrame.new(0, -2, z + len / 2),
+				Color = Color3.fromRGB(108, 108, 114),
+				Material = Enum.Material.Concrete,
+			})
+		)
 		for _, side in { -1, 1 } do
 			part({
 				Name = "TrackWall",
@@ -383,7 +533,73 @@ local sceneryFolder
 local destructibles = {}
 local nextDestructible = 1
 
-local function buildScenery()
+local CITY_COLORS = {
+	Color3.fromRGB(120, 130, 145),
+	Color3.fromRGB(90, 100, 120),
+	Color3.fromRGB(150, 150, 155),
+	Color3.fromRGB(100, 120, 135),
+}
+local CAR_COLORS = {
+	Color3.fromRGB(200, 50, 50),
+	Color3.fromRGB(50, 110, 210),
+	Color3.fromRGB(240, 200, 50),
+	Color3.fromRGB(235, 235, 240),
+}
+
+-- Перешкода на дорозі, яку треба оббігати: ящик, скеля, крижана брила або машина
+local function makeObstacle(themeId, x, z, rng, parent)
+	local yaw = CFrame.Angles(0, rng:NextNumber(0, math.pi), 0)
+	if themeId == "desert" then
+		return {
+			part({
+				Name = "Rock",
+				Size = Vector3.new(8, 6, 7),
+				CFrame = CFrame.new(x, 3, z) * yaw,
+				Color = Color3.fromRGB(150, 112, 84),
+				Material = Enum.Material.Slate,
+			}, parent),
+		}
+	elseif themeId == "winter" then
+		return {
+			part({
+				Name = "IceBlock",
+				Size = Vector3.new(7, 7, 7),
+				CFrame = CFrame.new(x, 3.5, z) * yaw,
+				Color = Color3.fromRGB(170, 220, 255),
+				Material = Enum.Material.Glass,
+				Transparency = 0.25,
+			}, parent),
+		}
+	elseif themeId == "city" then
+		local carCF = CFrame.new(x, 1.8, z) * yaw
+		local body = part({
+			Name = "Car",
+			Size = Vector3.new(6, 3, 12),
+			CFrame = carCF,
+			Color = CAR_COLORS[rng:NextInteger(1, #CAR_COLORS)],
+			Material = Enum.Material.Metal,
+		}, parent)
+		local cabin = part({
+			Name = "CarCabin",
+			Size = Vector3.new(5.4, 2.4, 6),
+			CFrame = carCF * CFrame.new(0, 2.7, 0.6),
+			Color = Color3.fromRGB(40, 44, 52),
+			Material = Enum.Material.Glass,
+		}, parent)
+		return { body, cabin }
+	end
+	return {
+		part({
+			Name = "Crate",
+			Size = Vector3.new(7, 7, 7),
+			CFrame = CFrame.new(x, 3.5, z) * yaw,
+			Color = Color3.fromRGB(150, 110, 70),
+			Material = Enum.Material.WoodPlanks,
+		}, parent),
+	}
+end
+
+local function buildScenery(themeId)
 	if sceneryFolder then
 		sceneryFolder:Destroy()
 	end
@@ -395,13 +611,26 @@ local function buildScenery()
 	local minX = W / 2 + 16
 	local maxX = GROUND_W / 2 - 20
 
-	-- Дерева
+	-- Земля, дорога й повітря в кольорах теми
+	local theme = THEMES[themeId] or THEMES.meadow
+	for _, ground in groundParts do
+		ground.Color = theme.ground
+		ground.Material = theme.groundMat
+	end
+	for _, road in roadParts do
+		road.Color = theme.road
+		road.Material = theme.roadMat
+	end
+	atmosphere.Color = theme.air
+	atmosphere.Decay = theme.decay
+
+	-- Дерева, кактуси, ялинки або ліхтарі
 	local z = groundStart + 30
 	while z < FINISH_Z + 100 do
 		for _, side in { -1, 1 } do
 			local x = side * rng:NextNumber(minX, maxX)
 			local tz = z + rng:NextNumber(-18, 18)
-			table.insert(destructibles, { z = tz, parts = makeTree(x, tz, rng, sceneryFolder) })
+			table.insert(destructibles, { z = tz, parts = theme.prop(x, tz, rng, sceneryFolder) })
 		end
 		z += 42
 	end
@@ -415,21 +644,54 @@ local function buildScenery()
 		local x = side * rng:NextNumber(minX + 20, minX + 70)
 		local hz = z + rng:NextNumber(-30, 30)
 		local w, h, d = 26, 14, 20
+		local wallColor = WALL_COLORS[rng:NextInteger(1, #WALL_COLORS)]
+		local wallMat = Enum.Material.Brick
+		local roofColor = ROOF_COLORS[rng:NextInteger(1, #ROOF_COLORS)]
+		local roofMat = Enum.Material.Slate
+		local flatRoof = false
+		if themeId == "desert" then
+			wallColor = Color3.fromRGB(222, 190, 140)
+			wallMat = Enum.Material.Sandstone
+			roofColor = Color3.fromRGB(186, 150, 104)
+			roofMat = Enum.Material.Sandstone
+			flatRoof = true
+		elseif themeId == "winter" then
+			roofColor = Color3.fromRGB(240, 246, 252)
+			roofMat = Enum.Material.Snow
+		elseif themeId == "city" then
+			w, h, d = 28, rng:NextInteger(30, 62), 24
+			wallColor = CITY_COLORS[rng:NextInteger(1, #CITY_COLORS)]
+			wallMat = Enum.Material.Concrete
+			roofColor = Color3.fromRGB(50, 52, 60)
+			roofMat = Enum.Material.Metal
+			flatRoof = true
+		end
 		local body = part({
 			Name = "House",
 			Size = Vector3.new(w, h, d),
 			CFrame = CFrame.new(x, h / 2, hz),
-			Color = WALL_COLORS[rng:NextInteger(1, #WALL_COLORS)],
-			Material = Enum.Material.Brick,
+			Color = wallColor,
+			Material = wallMat,
 		}, sceneryFolder)
-		local s = d / math.sqrt(2)
-		local roof = part({
-			Name = "Roof",
-			Size = Vector3.new(w + 2, s, s),
-			CFrame = CFrame.new(x, h, hz) * CFrame.Angles(math.pi / 4, 0, 0),
-			Color = ROOF_COLORS[rng:NextInteger(1, #ROOF_COLORS)],
-			Material = Enum.Material.Slate,
-		}, sceneryFolder)
+		local roof
+		if flatRoof then
+			roof = part({
+				Name = "Roof",
+				Size = Vector3.new(w + 2, 1.5, d + 2),
+				CFrame = CFrame.new(x, h + 0.75, hz),
+				Color = roofColor,
+				Material = roofMat,
+			}, sceneryFolder)
+		else
+			local s = d / math.sqrt(2)
+			roof = part({
+				Name = "Roof",
+				Size = Vector3.new(w + 2, s, s),
+				CFrame = CFrame.new(x, h, hz) * CFrame.Angles(math.pi / 4, 0, 0),
+				Color = roofColor,
+				Material = roofMat,
+			}, sceneryFolder)
+		end
 		local door = part({
 			Name = "Door",
 			Size = Vector3.new(0.6, 8, 4),
@@ -441,19 +703,13 @@ local function buildScenery()
 		z += 130
 	end
 
-	-- Ящики на дорозі: їх треба оббігати
+	-- Перешкоди на дорозі: їх треба оббігати
 	z = START_Z + 225
 	while z < FINISH_Z - 80 do
 		for _ = 1, 2 do
-			local crate = part({
-				Name = "Crate",
-				Size = Vector3.new(7, 7, 7),
-				CFrame = CFrame.new(rng:NextNumber(-W / 2 + 8, W / 2 - 8), 3.5, z + rng:NextNumber(-20, 20))
-					* CFrame.Angles(0, rng:NextNumber(0, math.pi), 0),
-				Color = Color3.fromRGB(150, 110, 70),
-				Material = Enum.Material.WoodPlanks,
-			}, sceneryFolder)
-			table.insert(destructibles, { z = crate.Position.Z, parts = { crate } })
+			local oz = z + rng:NextNumber(-20, 20)
+			local parts = makeObstacle(themeId, rng:NextNumber(-W / 2 + 8, W / 2 - 8), oz, rng, sceneryFolder)
+			table.insert(destructibles, { z = oz, parts = parts })
 		end
 		z += Config.JUMP_BAR_STEP
 	end
@@ -483,7 +739,7 @@ local function destroyUpTo(zLimit)
 	end
 end
 
-buildScenery()
+buildScenery("meadow")
 
 ----------------------------------------------------------------------
 -- Торнадо: сервер рухає лише невидиме ядро, воронку малює клієнт (TornadoFX)
@@ -522,22 +778,68 @@ local function getRoot(p)
 	return c and c:FindFirstChild("HumanoidRootPart")
 end
 
+local trailById, petById, worldById = {}, {}, {}
+for _, def in Config.TRAILS do
+	trailById[def.id] = def
+end
+for _, def in Config.PETS do
+	petById[def.id] = def
+end
+for _, def in Config.WORLDS do
+	worldById[def.id] = def
+end
+
+local function listOf(set)
+	local list = {}
+	for id in set do
+		table.insert(list, id)
+	end
+	return list
+end
+
+-- Множник приросту швидкості: кубки × переродження × улюбленець
 local function multiplier(p)
 	local s = stats[p]
-	return 1 + (s and s.totalCups.Value or 0) * Config.CUP_MULT_BONUS
+	if not s then
+		return 1
+	end
+	local pet = petById[s.petEquipped]
+	return (1 + s.totalCups.Value * Config.CUP_MULT_BONUS)
+		* (1 + s.rebirths.Value * Config.REBIRTH_BONUS)
+		* (pet and pet.mult or 1)
 end
+
+local function refreshMult(p)
+	p:SetAttribute("GainMult", multiplier(p)) -- HUD показує множник
+end
+
+local stunnedUntil = {} -- [player] = час, до якого гравець сповільнений
 
 local function applyWalkSpeed(p)
 	local hum = getHumanoid(p)
 	local s = stats[p]
 	if hum and s then
-		-- Швидкість = база + накачана швидкість + буст від одягненого сліду
-		local boost = p:GetAttribute("TrailBoost") or 0
-		hum.WalkSpeed = math.min(
-			Config.MAX_WALKSPEED,
-			Config.BASE_WALKSPEED + s.speed.Value * Config.SPEED_TO_WALKSPEED + boost
-		)
+		-- Швидкість бігу рахується з накачаної швидкості й бусту від одягненого сліду
+		local ws = Config.walkSpeedFor(s.speed.Value, p:GetAttribute("TrailBoost") or 0)
+		if (stunnedUntil[p] or 0) > os.clock() then
+			ws *= Config.STUN_FACTOR
+		end
+		hum.WalkSpeed = ws
 	end
+end
+
+-- Блискавка, смерч чи камінь сповільнюють гравця на кілька секунд
+local function stun(p, seconds, text)
+	stunnedUntil[p] = os.clock() + seconds
+	applyWalkSpeed(p)
+	if text then
+		notifyEvent:FireClient(p, text, Color3.fromRGB(255, 170, 60))
+	end
+	task.delay(seconds + 0.05, function()
+		if p.Parent then
+			applyWalkSpeed(p)
+		end
+	end)
 end
 
 local function addSpeed(p, amount)
@@ -564,42 +866,50 @@ end
 ----------------------------------------------------------------------
 -- Збереження (працює в опублікованій грі з увімкненим API Services)
 ----------------------------------------------------------------------
-local store
+local store, topStore
 pcall(function()
 	store = DataStoreService:GetDataStore(Config.DATASTORE_NAME)
+	topStore = DataStoreService:GetOrderedDataStore("TornadoTop_v1") -- для таблиці найкращих
 end)
 
+-- Повертає дані й те, чи вдалося їх прочитати. Якщо не вдалося, прогрес цього разу не зберігаємо,
+-- щоб не затерти справжнє збереження порожнім.
 local function loadData(p)
 	if not store then
-		return nil
+		return nil, false
 	end
 	local ok, data = pcall(function()
 		return store:GetAsync("u_" .. p.UserId)
 	end)
 	if not ok then
 		warn("[TornadoEscape] Не вдалося завантажити дані:", data)
-		return nil
+		return nil, false
 	end
-	return data
+	return data, true
 end
 
 local function saveData(p)
 	local s = stats[p]
-	if not store or not s then
+	if not store or not s or not s.canSave then
 		return
 	end
 	local ok, err = pcall(function()
-		local owned = {}
-		for id in s.owned do
-			table.insert(owned, id)
-		end
 		store:SetAsync("u_" .. p.UserId, {
 			speed = s.speed.Value,
 			cups = s.cups.Value,
 			totalCups = s.totalCups.Value,
-			owned = owned,
+			owned = listOf(s.owned),
 			equipped = s.equipped,
+			pets = listOf(s.pets),
+			petEquipped = s.petEquipped,
+			worlds = listOf(s.worlds),
+			rebirths = s.rebirths.Value,
+			dailyDay = s.dailyDay,
+			dailyStreak = s.dailyStreak,
 		})
+		if topStore then
+			topStore:SetAsync(tostring(p.UserId), s.totalCups.Value)
+		end
 	end)
 	if not ok then
 		warn("[TornadoEscape] Не вдалося зберегти дані:", err)
@@ -609,11 +919,6 @@ end
 ----------------------------------------------------------------------
 -- Магазин слідів: купуються за кубки, слід тягнеться за гравцем
 ----------------------------------------------------------------------
-local trailById = {}
-for _, def in Config.TRAILS do
-	trailById[def.id] = def
-end
-
 local function applyTrail(p)
 	local s = stats[p]
 	if not s then
@@ -666,46 +971,254 @@ local function applyTrail(p)
 	trail.Parent = root
 end
 
-local function shopState(s, ok, message)
-	local owned = {}
-	for id in s.owned do
-		table.insert(owned, id)
+----------------------------------------------------------------------
+-- Улюбленці: модель із кількох деталей летить поруч із гравцем
+----------------------------------------------------------------------
+local function petPart(model, props)
+	local p = Instance.new("Part")
+	p.Anchored = false
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.Massless = true
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	p.Material = Enum.Material.SmoothPlastic
+	for k, v in props do
+		p[k] = v
 	end
-	return { ok = ok, message = message, owned = owned, equipped = s.equipped, cups = s.cups.Value }
+	p.Parent = model
+	return p
+end
+
+local function makePet(def, cf)
+	local model = Instance.new("Model")
+	model.Name = "Pet"
+	local body = petPart(model, {
+		Name = "PetBody",
+		Shape = Enum.PartType.Ball,
+		Size = Vector3.new(2.2, 2.2, 2.2),
+		Color = def.color,
+		CFrame = cf,
+	})
+	model.PrimaryPart = body
+
+	local function add(name, size, offset, color, shape, material)
+		local p = petPart(model, { Name = name, Size = size, Color = color, CFrame = cf * offset })
+		if shape then
+			p.Shape = shape
+		end
+		if material then
+			p.Material = material
+		end
+		local weld = Instance.new("WeldConstraint")
+		weld.Part0 = body
+		weld.Part1 = p
+		weld.Parent = p
+		return p
+	end
+
+	local BALL = Enum.PartType.Ball
+	local black = Color3.fromRGB(25, 25, 30)
+	local main, accent = def.color, def.accent
+	-- Мордочка дивиться вперед (у бік -Z)
+	add("PetHead", Vector3.new(1.7, 1.7, 1.7), CFrame.new(0, 0.9, -0.9), main, BALL)
+	add("PetEye", Vector3.new(0.3, 0.3, 0.3), CFrame.new(-0.38, 1.1, -1.66), black, BALL)
+	add("PetEye", Vector3.new(0.3, 0.3, 0.3), CFrame.new(0.38, 1.1, -1.66), black, BALL)
+	add("PetNose", Vector3.new(0.26, 0.26, 0.26), CFrame.new(0, 0.8, -1.74), accent, BALL)
+
+	local kind = def.kind
+	if kind == "dog" then
+		add("PetEar", Vector3.new(0.4, 1, 0.7), CFrame.new(-0.85, 1, -0.9) * CFrame.Angles(0, 0, math.rad(-12)), accent)
+		add("PetEar", Vector3.new(0.4, 1, 0.7), CFrame.new(0.85, 1, -0.9) * CFrame.Angles(0, 0, math.rad(12)), accent)
+		add("PetTail", Vector3.new(0.3, 0.3, 1), CFrame.new(0, 0.5, 1.3) * CFrame.Angles(math.rad(40), 0, 0), accent)
+	elseif kind == "cat" then
+		add("PetEar", Vector3.new(0.5, 0.6, 0.3), CFrame.new(-0.5, 1.85, -0.9) * CFrame.Angles(0, 0, math.rad(20)), main)
+		add("PetEar", Vector3.new(0.5, 0.6, 0.3), CFrame.new(0.5, 1.85, -0.9) * CFrame.Angles(0, 0, math.rad(-20)), main)
+		add("PetTail", Vector3.new(0.28, 1.4, 0.28), CFrame.new(0, 0.9, 1.15) * CFrame.Angles(math.rad(-25), 0, 0), accent)
+	elseif kind == "bunny" then
+		add("PetEar", Vector3.new(0.4, 1.6, 0.25), CFrame.new(-0.4, 2.3, -0.8), main)
+		add("PetEar", Vector3.new(0.4, 1.6, 0.25), CFrame.new(0.4, 2.3, -0.8), main)
+		add("PetTail", Vector3.new(0.7, 0.7, 0.7), CFrame.new(0, 0, 1.15), accent, BALL)
+	elseif kind == "dragon" then
+		add("PetHorn", Vector3.new(0.25, 0.7, 0.25), CFrame.new(-0.45, 1.9, -0.7) * CFrame.Angles(math.rad(20), 0, 0), accent)
+		add("PetHorn", Vector3.new(0.25, 0.7, 0.25), CFrame.new(0.45, 1.9, -0.7) * CFrame.Angles(math.rad(20), 0, 0), accent)
+		add("PetWing", Vector3.new(1.8, 0.15, 1.2), CFrame.new(-1.6, 0.9, 0.2) * CFrame.Angles(0, 0, math.rad(-25)), accent)
+		add("PetWing", Vector3.new(1.8, 0.15, 1.2), CFrame.new(1.6, 0.9, 0.2) * CFrame.Angles(0, 0, math.rad(25)), accent)
+		add("PetTail", Vector3.new(0.4, 0.4, 1.6), CFrame.new(0, -0.2, 1.6), main)
+	elseif kind == "unicorn" then
+		local gold = Color3.fromRGB(255, 220, 90)
+		add("PetHorn", Vector3.new(0.3, 1.2, 0.3), CFrame.new(0, 2.2, -1.2) * CFrame.Angles(math.rad(-20), 0, 0), gold, nil, Enum.Material.Neon)
+		add("PetMane", Vector3.new(0.4, 1.3, 1.2), CFrame.new(0, 1.5, -0.2), accent)
+		add("PetEar", Vector3.new(0.3, 0.5, 0.25), CFrame.new(-0.5, 1.85, -0.8), main)
+		add("PetEar", Vector3.new(0.3, 0.5, 0.25), CFrame.new(0.5, 1.85, -0.8), main)
+		add("PetTail", Vector3.new(0.4, 1.3, 0.4), CFrame.new(0, 0.3, 1.3) * CFrame.Angles(math.rad(-35), 0, 0), accent)
+	end
+	return model, body
+end
+
+local PET_OFFSET = Vector3.new(3, 0.6, 3.2) -- праворуч і трохи позаду гравця
+
+local function applyPet(p)
+	local s = stats[p]
+	if not s then
+		return
+	end
+	refreshMult(p)
+	local char = p.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart")
+	if not root then
+		return
+	end
+	local oldPet = char:FindFirstChild("Pet")
+	if oldPet then
+		oldPet:Destroy()
+	end
+	local oldSpot = root:FindFirstChild("PetSpot")
+	if oldSpot then
+		oldSpot:Destroy()
+	end
+	local def = petById[s.petEquipped]
+	if not def then
+		return
+	end
+
+	local spot = Instance.new("Attachment")
+	spot.Name = "PetSpot"
+	spot.Position = PET_OFFSET
+	spot.Parent = root
+
+	local model, body = makePet(def, root.CFrame * CFrame.new(PET_OFFSET))
+	local grip = Instance.new("Attachment")
+	grip.Name = "Grip"
+	grip.Parent = body
+	local move = Instance.new("AlignPosition")
+	move.Attachment0 = grip
+	move.Attachment1 = spot
+	move.MaxForce = 1e6
+	move.MaxVelocity = 1e5
+	move.Responsiveness = 200
+	move.Parent = body
+	local turn = Instance.new("AlignOrientation")
+	turn.Attachment0 = grip
+	turn.Attachment1 = spot
+	turn.MaxTorque = 1e6
+	turn.Responsiveness = 60
+	turn.Parent = body
+	model.Parent = char
+	pcall(function()
+		body:SetNetworkOwner(p) -- рухає клієнт гравця, тому улюбленець не відстає
+	end)
+end
+
+----------------------------------------------------------------------
+-- Магазин: сліди, улюбленці, світи й переродження
+----------------------------------------------------------------------
+local function shopState(s, ok, message)
+	return {
+		ok = ok,
+		message = message,
+		cups = s.cups.Value,
+		owned = listOf(s.owned),
+		equipped = s.equipped,
+		pets = listOf(s.pets),
+		petEquipped = s.petEquipped,
+		worlds = listOf(s.worlds),
+		rebirths = s.rebirths.Value,
+		speed = s.speed.Value,
+		rebirthNeed = Config.rebirthNeed(s.rebirths.Value),
+	}
+end
+
+local function tryBuy(p, s, def, set)
+	if not def then
+		return false, "Немає такого товару"
+	elseif set[def.id] then
+		return false, "Уже куплено"
+	elseif s.cups.Value < def.price then
+		return false, ("Не вистачає кубків: треба %d 🏆"):format(def.price)
+	end
+	s.cups.Value -= def.price
+	set[def.id] = true
+	sfxEvent:FireClient(p, "buy")
+	task.spawn(saveData, p)
+	return true, "Куплено: " .. def.name
 end
 
 shopRemote.OnServerInvoke = function(p, action, id)
 	local s = stats[p]
 	if not s then
-		return { ok = false, message = "Дані ще завантажуються", owned = {}, equipped = "", cups = 0 }
+		return {
+			ok = false,
+			message = "Дані ще завантажуються",
+			cups = 0,
+			owned = {},
+			equipped = "",
+			pets = {},
+			petEquipped = "",
+			worlds = {},
+			rebirths = 0,
+			speed = 0,
+			rebirthNeed = Config.rebirthNeed(0),
+		}
 	end
-	local def = type(id) == "string" and trailById[id] or nil
+	if type(id) ~= "string" then
+		id = ""
+	end
 
 	if action == "buy" then
-		if not def then
-			return shopState(s, false, "Немає такого сліду")
-		elseif s.owned[def.id] then
-			return shopState(s, false, "Цей слід уже куплено")
-		elseif s.cups.Value < def.price then
-			return shopState(s, false, ("Не вистачає кубків: треба %d 🏆"):format(def.price))
+		local ok, text = tryBuy(p, s, trailById[id], s.owned)
+		if ok then
+			s.equipped = id
+			applyTrail(p)
 		end
-		s.cups.Value -= def.price
-		s.owned[def.id] = true
-		s.equipped = def.id
-		applyTrail(p)
-		task.spawn(saveData, p)
-		return shopState(s, true, "Куплено: " .. def.name)
+		return shopState(s, ok, text)
 	elseif action == "equip" then
-		if not def or not s.owned[def.id] then
+		if not trailById[id] or not s.owned[id] then
 			return shopState(s, false, "Спочатку купи цей слід")
 		end
-		s.equipped = def.id
+		s.equipped = id
 		applyTrail(p)
-		return shopState(s, true, "Одягнено: " .. def.name)
+		return shopState(s, true, "Одягнено: " .. trailById[id].name)
 	elseif action == "unequip" then
 		s.equipped = ""
 		applyTrail(p)
 		return shopState(s, true, "Слід знято")
+	elseif action == "buyPet" then
+		local ok, text = tryBuy(p, s, petById[id], s.pets)
+		if ok then
+			s.petEquipped = id
+			applyPet(p)
+		end
+		return shopState(s, ok, text)
+	elseif action == "equipPet" then
+		if not petById[id] or not s.pets[id] then
+			return shopState(s, false, "Спочатку купи цього улюбленця")
+		end
+		s.petEquipped = id
+		applyPet(p)
+		return shopState(s, true, "З тобою біжить: " .. petById[id].name)
+	elseif action == "unequipPet" then
+		s.petEquipped = ""
+		applyPet(p)
+		return shopState(s, true, "Улюбленець відпочиває")
+	elseif action == "buyWorld" then
+		local ok, text = tryBuy(p, s, worldById[id], s.worlds)
+		if ok then
+			text ..= ". Його бігові доріжки стоять у лобі"
+		end
+		return shopState(s, ok, text)
+	elseif action == "rebirth" then
+		local need = Config.rebirthNeed(s.rebirths.Value)
+		if s.speed.Value < need then
+			return shopState(s, false, ("Потрібно %d ⚡ швидкості"):format(need))
+		end
+		s.rebirths.Value += 1
+		s.speed.Value = 0
+		refreshMult(p)
+		sfxEvent:FireClient(p, "chime")
+		task.spawn(saveData, p)
+		return shopState(s, true, ("Переродження %d! Швидкість росте ще швидше"):format(s.rebirths.Value))
 	end
 	return shopState(s, true, nil)
 end
@@ -733,10 +1246,34 @@ local function onPlayerAdded(p)
 	local totalCups = Instance.new("IntValue")
 	totalCups.Name = "TotalCups"
 
-	local owned = {}
-	local equipped = ""
-	local data = loadData(p)
+	local rebirths = Instance.new("IntValue")
+	rebirths.Name = "Rebirths"
+
+	local owned, pets, worlds = {}, {}, {}
+	local equipped, petEquipped = "", ""
+	local dailyDay, dailyStreak = 0, 0
+	local data, loaded = loadData(p)
 	if type(data) == "table" then
+		rebirths.Value = tonumber(data.rebirths) or 0
+		dailyDay = tonumber(data.dailyDay) or 0
+		dailyStreak = tonumber(data.dailyStreak) or 0
+		if type(data.pets) == "table" then
+			for _, id in data.pets do
+				if petById[id] then
+					pets[id] = true
+				end
+			end
+		end
+		if type(data.petEquipped) == "string" and pets[data.petEquipped] then
+			petEquipped = data.petEquipped
+		end
+		if type(data.worlds) == "table" then
+			for _, id in data.worlds do
+				if worldById[id] then
+					worlds[id] = true
+				end
+			end
+		end
 		speed.Value = tonumber(data.speed) or 0
 		cups.Value = tonumber(data.cups) or tonumber(data.wins) or 0
 		totalCups.Value = tonumber(data.totalCups) or cups.Value
@@ -755,18 +1292,81 @@ local function onPlayerAdded(p)
 		return
 	end
 
-	stats[p] = { speed = speed, cups = cups, totalCups = totalCups, owned = owned, equipped = equipped }
+	local s = {
+		speed = speed,
+		cups = cups,
+		totalCups = totalCups,
+		rebirths = rebirths,
+		owned = owned,
+		equipped = equipped,
+		pets = pets,
+		petEquipped = petEquipped,
+		worlds = worlds,
+		dailyDay = dailyDay,
+		dailyStreak = dailyStreak,
+		canSave = loaded,
+	}
+	stats[p] = s
 	totalCups.Parent = p
+	rebirths.Parent = p
 	leaderstats.Parent = p
+	refreshMult(p)
 	speed.Changed:Connect(function()
 		applyWalkSpeed(p)
 	end)
+	totalCups.Changed:Connect(function()
+		refreshMult(p)
+	end)
+	rebirths.Changed:Connect(function()
+		refreshMult(p)
+	end)
+
+	-- У тесті в Studio збереження немає, тому одразу даємо кубки й швидкість, щоб можна було все спробувати
+	if RunService:IsStudio() and not loaded then
+		cups.Value += 300
+		totalCups.Value += 300
+		speed.Value += 3000
+	end
+
+	-- Щоденна нагорода: за кожен день поспіль більша
+	local today = math.floor(os.time() / 86400)
+	if s.dailyDay ~= today then
+		s.dailyStreak = if s.dailyDay == today - 1 then math.min(s.dailyStreak + 1, Config.DAILY_MAX_STREAK) else 1
+		s.dailyDay = today
+		local cupsGain = s.dailyStreak * Config.DAILY_CUPS_PER_DAY
+		local speedGain = s.dailyStreak * Config.DAILY_SPEED_PER_DAY
+		cups.Value += cupsGain
+		totalCups.Value += cupsGain
+		speed.Value += speedGain
+		task.delay(6, function()
+			if p.Parent then
+				notifyEvent:FireClient(
+					p,
+					("🎁 Щоденна нагорода, день %d: +%d 🏆, +%d ⚡"):format(s.dailyStreak, cupsGain, speedGain),
+					Color3.fromRGB(120, 255, 170)
+				)
+				sfxEvent:FireClient(p, "chime")
+			end
+		end)
+	end
+	if store and not loaded and not RunService:IsStudio() then
+		task.delay(10, function()
+			if p.Parent then
+				notifyEvent:FireClient(
+					p,
+					"⚠️ Збереження зараз недоступне: прогрес цього разу не збережеться",
+					Color3.fromRGB(255, 170, 60)
+				)
+			end
+		end)
+	end
 
 	local function onCharacter(char)
 		local hum = char:WaitForChild("Humanoid")
 		applyWalkSpeed(p)
 		char:WaitForChild("HumanoidRootPart")
 		applyTrail(p)
+		applyPet(p)
 		hum.Died:Connect(function()
 			if participants[p] == "running" then
 				participants[p] = "dead"
@@ -788,6 +1388,7 @@ Players.PlayerRemoving:Connect(function(p)
 	saveData(p)
 	stats[p] = nil
 	participants[p] = nil
+	stunnedUntil[p] = nil
 	seen[p] = nil
 end)
 
@@ -816,7 +1417,7 @@ treadmillFolder.Parent = map
 local BELT_W, BELT_L = 8, 18
 local treadmills = {}
 
-local function makeTreadmill(x, z)
+local function makeTreadmill(x, z, world, railColor)
 	local model = Instance.new("Model")
 	model.Name = "Treadmill"
 	model.Parent = treadmillFolder
@@ -854,7 +1455,7 @@ local function makeTreadmill(x, z)
 			Name = "Rail",
 			Size = Vector3.new(0.6, 0.6, BELT_L * 0.6),
 			CFrame = CFrame.new(x + side * (BELT_W / 2 + 0.5), 4.2, z + BELT_L * 0.2),
-			Color = Color3.fromRGB(200, 60, 60),
+			Color = railColor or Color3.fromRGB(200, 60, 60),
 			Material = Enum.Material.Metal,
 		}, model)
 		part({
@@ -891,10 +1492,11 @@ local function makeTreadmill(x, z)
 	label.TextColor3 = Color3.fromRGB(90, 255, 140)
 	label.Font = Enum.Font.GothamBlack
 	label.TextScaled = true
-	label.Text = "🏃 СТАНЬ\n+⚡"
+	local idleText = if world then ("%s ×%d\n+⚡"):format(world.icon, world.mult) else "🏃 СТАНЬ\n+⚡"
+	label.Text = idleText
 	label.Parent = screen
 
-	table.insert(treadmills, { x = x, z = z, belt = belt, label = label, speed = 0 })
+	table.insert(treadmills, { x = x, z = z, belt = belt, label = label, speed = 0, world = world, idleText = idleText })
 end
 
 do
@@ -910,6 +1512,33 @@ do
 	end
 end
 
+-- Бігові доріжки світів: стоять на своїх майданчиках і качають у кілька разів швидше.
+-- Працюють лише для тих, хто купив цей світ у магазині.
+local WORLD_LOOK = {
+	desert = { floor = Color3.fromRGB(214, 186, 120), material = Enum.Material.Sand, rail = Color3.fromRGB(230, 160, 60) },
+	winter = { floor = Color3.fromRGB(236, 241, 248), material = Enum.Material.Snow, rail = Color3.fromRGB(90, 190, 255) },
+	city = { floor = Color3.fromRGB(70, 74, 82), material = Enum.Material.Asphalt, rail = Color3.fromRGB(170, 90, 255) },
+}
+for i, def in Config.WORLDS do
+	local look = WORLD_LOOK[def.id]
+	local cx, cz = (i - 2) * 120, -120
+	part({
+		Name = "WorldPad",
+		Size = Vector3.new(64, 0.3, 44),
+		CFrame = CFrame.new(cx, 0.15, cz),
+		Color = look.floor,
+		Material = look.material,
+	})
+	billboard(
+		("%s %s\nшвидкість ×%d · %d 🏆 у магазині"):format(def.icon, def.name, def.mult, def.price),
+		Vector3.new(cx, 17, cz + 4),
+		Vector2.new(40, 9)
+	)
+	for k = -1, 1 do
+		makeTreadmill(cx + k * 16, cz, def, look.rail)
+	end
+end
+
 local function findTreadmill(pos)
 	if pos.Y > 9 then
 		return nil
@@ -922,13 +1551,16 @@ local function findTreadmill(pos)
 	return nil
 end
 
+local lockNotice = setmetatable({}, { __mode = "k" }) -- щоб не засипати гравця підказками про закритий світ
+
 -- Приріст швидкості: на біговій доріжці досить просто стояти, за звичайний біг дається трохи
 task.spawn(function()
 	while true do
 		task.wait(Config.RUN_TICK)
 		local wanted = {} -- [treadmill] = швидкість стрічки
 		local earned = {}
-		for p in stats do
+		local locked = {}
+		for p, s in stats do
 			local hum = getHumanoid(p)
 			local root = getRoot(p)
 			if hum and root and hum.Health > 0 and participants[p] ~= "dead" then
@@ -937,7 +1569,21 @@ task.spawn(function()
 				if tm then
 					-- Іти не треба: стрічка лише намальована рухомою і гравця не зносить
 					wanted[tm] = math.max(wanted[tm] or 0, hum.WalkSpeed)
-					earned[tm] = addSpeed(p, Config.TREADMILL_GAIN)
+					local world = tm.world
+					if world and not s.worlds[world.id] then
+						locked[tm] = true
+						local now = os.clock()
+						if (lockNotice[p] or 0) < now then
+							lockNotice[p] = now + 6
+							notifyEvent:FireClient(
+								p,
+								("🔒 Світ «%s»: купи в магазині за %d 🏆"):format(world.name, world.price),
+								Color3.fromRGB(255, 200, 90)
+							)
+						end
+					else
+						earned[tm] = addSpeed(p, Config.TREADMILL_GAIN * (world and world.mult or 1))
+					end
 				elseif Vector3.new(v.X, 0, v.Z).Magnitude > 4 then
 					addSpeed(p, Config.RUN_GAIN)
 				end
@@ -955,13 +1601,263 @@ task.spawn(function()
 				tm.speed = speed
 				tm.belt:SetAttribute("BeltSpeed", speed) -- клієнт рухає смужки з цією швидкістю
 			end
-			local text = earned[tm] and ("+%d ⚡"):format(earned[tm]) or "🏃 СТАНЬ\n+⚡"
+			local text = tm.idleText
+			if earned[tm] then
+				text = ("+%d ⚡"):format(earned[tm])
+			elseif locked[tm] then
+				text = ("🔒 %d 🏆"):format(tm.world.price)
+			end
 			if tm.label.Text ~= text then
 				tm.label.Text = text
 			end
 		end
 	end
 end)
+
+----------------------------------------------------------------------
+-- Таблиця найкращих гравців у лобі
+----------------------------------------------------------------------
+local boardLabel
+do
+	local board = part({
+		Name = "TopBoard",
+		Size = Vector3.new(34, 22, 1),
+		CFrame = CFrame.lookAt(Vector3.new(-100, 13, 100), Vector3.new(0, 13, 0)),
+		Color = Color3.fromRGB(24, 24, 34),
+		Material = Enum.Material.SmoothPlastic,
+	})
+	local gui = Instance.new("SurfaceGui")
+	gui.Face = Enum.NormalId.Front
+	gui.LightInfluence = 0
+	gui.CanvasSize = Vector2.new(680, 440)
+	gui.Parent = board
+	boardLabel = Instance.new("TextLabel")
+	boardLabel.Size = UDim2.fromScale(1, 1)
+	boardLabel.BackgroundTransparency = 1
+	boardLabel.Font = Enum.Font.GothamBold
+	boardLabel.TextSize = 30
+	boardLabel.TextColor3 = Color3.new(1, 1, 1)
+	boardLabel.TextYAlignment = Enum.TextYAlignment.Top
+	boardLabel.Text = "🏆 НАЙКРАЩІ ГРАВЦІ"
+	boardLabel.Parent = gui
+end
+
+local nameCache = {}
+local function nameOf(userId)
+	if not nameCache[userId] then
+		local ok, name = pcall(function()
+			return Players:GetNameFromUserIdAsync(userId)
+		end)
+		nameCache[userId] = if ok then name else ("Гравець " .. userId)
+	end
+	return nameCache[userId]
+end
+
+local function refreshBoard()
+	local rows = {}
+	if topStore then
+		pcall(function()
+			local page = topStore:GetSortedAsync(false, 10):GetCurrentPage()
+			for _, entry in page do
+				table.insert(rows, { name = nameOf(tonumber(entry.key) or 0), cups = entry.value })
+			end
+		end)
+	end
+	local title = "🏆 НАЙКРАЩІ ГРАВЦІ"
+	if #rows == 0 then
+		-- Поки загальної таблиці немає, показуємо тих, хто зараз на сервері
+		title = "🏆 НАЙКРАЩІ НА СЕРВЕРІ"
+		for p, s in stats do
+			table.insert(rows, { name = p.Name, cups = s.totalCups.Value })
+		end
+		table.sort(rows, function(a, b)
+			return a.cups > b.cups
+		end)
+	end
+	local lines = { title, "" }
+	for i = 1, math.min(10, #rows) do
+		table.insert(lines, ("%d. %s — %d 🏆"):format(i, rows[i].name, rows[i].cups))
+	end
+	boardLabel.Text = table.concat(lines, "\n")
+end
+
+task.spawn(function()
+	task.wait(8)
+	while true do
+		refreshBoard()
+		task.wait(60)
+	end
+end)
+
+----------------------------------------------------------------------
+-- Події забігу: гроза, вітер, каміння, малі смерчі
+----------------------------------------------------------------------
+local hazardFolder
+local goldenRound = false
+
+local function lightningStrike(x, z)
+	local folder = hazardFolder
+	local mark = part({
+		Name = "StrikeMark",
+		Shape = Enum.PartType.Cylinder,
+		Size = Vector3.new(0.3, 22, 22),
+		CFrame = CFrame.new(x, 0.2, z) * UPRIGHT,
+		Color = Color3.fromRGB(255, 50, 50),
+		Material = Enum.Material.Neon,
+		Transparency = 0.35,
+		CanCollide = false,
+		CanQuery = false,
+	}, folder)
+	task.wait(0.9)
+	if not mark.Parent then
+		return
+	end
+	mark:Destroy()
+	local bolt = part({
+		Name = "Bolt",
+		Size = Vector3.new(3, 220, 3),
+		CFrame = CFrame.new(x, 110, z),
+		Color = Color3.fromRGB(255, 250, 190),
+		Material = Enum.Material.Neon,
+		CanCollide = false,
+		CanQuery = false,
+	}, folder)
+	Debris:AddItem(bolt, 0.25)
+	sfxEvent:FireAllClients("thunder")
+	for p, state in participants do
+		local root = state == "running" and getRoot(p)
+		if root and Vector3.new(root.Position.X - x, 0, root.Position.Z - z).Magnitude < 12 then
+			stun(p, 1.6, "⚡ Блискавка! Ти сповільнений")
+		end
+	end
+end
+
+local function dropRock(x, z)
+	local size = math.random(6, 9)
+	local rock = part({
+		Name = "FallingRock",
+		Shape = Enum.PartType.Ball,
+		Size = Vector3.new(size, size, size),
+		CFrame = CFrame.new(x, 110, z),
+		Color = Color3.fromRGB(110, 104, 100),
+		Material = Enum.Material.Slate,
+		Anchored = false,
+	}, hazardFolder)
+	rock.AssemblyLinearVelocity = Vector3.new(0, -70, 0)
+	local sound = Instance.new("Sound")
+	sound.SoundId = "rbxassetid://" .. Config.SOUNDS.rock
+	sound.RollOffMaxDistance = 300
+	sound.Parent = rock
+	local landed = false
+	local bruised = {}
+	rock.Touched:Connect(function(other)
+		if not landed then
+			landed = true
+			sound:Play()
+		end
+		local p = Players:GetPlayerFromCharacter(other.Parent)
+		if p and not bruised[p] and participants[p] == "running" and rock.AssemblyLinearVelocity.Y < -25 then
+			bruised[p] = true
+			stun(p, 1.2, "🪨 Тебе зачепило каменем!")
+		end
+	end)
+	Debris:AddItem(rock, 10)
+end
+
+local function spawnTwister(z, level)
+	local dir = if math.random() < 0.5 then -1 else 1
+	local model = Instance.new("Model")
+	model.Name = "MiniTwister"
+	local segs = {}
+	for i = 1, 8 do
+		local r = 3 + i * 1.5
+		segs[i] = part({
+			Name = "Seg",
+			Shape = Enum.PartType.Cylinder,
+			Size = Vector3.new(4, r * 2, r * 2),
+			CFrame = CFrame.new(0, -200, z),
+			Color = Color3.fromRGB(150, 150, 160),
+			Material = Enum.Material.SmoothPlastic,
+			Transparency = 0.45,
+			CanCollide = false,
+			CanQuery = false,
+			CastShadow = false,
+		}, model)
+	end
+	model.Parent = hazardFolder
+	return { x = -dir * (W / 2 + 10), z = z, dir = dir, t = 0, segs = segs, model = model, speedX = 26 + level, hit = {} }
+end
+
+-- Повертає false, коли смерч перетнув трасу й зник
+local function updateTwister(tw, dt)
+	tw.t += dt
+	tw.x += tw.dir * tw.speedX * dt
+	for i, seg in tw.segs do
+		local sway = math.sin(tw.t * 4 + i * 0.5) * i * 0.35
+		seg.CFrame = CFrame.new(tw.x + sway, (i - 0.5) * 4, tw.z) * CFrame.Angles(0, tw.t * 6 + i, 0) * UPRIGHT
+	end
+	for p, state in participants do
+		if state == "running" and not tw.hit[p] then
+			local root = getRoot(p)
+			if root and math.abs(root.Position.X - tw.x) < 9 and math.abs(root.Position.Z - tw.z) < 9 then
+				tw.hit[p] = true
+				stun(p, 2, "🌪️ Малий смерч закрутив тебе!")
+			end
+		end
+	end
+	if math.abs(tw.x) > W / 2 + 14 then
+		tw.model:Destroy()
+		return false
+	end
+	return true
+end
+
+local EVENT_WEIGHTS = {
+	{ "none", 28 },
+	{ "lightning", 15 },
+	{ "wind", 14 },
+	{ "debris", 14 },
+	{ "twister", 12 },
+	{ "fog", 8 },
+	{ "golden", 9 },
+}
+
+local function pickEvent()
+	local total = 0
+	for _, entry in EVENT_WEIGHTS do
+		total += entry[2]
+	end
+	local roll = math.random() * total
+	for _, entry in EVENT_WEIGHTS do
+		roll -= entry[2]
+		if roll <= 0 then
+			return entry[1]
+		end
+	end
+	return "none"
+end
+
+-- Тема траси: луг або один зі світів, які купив хтось із гравців на сервері
+local lastTheme = "meadow"
+local function pickTheme()
+	local pool = { "meadow" }
+	for _, def in Config.WORLDS do
+		for _, s in stats do
+			if s.worlds[def.id] then
+				table.insert(pool, def.id)
+				break
+			end
+		end
+	end
+	if #pool == 1 then
+		return pool[1]
+	end
+	local choice
+	repeat
+		choice = pool[math.random(#pool)]
+	until choice ~= lastTheme
+	return choice
+end
 
 ----------------------------------------------------------------------
 -- Раунди
@@ -971,6 +1867,7 @@ local function catchPlayer(p, hum, root)
 	local dist = math.max(0, math.floor(root.Position.Z - START_Z))
 	local bonus = addSpeed(p, math.floor(dist / Config.DISTANCE_PER_BONUS))
 	flungEvent:FireClient(p, Vector3.new(math.random(-70, 70), 170, math.random(-30, 60)))
+	sfxEvent:FireClient(p, "caught")
 	notifyEvent:FireClient(p, ("Торнадо наздогнав! +%d ⚡ за %d м"):format(bonus, dist), Color3.fromRGB(255, 90, 90))
 	task.delay(2, function()
 		if hum.Parent and hum.Health > 0 then
@@ -981,14 +1878,15 @@ end
 
 local function finishPlayer(p)
 	participants[p] = "finished"
-	-- Кубки за втечу від торнадо: що сильніше торнадо, то більше кубків
+	-- Кубки за втечу від торнадо: що сильніше торнадо, то більше кубків. У золотому забігу вдвічі більше.
 	local s = stats[p]
-	local cupsGain = levelValue.Value * Config.CUPS_PER_LEVEL
+	local cupsGain = levelValue.Value * Config.CUPS_PER_LEVEL * (goldenRound and 2 or 1)
 	if s then
 		s.cups.Value += cupsGain
 		s.totalCups.Value += cupsGain
 	end
 	local bonus = addSpeed(p, Config.FINISH_BONUS * levelValue.Value)
+	sfxEvent:FireClient(p, "win")
 	notifyEvent:FireClient(
 		p,
 		("🏆 Ти втік від торнадо! +%d 🏆, +%d ⚡"):format(cupsGain, bonus),
@@ -1002,29 +1900,60 @@ local function finishPlayer(p)
 end
 
 local function runRound()
-	buildScenery()
-	participants = {}
-	local count = 0
-	local half = math.floor(W / 2) - 8
+	-- Хто стоїть на біговій доріжці, той пропускає забіг і тренується далі
+	local runners = {}
 	for _, p in Players:GetPlayers() do
 		local hum = getHumanoid(p)
 		local root = getRoot(p)
-		-- Хто стоїть на біговій доріжці, той пропускає забіг і тренується далі
 		if hum and root and hum.Health > 0 and stats[p] and not findTreadmill(root.Position) then
-			participants[p] = "running"
-			count += 1
-			teleport(p, Vector3.new(math.random(-half, half), 4, START_Z + math.random(2, 14)))
-			roundStartEvent:FireClient(p)
+			table.insert(runners, p)
 		end
 	end
+	local count = #runners
 	if count == 0 then
 		return
 	end
 
+	-- Тема траси й подія забігу. Адмін може задати їх командами /theme і /event.
+	local themeId = ReplicatedStorage:GetAttribute("ForceTheme")
+	if type(themeId) ~= "string" or not THEMES[themeId] then
+		themeId = pickTheme()
+	end
+	lastTheme = themeId
+	local event = ReplicatedStorage:GetAttribute("ForceEvent")
+	if type(event) ~= "string" or (event ~= "none" and not Config.EVENTS[event]) then
+		event = pickEvent()
+	end
+	goldenRound = event == "golden"
+
+	buildScenery(themeId)
+	if hazardFolder then
+		hazardFolder:Destroy()
+	end
+	hazardFolder = Instance.new("Folder")
+	hazardFolder.Name = "Hazards"
+	hazardFolder.Parent = map
+
+	participants = {}
+	local half = math.floor(W / 2) - 8
+	for _, p in runners do
+		participants[p] = "running"
+		teleport(p, Vector3.new(math.random(-half, half), 4, START_Z + math.random(2, 14)))
+		roundStartEvent:FireClient(p)
+	end
+
+	local theme = THEMES[themeId]
+	local info = ("%s Траса: %s"):format(theme.icon, theme.name)
+	if event ~= "none" then
+		info ..= "  ·  " .. Config.EVENTS[event]
+	end
+	roundInfo.Value = info
+	ReplicatedStorage:SetAttribute("RoundEvent", event)
+
 	setGate(true)
 	local level = levelValue.Value
-	local accel = Config.TORNADO_ACCEL * (1 + (level - 1) * Config.LEVEL_ACCEL_STEP)
-	local speed = Config.TORNADO_START_SPEED
+	local tornadoStats = Config.tornadoStats(level)
+	local speed = tornadoStats.start
 	local tz = START_Z - Config.TORNADO_START_GAP
 	local t = 0
 	updateTornado(tz, t)
@@ -1034,6 +1963,7 @@ local function runRound()
 	-- Відлік: торнадо крутиться на місці
 	for i = 3, 1, -1 do
 		status.Value = ("Рівень %d · Приготуйся... %d"):format(level, i)
+		sfxEvent:FireAllClients("beep")
 		local e = 0
 		while e < 1 do
 			local dt = RunService.Heartbeat:Wait()
@@ -1046,16 +1976,19 @@ local function runRound()
 	setGate(false)
 	local elapsed = 0
 	local lastStatus = ""
+	local nextHazard = 2.5
+	local twisters = {}
 	while true do
 		local dt = RunService.Heartbeat:Wait()
 		t += dt
 		elapsed += dt
-		speed = math.min(Config.TORNADO_MAX_SPEED, speed + accel * dt)
+		speed = math.min(tornadoStats.max, speed + tornadoStats.accel * dt)
 		tz += speed * dt
 		updateTornado(tz, t)
 		destroyUpTo(tz + Config.TORNADO_RADIUS)
 
 		local running = 0
+		local alive = {}
 		for p, state in participants do
 			if state == "running" then
 				local hum = getHumanoid(p)
@@ -1068,7 +2001,49 @@ local function runRound()
 					catchPlayer(p, hum, root)
 				else
 					running += 1
+					table.insert(alive, { p = p, hum = hum, root = root })
 				end
+			end
+		end
+
+		-- Небезпеки події з'являються попереду випадкового гравця, який ще біжить
+		if elapsed >= nextHazard and #alive > 0 then
+			local target = alive[math.random(#alive)]
+			local pos = target.root.Position
+			local lead = target.hum.WalkSpeed
+			if event == "lightning" then
+				nextHazard = elapsed + 1.1 + math.random() * 1.2
+				local z = pos.Z + lead * 0.9 + math.random(-8, 30)
+				if z < FINISH_Z - 10 then
+					local x = math.clamp(pos.X + math.random(-14, 14), -W / 2 + 8, W / 2 - 8)
+					task.spawn(lightningStrike, x, z)
+				end
+			elseif event == "debris" then
+				nextHazard = elapsed + 0.5 + math.random() * 0.6
+				local z = pos.Z + lead * 1.3 + math.random(0, 90)
+				if z < FINISH_Z - 10 then
+					dropRock(math.random(-half, half), z)
+				end
+			elseif event == "wind" then
+				nextHazard = elapsed + 2.6 + math.random() * 2
+				local push = (if math.random() < 0.5 then -1 else 1) * (55 + level * 3)
+				for _, runner in alive do
+					gustEvent:FireClient(runner.p, push)
+					sfxEvent:FireClient(runner.p, "gust")
+				end
+			elseif event == "twister" then
+				nextHazard = elapsed + 3 + math.random() * 2.5
+				local z = pos.Z + lead * 1.6 + math.random(40, 160)
+				if z < FINISH_Z - 20 then
+					table.insert(twisters, spawnTwister(z, level))
+				end
+			else
+				nextHazard = math.huge
+			end
+		end
+		for i = #twisters, 1, -1 do
+			if not updateTwister(twisters[i], dt) then
+				table.remove(twisters, i)
 			end
 		end
 
@@ -1092,12 +2067,21 @@ local function runRound()
 		end
 	end
 
-	if winners > 0 then
+	-- Рівень росте, коли втекла хоча б половина, і падає, коли не втік ніхто
+	if winners > 0 and winners * 2 >= count then
 		levelValue.Value += 1
 		status.Value = ("Втекли %d з %d! Торнадо стає сильнішим..."):format(winners, count)
+	elseif winners > 0 then
+		status.Value = ("Втекли %d з %d. Рівень торнадо той самий"):format(winners, count)
 	else
 		levelValue.Value = math.max(1, levelValue.Value - 1)
 		status.Value = "Торнадо переміг усіх! Тренуйся більше 💪"
+	end
+	goldenRound = false
+	roundInfo.Value = ""
+	ReplicatedStorage:SetAttribute("RoundEvent", "none")
+	for _, tw in twisters do
+		tw.model:Destroy()
 	end
 
 	-- Торнадо ще кілька секунд іде далі й зникає
@@ -1112,6 +2096,10 @@ local function runRound()
 	end
 	tornado.Parent = nil
 	participants = {}
+	if hazardFolder then
+		hazardFolder:Destroy()
+		hazardFolder = nil
+	end
 end
 
 while true do

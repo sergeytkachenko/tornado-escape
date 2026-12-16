@@ -1,5 +1,6 @@
--- Shop: магазин слідів. Відкривається кнопкою «Магазин» або клавішею B.
--- Сліди купуються за кубки, тягнуться за гравцем і дають буст до швидкості.
+-- Shop: магазин із вкладками. Відкривається кнопкою «Магазин» або клавішею B.
+-- Сліди дають буст до швидкості бігу, улюбленці множать приріст швидкості,
+-- світи відкривають кращі бігові доріжки, переродження прискорює ріст назавжди.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
@@ -10,15 +11,48 @@ local shopRemote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Shop"
 local player = Players.LocalPlayer
 
 local DARK = Color3.fromRGB(20, 20, 30)
+local ROW = Color3.fromRGB(38, 38, 52)
 local BLUE = Color3.fromRGB(40, 120, 220)
 local GREEN = Color3.fromRGB(40, 160, 80)
 local GRAY = Color3.fromRGB(70, 70, 82)
 local GOLD = Color3.fromRGB(255, 215, 60)
+local WHITE = Color3.new(1, 1, 1)
+local GOOD = Color3.fromRGB(120, 255, 150)
+local BAD = Color3.fromRGB(255, 120, 120)
 
 local function round(instance, radius)
 	local corner = Instance.new("UICorner")
 	corner.CornerRadius = UDim.new(0, radius)
 	corner.Parent = instance
+end
+
+local function text(parent, props)
+	local label = Instance.new("TextLabel")
+	label.BackgroundTransparency = 1
+	label.Font = Enum.Font.GothamBold
+	label.TextSize = 16
+	label.TextColor3 = WHITE
+	label.TextXAlignment = Enum.TextXAlignment.Left
+	for k, v in props do
+		label[k] = v
+	end
+	label.Parent = parent
+	return label
+end
+
+local function button(parent, props)
+	local b = Instance.new("TextButton")
+	b.Font = Enum.Font.GothamBold
+	b.TextSize = 15
+	b.TextColor3 = WHITE
+	b.BackgroundColor3 = BLUE
+	b.AutoButtonColor = true
+	for k, v in props do
+		b[k] = v
+	end
+	round(b, 8)
+	b.Parent = parent
+	return b
 end
 
 local gui = Instance.new("ScreenGui")
@@ -27,120 +61,134 @@ gui.ResetOnSpawn = false
 gui.DisplayOrder = 5
 gui.Parent = player:WaitForChild("PlayerGui")
 
--- Кнопка відкриття
-local openButton = Instance.new("TextButton")
-openButton.Name = "OpenShop"
-openButton.AnchorPoint = Vector2.new(0, 0.5)
-openButton.Position = UDim2.new(0, 12, 0.5, 0)
-openButton.Size = UDim2.fromOffset(128, 40)
-openButton.BackgroundColor3 = GOLD
-openButton.TextColor3 = DARK
-openButton.Font = Enum.Font.GothamBold
-openButton.TextSize = 16
-openButton.Text = "🛒 Магазин"
-round(openButton, 10)
-openButton.Parent = gui
+local openButton = button(gui, {
+	Name = "OpenShop",
+	AnchorPoint = Vector2.new(0, 0.5),
+	Position = UDim2.new(0, 12, 0.5, 0),
+	Size = UDim2.fromOffset(128, 40),
+	BackgroundColor3 = GOLD,
+	TextColor3 = DARK,
+	TextSize = 16,
+	Text = "🛒 Магазин",
+})
 
 -- Вікно магазину
 local panel = Instance.new("Frame")
 panel.Name = "Panel"
 panel.AnchorPoint = Vector2.new(0.5, 0.5)
 panel.Position = UDim2.fromScale(0.5, 0.5)
-panel.Size = UDim2.fromOffset(460, 420)
+panel.Size = UDim2.fromOffset(480, 460)
 panel.BackgroundColor3 = DARK
 panel.BackgroundTransparency = 0.08
 panel.Visible = false
 round(panel, 14)
 panel.Parent = gui
 
-local scale = Instance.new("UISizeConstraint")
-scale.MaxSize = Vector2.new(460, 420)
-scale.Parent = panel
+text(panel, {
+	Position = UDim2.fromOffset(16, 10),
+	Size = UDim2.new(1, -170, 0, 30),
+	Font = Enum.Font.GothamBlack,
+	TextSize = 22,
+	Text = "🛒 Магазин",
+})
 
-local title = Instance.new("TextLabel")
-title.BackgroundTransparency = 1
-title.Position = UDim2.fromOffset(16, 10)
-title.Size = UDim2.new(1, -150, 0, 30)
-title.Font = Enum.Font.GothamBlack
-title.TextSize = 22
-title.TextColor3 = Color3.new(1, 1, 1)
-title.TextXAlignment = Enum.TextXAlignment.Left
-title.Text = "🛒 Магазин слідів"
-title.Parent = panel
+local balance = text(panel, {
+	AnchorPoint = Vector2.new(1, 0),
+	Position = UDim2.new(1, -56, 0, 10),
+	Size = UDim2.fromOffset(110, 30),
+	TextSize = 20,
+	TextColor3 = GOLD,
+	TextXAlignment = Enum.TextXAlignment.Right,
+	Text = "🏆 0",
+})
 
-local balance = Instance.new("TextLabel")
-balance.BackgroundTransparency = 1
-balance.AnchorPoint = Vector2.new(1, 0)
-balance.Position = UDim2.new(1, -56, 0, 10)
-balance.Size = UDim2.fromOffset(90, 30)
-balance.Font = Enum.Font.GothamBold
-balance.TextSize = 20
-balance.TextColor3 = GOLD
-balance.TextXAlignment = Enum.TextXAlignment.Right
-balance.Text = "🏆 0"
-balance.Parent = panel
+local closeButton = button(panel, {
+	AnchorPoint = Vector2.new(1, 0),
+	Position = UDim2.new(1, -10, 0, 8),
+	Size = UDim2.fromOffset(34, 34),
+	BackgroundColor3 = Color3.fromRGB(200, 60, 60),
+	TextSize = 18,
+	Text = "X",
+})
 
-local closeButton = Instance.new("TextButton")
-closeButton.AnchorPoint = Vector2.new(1, 0)
-closeButton.Position = UDim2.new(1, -10, 0, 8)
-closeButton.Size = UDim2.fromOffset(34, 34)
-closeButton.BackgroundColor3 = Color3.fromRGB(200, 60, 60)
-closeButton.TextColor3 = Color3.new(1, 1, 1)
-closeButton.Font = Enum.Font.GothamBold
-closeButton.TextSize = 18
-closeButton.Text = "X"
-round(closeButton, 8)
-closeButton.Parent = panel
+local message = text(panel, {
+	AnchorPoint = Vector2.new(0, 1),
+	Position = UDim2.new(0, 16, 1, -8),
+	Size = UDim2.new(1, -32, 0, 26),
+	Font = Enum.Font.GothamMedium,
+	TextSize = 15,
+	Text = "Кубки дають за втечу від торнадо",
+})
 
-local list = Instance.new("ScrollingFrame")
-list.Position = UDim2.fromOffset(12, 50)
-list.Size = UDim2.new(1, -24, 1, -92)
-list.BackgroundTransparency = 1
-list.BorderSizePixel = 0
-list.ScrollBarThickness = 6
-list.AutomaticCanvasSize = Enum.AutomaticSize.Y
-list.CanvasSize = UDim2.new()
-list.Parent = panel
+-- Вкладки
+local TABS = {
+	{ id = "trails", title = "Сліди" },
+	{ id = "pets", title = "Улюбленці" },
+	{ id = "worlds", title = "Світи" },
+	{ id = "rebirth", title = "🔁 Переродж." },
+}
+local tabButtons = {}
+local pages = {}
+local currentTab = "trails"
 
-local layout = Instance.new("UIListLayout")
-layout.Padding = UDim.new(0, 6)
-layout.SortOrder = Enum.SortOrder.LayoutOrder
-layout.Parent = list
+local function showTab(id)
+	currentTab = id
+	for tabId, page in pages do
+		page.Visible = tabId == id
+	end
+	for tabId, b in tabButtons do
+		b.BackgroundColor3 = tabId == id and BLUE or GRAY
+	end
+end
 
-local message = Instance.new("TextLabel")
-message.BackgroundTransparency = 1
-message.AnchorPoint = Vector2.new(0, 1)
-message.Position = UDim2.new(0, 16, 1, -8)
-message.Size = UDim2.new(1, -32, 0, 26)
-message.Font = Enum.Font.GothamMedium
-message.TextSize = 15
-message.TextColor3 = Color3.new(1, 1, 1)
-message.TextXAlignment = Enum.TextXAlignment.Left
-message.Text = "Кубки дають за втечу від торнадо"
-message.Parent = panel
+for index, tab in TABS do
+	local b = button(panel, {
+		Position = UDim2.new((index - 1) / #TABS, index == 1 and 12 or 3, 0, 48),
+		Size = UDim2.new(1 / #TABS, index == 1 and -15 or (index == #TABS and -15 or -6), 0, 32),
+		TextSize = 14,
+		Text = tab.title,
+	})
+	tabButtons[tab.id] = b
+	b.Activated:Connect(function()
+		showTab(tab.id)
+	end)
 
--- Рядки з товарами
-local rows = {} -- [id] = { def, button }
-local state = { owned = {}, equipped = "", cups = 0 }
+	local page = Instance.new("ScrollingFrame")
+	page.Name = tab.id
+	page.Position = UDim2.fromOffset(12, 88)
+	page.Size = UDim2.new(1, -24, 1, -130)
+	page.BackgroundTransparency = 1
+	page.BorderSizePixel = 0
+	page.ScrollBarThickness = 6
+	page.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	page.CanvasSize = UDim2.new()
+	page.Visible = false
+	page.Parent = panel
+	local layout = Instance.new("UIListLayout")
+	layout.Padding = UDim.new(0, 6)
+	layout.SortOrder = Enum.SortOrder.LayoutOrder
+	layout.Parent = page
+	pages[tab.id] = page
+end
 
+-- Стан із сервера
+local state = {
+	cups = 0,
+	owned = {},
+	equipped = "",
+	pets = {},
+	petEquipped = "",
+	worlds = {},
+	rebirths = 0,
+	speed = 0,
+	rebirthNeed = Config.rebirthNeed(0),
+}
+
+local refreshers = {}
 local function refresh()
 	balance.Text = "🏆 " .. state.cups
-	local owned = {}
-	for _, id in state.owned do
-		owned[id] = true
-	end
-	for id, row in rows do
-		local button = row.button
-		if state.equipped == id then
-			button.Text = "Зняти"
-			button.BackgroundColor3 = GRAY
-		elseif owned[id] then
-			button.Text = "Одягнути"
-			button.BackgroundColor3 = GREEN
-		else
-			button.Text = ("Купити %d 🏆"):format(row.def.price)
-			button.BackgroundColor3 = state.cups >= row.def.price and BLUE or GRAY
-		end
+	for _, fn in refreshers do
+		fn()
 	end
 end
 
@@ -158,86 +206,231 @@ local function request(action, id)
 		state = result
 		if result.message then
 			message.Text = result.message
-			message.TextColor3 = result.ok and Color3.fromRGB(120, 255, 150) or Color3.fromRGB(255, 120, 120)
+			message.TextColor3 = result.ok and GOOD or BAD
 		end
 		refresh()
 	else
 		message.Text = "Магазин зараз недоступний, спробуй ще раз"
-		message.TextColor3 = Color3.fromRGB(255, 120, 120)
+		message.TextColor3 = BAD
 	end
 end
 
-for index, def in Config.TRAILS do
+-- Рядок товару: картинка-прев'ю, назва, опис і кнопка
+local function makeRow(page, index, def, subtitle, buildPreview)
 	local row = Instance.new("Frame")
 	row.Name = def.id
 	row.LayoutOrder = index
 	row.Size = UDim2.new(1, -8, 0, 54)
-	row.BackgroundColor3 = Color3.fromRGB(38, 38, 52)
+	row.BackgroundColor3 = ROW
 	round(row, 10)
-	row.Parent = list
+	row.Parent = page
 
 	local preview = Instance.new("Frame")
 	preview.AnchorPoint = Vector2.new(0, 0.5)
 	preview.Position = UDim2.new(0, 10, 0.5, 0)
 	preview.Size = UDim2.fromOffset(64, 16)
-	preview.BackgroundColor3 = Color3.new(1, 1, 1)
+	preview.BackgroundColor3 = WHITE
 	round(preview, 8)
-	local gradient = Instance.new("UIGradient")
-	gradient.Color = Config.colorSequence(def.colors)
-	gradient.Parent = preview
 	preview.Parent = row
+	buildPreview(preview)
 
-	local name = Instance.new("TextLabel")
-	name.BackgroundTransparency = 1
-	name.Position = UDim2.fromOffset(86, 6)
-	name.Size = UDim2.new(1, -236, 0, 22)
-	name.Font = Enum.Font.GothamBold
-	name.TextSize = 16
-	name.TextColor3 = Color3.new(1, 1, 1)
-	name.TextXAlignment = Enum.TextXAlignment.Left
-	name.Text = def.name
-	name.Parent = row
+	text(row, { Position = UDim2.fromOffset(86, 6), Size = UDim2.new(1, -236, 0, 22), Text = def.name })
+	text(row, {
+		Position = UDim2.fromOffset(86, 28),
+		Size = UDim2.new(1, -236, 0, 20),
+		Font = Enum.Font.GothamMedium,
+		TextSize = 14,
+		TextColor3 = GOOD,
+		Text = subtitle,
+	})
 
-	local boost = Instance.new("TextLabel")
-	boost.BackgroundTransparency = 1
-	boost.Position = UDim2.fromOffset(86, 28)
-	boost.Size = UDim2.new(1, -236, 0, 20)
-	boost.Font = Enum.Font.GothamMedium
-	boost.TextSize = 14
-	boost.TextColor3 = Color3.fromRGB(120, 255, 150)
-	boost.TextXAlignment = Enum.TextXAlignment.Left
-	boost.Text = ("⚡ +%d до швидкості бігу"):format(def.boost)
-	boost.Parent = row
+	return button(row, {
+		AnchorPoint = Vector2.new(1, 0.5),
+		Position = UDim2.new(1, -10, 0.5, 0),
+		Size = UDim2.fromOffset(130, 36),
+	})
+end
 
-	local button = Instance.new("TextButton")
-	button.AnchorPoint = Vector2.new(1, 0.5)
-	button.Position = UDim2.new(1, -10, 0.5, 0)
-	button.Size = UDim2.fromOffset(130, 36)
-	button.Font = Enum.Font.GothamBold
-	button.TextSize = 15
-	button.TextColor3 = Color3.new(1, 1, 1)
-	button.BackgroundColor3 = BLUE
-	round(button, 8)
-	button.Parent = row
+-- Товари, які можна купити, одягнути й зняти (сліди та улюбленці)
+local function wearable(page, defs, ownedKey, equippedKey, actions, subtitle, buildPreview, wearText)
+	for index, def in defs do
+		local b = makeRow(page, index, def, subtitle(def), function(preview)
+			buildPreview(preview, def)
+		end)
+		table.insert(refreshers, function()
+			if state[equippedKey] == def.id then
+				b.Text = "Зняти"
+				b.BackgroundColor3 = GRAY
+			elseif table.find(state[ownedKey], def.id) then
+				b.Text = wearText
+				b.BackgroundColor3 = GREEN
+			else
+				b.Text = ("Купити %d 🏆"):format(def.price)
+				b.BackgroundColor3 = state.cups >= def.price and BLUE or GRAY
+			end
+		end)
+		b.Activated:Connect(function()
+			if state[equippedKey] == def.id then
+				request(actions.unequip, def.id)
+			elseif table.find(state[ownedKey], def.id) then
+				request(actions.equip, def.id)
+			else
+				request(actions.buy, def.id)
+			end
+		end)
+	end
+end
 
-	rows[def.id] = { def = def, button = button }
+wearable(
+	pages.trails,
+	Config.TRAILS,
+	"owned",
+	"equipped",
+	{ buy = "buy", equip = "equip", unequip = "unequip" },
+	function(def)
+		return ("⚡ +%d до швидкості бігу"):format(def.boost)
+	end,
+	function(preview, def)
+		local gradient = Instance.new("UIGradient")
+		gradient.Color = Config.colorSequence(def.colors)
+		gradient.Parent = preview
+	end,
+	"Одягнути"
+)
 
-	button.Activated:Connect(function()
-		local owned = table.find(state.owned, def.id) ~= nil
-		if state.equipped == def.id then
-			request("unequip", def.id)
-		elseif owned then
-			request("equip", def.id)
-		else
-			request("buy", def.id)
+wearable(
+	pages.pets,
+	Config.PETS,
+	"pets",
+	"petEquipped",
+	{ buy = "buyPet", equip = "equipPet", unequip = "unequipPet" },
+	function(def)
+		return ("⚡ швидкість росте в %s рази швидше"):format(tostring(def.mult))
+	end,
+	function(preview, def)
+		-- Кружечок кольору улюбленця з «вушком» кольору акценту
+		preview.Size = UDim2.fromOffset(40, 40)
+		preview.Position = UDim2.new(0, 22, 0.5, 0)
+		preview.BackgroundColor3 = def.color
+		round(preview, 20)
+		local dot = Instance.new("Frame")
+		dot.Size = UDim2.fromOffset(14, 14)
+		dot.Position = UDim2.fromOffset(28, -2)
+		dot.BackgroundColor3 = def.accent
+		round(dot, 7)
+		dot.Parent = preview
+	end,
+	"Взяти з собою"
+)
+
+-- Світи купуються один раз
+for index, def in Config.WORLDS do
+	local b = makeRow(
+		pages.worlds,
+		index,
+		def,
+		("Бігові доріжки ×%d у лобі та траса в цьому стилі"):format(def.mult),
+		function(preview)
+			preview.BackgroundTransparency = 1
+			preview.Size = UDim2.fromOffset(64, 40)
+			text(preview, {
+				Size = UDim2.fromScale(1, 1),
+				TextSize = 30,
+				TextXAlignment = Enum.TextXAlignment.Center,
+				Text = def.icon,
+			})
 		end
+	)
+	table.insert(refreshers, function()
+		if table.find(state.worlds, def.id) then
+			b.Text = "Відкрито ✓"
+			b.BackgroundColor3 = GRAY
+		else
+			b.Text = ("Купити %d 🏆"):format(def.price)
+			b.BackgroundColor3 = state.cups >= def.price and BLUE or GRAY
+		end
+	end)
+	b.Activated:Connect(function()
+		if not table.find(state.worlds, def.id) then
+			request("buyWorld", def.id)
+		end
+	end)
+end
+
+-- Переродження
+do
+	local page = pages.rebirth
+	local card = Instance.new("Frame")
+	card.Size = UDim2.new(1, -8, 0, 250)
+	card.BackgroundColor3 = ROW
+	round(card, 10)
+	card.Parent = page
+
+	local title = text(card, {
+		Position = UDim2.fromOffset(14, 10),
+		Size = UDim2.new(1, -28, 0, 26),
+		TextSize = 20,
+		Text = "🔁 Переродження: 0",
+	})
+	text(card, {
+		Position = UDim2.fromOffset(14, 42),
+		Size = UDim2.new(1, -28, 0, 84),
+		Font = Enum.Font.GothamMedium,
+		TextSize = 15,
+		TextWrapped = true,
+		TextYAlignment = Enum.TextYAlignment.Top,
+		Text = "Швидкість скидається до нуля, зате надалі росте ще на 100% швидше, і це назавжди. "
+			.. "Кубки, сліди, улюбленці та світи залишаються.",
+	})
+	local need = text(card, {
+		Position = UDim2.fromOffset(14, 132),
+		Size = UDim2.new(1, -28, 0, 44),
+		Font = Enum.Font.GothamMedium,
+		TextSize = 15,
+		TextWrapped = true,
+		TextYAlignment = Enum.TextYAlignment.Top,
+		TextColor3 = GOOD,
+		Text = "",
+	})
+	local go = button(card, {
+		AnchorPoint = Vector2.new(0.5, 1),
+		Position = UDim2.new(0.5, 0, 1, -14),
+		Size = UDim2.fromOffset(220, 42),
+		TextSize = 17,
+		Text = "Переродитися",
+	})
+
+	local speedValue
+	local function show()
+		local speed = speedValue and speedValue.Value or state.speed
+		local ready = speed >= state.rebirthNeed
+		title.Text = ("🔁 Переродження: %d"):format(state.rebirths)
+		need.Text = ("Потрібно %d ⚡ швидкості, у тебе %d. Зараз множник від перероджень: x%d"):format(
+			state.rebirthNeed,
+			speed,
+			1 + state.rebirths * Config.REBIRTH_BONUS
+		)
+		need.TextColor3 = ready and GOOD or BAD
+		go.BackgroundColor3 = ready and GREEN or GRAY
+	end
+	table.insert(refreshers, show)
+	go.Activated:Connect(function()
+		request("rebirth", "")
+	end)
+	task.spawn(function()
+		speedValue = player:WaitForChild("leaderstats"):WaitForChild("Швидкість")
+		speedValue.Changed:Connect(function()
+			if panel.Visible and currentTab == "rebirth" then
+				show()
+			end
+		end)
 	end)
 end
 
 local function setOpen(open)
 	panel.Visible = open
 	if open then
-		request("get")
+		request("get", "")
 	end
 end
 
@@ -265,4 +458,5 @@ task.spawn(function()
 	refresh()
 end)
 
+showTab("trails")
 refresh()

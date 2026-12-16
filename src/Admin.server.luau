@@ -49,6 +49,9 @@ commands.admin = function(p)
 	task.delay(2.6, function()
 		tell(p, "Для іншого гравця додай ім'я або all: /speed 500 Petro · /fly Petro · /cups 10 all")
 	end)
+	task.delay(5.2, function()
+		tell(p, "Забіги: /event гроза | вітер | каміння | смерч | туман | золото · /theme пустеля | зима | місто")
+	end)
 end
 
 -- Політ: сервер лише вмикає прапорець, літає гравець у клієнтському скрипті Fly
@@ -120,6 +123,45 @@ commands.tp = function(target, args)
 	end
 	char:PivotTo(CFrame.new(pos))
 	return "✨ Телепорт: " .. where
+end
+
+-- Подія й тема наступних забігів (поки адмін не поверне «випадково»)
+local EVENT_WORDS = {
+	lightning = "lightning", ["гроза"] = "lightning",
+	wind = "wind", ["вітер"] = "wind",
+	debris = "debris", ["каміння"] = "debris",
+	twister = "twister", ["смерч"] = "twister",
+	fog = "fog", ["туман"] = "fog",
+	golden = "golden", ["золото"] = "golden",
+	none = "none", ["нічого"] = "none",
+	random = "", ["випадково"] = "",
+}
+local THEME_WORDS = {
+	meadow = "meadow", ["луг"] = "meadow",
+	desert = "desert", ["пустеля"] = "desert",
+	winter = "winter", ["зима"] = "winter",
+	city = "city", ["місто"] = "city",
+	random = "", ["випадково"] = "",
+}
+
+commands.event = function(p, args)
+	local pick = EVENT_WORDS[args[1] or ""]
+	if pick == nil then
+		tell(p, "Напиши так: /event гроза | вітер | каміння | смерч | туман | золото | нічого | випадково", RED)
+		return
+	end
+	ReplicatedStorage:SetAttribute("ForceEvent", if pick ~= "" then pick else nil)
+	tell(p, if pick ~= "" then "Подія наступних забігів: " .. args[1] else "Події знову випадкові")
+end
+
+commands.theme = function(p, args)
+	local pick = THEME_WORDS[args[1] or ""]
+	if pick == nil then
+		tell(p, "Напиши так: /theme луг | пустеля | зима | місто | випадково", RED)
+		return
+	end
+	ReplicatedStorage:SetAttribute("ForceTheme", if pick ~= "" then pick else nil)
+	tell(p, if pick ~= "" then "Траса наступних забігів: " .. args[1] else "Траса знову випадкова")
 end
 
 -- Кого стосується команда: без імені - самого адміна, all - усіх, інакше шукає за початком імені
