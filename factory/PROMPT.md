@@ -7,8 +7,9 @@
 ## 0. Чи можна працювати
 
 1. Якщо є файл `factory/PAUSED`, нічого не роби. Напиши власникові одне речення й заверши.
-2. Подивись на останню публікацію: `gh run list --repo sergeytkachenko/tornado-escape --workflow deploy.yml --limit 3`. Якщо остання впала, сьогоднішня робота це розібратися чому (`gh run view <id> --repo sergeytkachenko/tornado-escape --log`) й полагодити. Нових можливостей цієї ночі не додавай.
-3. Подивись відкриті pull request: `gh api repos/sergeytkachenko/tornado-escape/pulls`. Свій учорашній малий PR із зеленими перевірками доведи до кінця замість нової зміни. Якщо вже є три відкриті PR з міткою `needs-ok`, нових великих не відкривай.
+2. Якщо у `factory/reports/` уже є звіт за сьогоднішню дату, сьогоднішню зміну вже зроблено (вдень у чаті або попереднім запуском). Нової не роби: напиши власникові одне речення й заверши.
+3. Подивись на останню публікацію: `gh run list --repo sergeytkachenko/tornado-escape --workflow deploy.yml --limit 3`. Якщо остання впала, сьогоднішня робота це розібратися чому (`gh run view <id> --repo sergeytkachenko/tornado-escape --log`) й полагодити. Нових можливостей цієї ночі не додавай.
+4. Подивись відкриті pull request: `gh api repos/sergeytkachenko/tornado-escape/pulls`. Свій учорашній малий PR із зеленими перевірками доведи до кінця замість нової зміни. Якщо вже є три відкриті PR з міткою `needs-ok`, нових великих не відкривай.
 
 Команди `gh pr ...` у цій сесії не працюють. Для pull request є `python tools/pr.py`.
 
