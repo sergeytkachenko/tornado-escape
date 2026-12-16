@@ -16,6 +16,8 @@ python build_test.py     # TornadoEscape-test.rbxlx: гра з автотест�
 
 `build.py` бере файли з `src/` і складає з них XML-файл місця. Зібрані файли в git не потрапляють (див. `.gitignore`).
 
+Ці файли для Studio. Хмара Roblox їх не приймає, тому для публікації конвеєр збирає місце Rojo: `rojo build default.project.json --output TornadoEscape.rbxl`. Дерево в `build.py` і в `default.project.json` має збігатися, це стежить `tools/check.py`.
+
 Luau поза Studio ми не компілюємо, тож синтаксичну помилку покаже лише запуск у Studio. Тому кожну зміну треба запустити.
 
 ## Перевірки без Studio
