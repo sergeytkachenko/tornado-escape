@@ -5,6 +5,7 @@ local RunService = game:GetService("RunService")
 local Lighting = game:GetService("Lighting")
 local DataStoreService = game:GetService("DataStoreService")
 local Debris = game:GetService("Debris")
+local HttpService = game:GetService("HttpService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 
@@ -35,6 +36,7 @@ local notifyEvent = remote("Notify")
 local roundStartEvent = remote("RoundStart")
 local sfxEvent = remote("Sfx") -- клієнт грає звук за назвою
 local gustEvent = remote("Gust") -- порив вітру зносить гравця вбік
+local trainEvent = remote("TrainHit") -- гравець натиснув у ритм на біговій доріжці
 
 local shopRemote = Instance.new("RemoteFunction")
 shopRemote.Name = "Shop"
@@ -814,6 +816,8 @@ local function refreshMult(p)
 end
 
 local stunnedUntil = {} -- [player] = час, до якого гравець сповільнений
+local boostUntil = setmetatable({}, { __mode = "k" }) -- [player] = час, до якого діє прискорювач із траси
+local shielded = setmetatable({}, { __mode = "k" }) -- [player] = true, поки щит із траси не витрачено
 
 local function applyWalkSpeed(p)
 	local hum = getHumanoid(p)
@@ -823,6 +827,8 @@ local function applyWalkSpeed(p)
 		local ws = Config.walkSpeedFor(s.speed.Value, p:GetAttribute("TrailBoost") or 0)
 		if (stunnedUntil[p] or 0) > os.clock() then
 			ws *= Config.STUN_FACTOR
+		elseif (boostUntil[p] or 0) > os.clock() then
+			ws = math.min(Config.MAX_WALKSPEED, ws * Config.BOOST_FACTOR)
 		end
 		hum.WalkSpeed = ws
 	end
@@ -830,6 +836,14 @@ end
 
 -- Блискавка, смерч чи камінь сповільнюють гравця на кілька секунд
 local function stun(p, seconds, text)
+	if shielded[p] then
+		-- Щит із траси забирає один удар на себе
+		shielded[p] = nil
+		p:SetAttribute("Shield", false)
+		sfxEvent:FireClient(p, "chime")
+		notifyEvent:FireClient(p, "🛡️ Щит врятував від удару!", Color3.fromRGB(120, 190, 255))
+		return
+	end
 	stunnedUntil[p] = os.clock() + seconds
 	applyWalkSpeed(p)
 	if text then
@@ -850,6 +864,95 @@ local function addSpeed(p, amount)
 	local gain = math.floor(amount * multiplier(p) + 0.5)
 	s.speed.Value += gain
 	return gain
+end
+
+----------------------------------------------------------------------
+-- Щоденні завдання: три на день. Прогрес іде клієнту в атрибуті Quests (JSON), його показує HUD.
+----------------------------------------------------------------------
+local function questDay()
+	return math.floor(os.time() / 86400)
+end
+
+local function newQuests(day)
+	local list = {}
+	for k = 0, 2 do
+		local def = Config.QUESTS[(day + k * 2) % #Config.QUESTS + 1]
+		table.insert(list, { def = def, progress = 0, done = false })
+	end
+	return list
+end
+
+-- Сьогоднішній прогрес відновлюється зі збережених даних, учорашній скидається
+local function initQuests(s, data)
+	local day = questDay()
+	s.questDay = day
+	s.quests = newQuests(day)
+	if type(data) == "table" and data.questDay == day and type(data.questProgress) == "table" then
+		for i, q in s.quests do
+			q.progress = tonumber(data.questProgress[i]) or 0
+			q.done = type(data.questDone) == "table" and data.questDone[i] == true
+		end
+	end
+	s.questDirty = true
+end
+
+local function pushQuests(p, s)
+	s.questDirty = false
+	local list = {}
+	for i, q in s.quests do
+		list[i] = {
+			text = q.def.text,
+			goal = q.def.goal,
+			progress = math.min(math.floor(q.progress), q.def.goal),
+			done = q.done,
+		}
+	end
+	p:SetAttribute("Quests", HttpService:JSONEncode(list))
+end
+
+local function questAdd(p, id, amount)
+	local s = stats[p]
+	if not s or not s.quests then
+		return
+	end
+	if s.questDay ~= questDay() then
+		s.questDay = questDay()
+		s.quests = newQuests(s.questDay)
+		s.questDirty = true
+	end
+	for _, q in s.quests do
+		if q.def.id == id and not q.done then
+			q.progress += amount
+			s.questDirty = true
+			if q.progress >= q.def.goal then
+				q.done = true
+				local allDone = true
+				for _, other in s.quests do
+					if not other.done then
+						allDone = false
+					end
+				end
+				s.cups.Value += Config.QUEST_REWARD
+				s.totalCups.Value += Config.QUEST_REWARD
+				sfxEvent:FireClient(p, "chime")
+				notifyEvent:FireClient(
+					p,
+					("📋 Завдання виконано: %s! +%d 🏆"):format(q.def.text, Config.QUEST_REWARD),
+					Color3.fromRGB(140, 230, 140)
+				)
+				if allDone then
+					s.cups.Value += Config.QUEST_ALL_BONUS
+					s.totalCups.Value += Config.QUEST_ALL_BONUS
+					notifyEvent:FireClient(
+						p,
+						("🎉 Усі завдання на сьогодні виконано! +%d 🏆"):format(Config.QUEST_ALL_BONUS),
+						Color3.fromRGB(255, 215, 60)
+					)
+				end
+				refreshMult(p)
+			end
+		end
+	end
 end
 
 local function teleport(p, pos)
@@ -907,6 +1010,9 @@ local function saveData(p)
 			dailyDay = s.dailyDay,
 			dailyStreak = s.dailyStreak,
 			tutorialDone = s.tutorialDone,
+			questDay = s.questDay,
+			questProgress = { s.quests[1].progress, s.quests[2].progress, s.quests[3].progress },
+			questDone = { s.quests[1].done, s.quests[2].done, s.quests[3].done },
 		})
 		if topStore then
 			topStore:SetAsync(tostring(p.UserId), s.totalCups.Value)
@@ -1311,7 +1417,11 @@ local function onPlayerAdded(p)
 		canSave = loaded,
 		tutorialDone = tutorialDone,
 		trainTicks = 0,
+		combo = 0, -- комбо тренування в ритм
+		lastBeat = 0,
+		comboBeat = 0,
 	}
+	initQuests(s, data)
 	stats[p] = s
 	p:SetAttribute("TutorialStep", if tutorialDone then 0 else 1)
 	totalCups.Parent = p
@@ -1604,6 +1714,44 @@ local function tutorialRaced(p)
 	end)
 end
 
+----------------------------------------------------------------------
+-- Тренування в ритм: удар щоразу, коли час сервера кратний BEAT_PERIOD. Влучив — комбо росте
+-- (до COMBO_MAX) і множить приріст на доріжці, схибив або пропустив два удари — комбо згорає.
+----------------------------------------------------------------------
+local function setCombo(p, s, value)
+	s.combo = value
+	if p:GetAttribute("Combo") ~= value then
+		p:SetAttribute("Combo", value)
+	end
+end
+
+local function currentBeat()
+	return math.floor(workspace:GetServerTimeNow() / Config.BEAT_PERIOD + 0.5)
+end
+
+trainEvent.OnServerEvent:Connect(function(p)
+	local s = stats[p]
+	if not s or not p:GetAttribute("Training") then
+		return
+	end
+	local beat = currentBeat()
+	if beat == s.lastBeat then
+		return -- на цей удар уже тиснули, тож просто клацати без упину не допоможе
+	end
+	s.lastBeat = beat
+	local offset = workspace:GetServerTimeNow() - beat * Config.BEAT_PERIOD
+	-- Запас 0.25 с на мережу: натискання доходить до сервера трохи пізніше
+	if offset >= -Config.BEAT_WINDOW and offset <= Config.BEAT_WINDOW + 0.25 then
+		setCombo(p, s, math.min(Config.COMBO_MAX, s.combo + 1))
+		s.comboBeat = beat
+		if s.combo == Config.COMBO_MAX then
+			questAdd(p, "combo", 1)
+		end
+	else
+		setCombo(p, s, 0)
+	end
+end)
+
 -- Приріст швидкості: на біговій доріжці досить просто стояти, за звичайний біг дається трохи
 task.spawn(function()
 	while true do
@@ -1634,8 +1782,10 @@ task.spawn(function()
 							)
 						end
 					else
-						earned[tm] = addSpeed(p, Config.TREADMILL_GAIN * (world and world.mult or 1))
+						local comboMult = 1 + Config.COMBO_BONUS * s.combo
+						earned[tm] = addSpeed(p, Config.TREADMILL_GAIN * (world and world.mult or 1) * comboMult)
 						training = true
+						questAdd(p, "train", Config.RUN_TICK)
 					end
 				elseif Vector3.new(v.X, 0, v.Z).Magnitude > 4 then
 					addSpeed(p, Config.RUN_GAIN)
@@ -1647,8 +1797,25 @@ task.spawn(function()
 				if p:GetAttribute("OnTreadmill") ~= onTreadmill then
 					p:SetAttribute("OnTreadmill", onTreadmill) -- клієнт вмикає анімацію бігу
 				end
-			elseif p:GetAttribute("OnTreadmill") then
-				p:SetAttribute("OnTreadmill", false)
+				if p:GetAttribute("Training") ~= training then
+					p:SetAttribute("Training", training) -- клієнт показує смужку ритму
+				end
+				if s.combo > 0 and (not training or currentBeat() - s.comboBeat >= 3) then
+					setCombo(p, s, 0)
+				end
+			else
+				if p:GetAttribute("OnTreadmill") then
+					p:SetAttribute("OnTreadmill", false)
+				end
+				if p:GetAttribute("Training") then
+					p:SetAttribute("Training", false)
+				end
+				if s.combo > 0 then
+					setCombo(p, s, 0)
+				end
+			end
+			if s.questDirty then
+				pushQuests(p, s)
 			end
 		end
 		for _, tm in treadmills do
@@ -1750,6 +1917,10 @@ end)
 ----------------------------------------------------------------------
 local hazardFolder
 local goldenRound = false
+local roundEvent = "none" -- подія поточного забігу
+local roundCount = 0 -- скільки гравців стартувало
+local roundPlace = 0 -- скільки вже фінішувало
+local PLACE_MEDALS = { "🥇 1 місце!", "🥈 2 місце!", "🥉 3 місце!" }
 
 local function lightningStrike(x, z)
 	local folder = hazardFolder
@@ -1918,6 +2089,116 @@ end
 ----------------------------------------------------------------------
 -- Раунди
 ----------------------------------------------------------------------
+----------------------------------------------------------------------
+-- Бонуси на трасі: прискорювач (кожному гравцеві по разу), щит і кубок (дістаються першому)
+----------------------------------------------------------------------
+local PICKUP_LOOK = {
+	boost = { name = "BoostPad", icon = "⚡", color = Color3.fromRGB(90, 255, 130) },
+	shield = { name = "ShieldPickup", icon = "🛡️", color = Color3.fromRGB(90, 170, 255) },
+	cup = { name = "CupPickup", icon = "🏆", color = Color3.fromRGB(255, 205, 60) },
+}
+
+local function makePickup(kind, x, z)
+	local look = PICKUP_LOOK[kind]
+	local item = part({
+		Name = look.name,
+		Color = look.color,
+		Material = Enum.Material.Neon,
+		CanCollide = false,
+		CanTouch = false,
+		CanQuery = false,
+		CastShadow = false,
+	}, hazardFolder)
+	if kind == "boost" then
+		item.Size = Vector3.new(10, 0.3, 8)
+		item.CFrame = CFrame.new(x, 0.2, z)
+	else
+		item.Shape = Enum.PartType.Ball
+		item.Size = Vector3.new(4, 4, 4)
+		item.Transparency = 0.2
+		item.CFrame = CFrame.new(x, 4, z)
+	end
+	local sign = Instance.new("BillboardGui")
+	sign.Size = UDim2.fromScale(5, 5)
+	sign.StudsOffset = Vector3.new(0, 5, 0)
+	sign.MaxDistance = 450
+	sign.Parent = item
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.fromScale(1, 1)
+	label.BackgroundTransparency = 1
+	label.TextScaled = true
+	label.Text = look.icon
+	label.Parent = sign
+	return { kind = kind, x = x, z = z, part = item, used = {} }
+end
+
+local function spawnPickups()
+	local list = {}
+	local lanes = { -28, 0, 28 }
+	local n = 0
+	for z = START_Z + 200, FINISH_Z - 150, Config.PICKUP_STEP do
+		n += 1
+		local lane = math.random(3)
+		table.insert(list, makePickup("boost", lanes[lane], z))
+		if n % 3 == 0 then
+			local other = (lane + math.random(2) - 1) % 3 + 1 -- інша смуга, ніж у прискорювача
+			table.insert(list, makePickup("shield", lanes[other], z + 40))
+		end
+	end
+	for _ = 1, Config.TRACK_CUPS do
+		local side = if math.random() < 0.5 then -1 else 1
+		table.insert(list, makePickup("cup", side * 38, math.random(START_Z + 300, FINISH_Z - 200)))
+	end
+	return list
+end
+
+-- fromZ — де гравець був минулого кадру: швидкий бігун не проскочить бонус між кадрами
+local function collectPickups(list, p, root, fromZ)
+	local pos = root.Position
+	if pos.Y > 14 then
+		return
+	end
+	for _, item in list do
+		if
+			not item.gone
+			and not item.used[p]
+			and item.z >= fromZ - 5
+			and item.z <= pos.Z + 5
+			and math.abs(pos.X - item.x) < 7
+		then
+			if item.kind == "boost" then
+				item.used[p] = true
+				boostUntil[p] = os.clock() + Config.BOOST_TIME
+				applyWalkSpeed(p)
+				p:SetAttribute("Boosted", true)
+				sfxEvent:FireClient(p, "gust")
+				task.delay(Config.BOOST_TIME + 0.05, function()
+					if p.Parent and (boostUntil[p] or 0) <= os.clock() then
+						p:SetAttribute("Boosted", false)
+						applyWalkSpeed(p)
+					end
+				end)
+			else
+				item.gone = true
+				item.part:Destroy()
+				sfxEvent:FireClient(p, "chime")
+				if item.kind == "shield" then
+					shielded[p] = true
+					p:SetAttribute("Shield", true)
+				else
+					local s = stats[p]
+					if s then
+						s.cups.Value += 1
+						s.totalCups.Value += 1
+					end
+					notifyEvent:FireClient(p, "🏆 +1 кубок на трасі!", Color3.fromRGB(255, 215, 60))
+				end
+			end
+			questAdd(p, "pickups", 1)
+		end
+	end
+end
+
 local function catchPlayer(p, hum, root)
 	participants[p] = "dead"
 	local dist = math.max(0, math.floor(root.Position.Z - START_Z))
@@ -1926,6 +2207,7 @@ local function catchPlayer(p, hum, root)
 	sfxEvent:FireClient(p, "caught")
 	notifyEvent:FireClient(p, ("Торнадо наздогнав! +%d ⚡ за %d м"):format(bonus, dist), Color3.fromRGB(255, 90, 90))
 	tutorialRaced(p)
+	questAdd(p, "meters", dist)
 	task.delay(2, function()
 		if hum.Parent and hum.Health > 0 then
 			hum.Health = 0
@@ -1938,6 +2220,15 @@ local function finishPlayer(p)
 	-- Кубки за втечу від торнадо: що сильніше торнадо, то більше кубків. У золотому забігу вдвічі більше.
 	local s = stats[p]
 	local cupsGain = levelValue.Value * Config.CUPS_PER_LEVEL * (goldenRound and 2 or 1)
+	-- Місця рахуються, коли біжать хоча б двоє. Перший отримує більше кубків.
+	roundPlace += 1
+	local medal = ""
+	if roundCount >= 2 then
+		if roundPlace == 1 then
+			cupsGain = math.ceil(cupsGain * (1 + Config.PLACE_BONUS))
+		end
+		medal = (PLACE_MEDALS[roundPlace] or ("%d місце!"):format(roundPlace)) .. " "
+	end
 	if s then
 		s.cups.Value += cupsGain
 		s.totalCups.Value += cupsGain
@@ -1946,10 +2237,15 @@ local function finishPlayer(p)
 	sfxEvent:FireClient(p, "win")
 	notifyEvent:FireClient(
 		p,
-		("🏆 Ти втік від торнадо! +%d 🏆, +%d ⚡"):format(cupsGain, bonus),
+		("%s🏆 Ти втік від торнадо! +%d 🏆, +%d ⚡"):format(medal, cupsGain, bonus),
 		Color3.fromRGB(255, 215, 60)
 	)
 	tutorialRaced(p)
+	questAdd(p, "win", 1)
+	questAdd(p, "meters", Config.TRACK_LENGTH)
+	if roundEvent ~= "none" then
+		questAdd(p, "event", 1)
+	end
 	task.delay(1.5, function()
 		if p.Parent then
 			teleport(p, lobbyPos())
@@ -1983,6 +2279,9 @@ local function runRound()
 		event = pickEvent()
 	end
 	goldenRound = event == "golden"
+	roundEvent = event
+	roundCount = count
+	roundPlace = 0
 
 	buildScenery(themeId)
 	if hazardFolder then
@@ -1991,6 +2290,8 @@ local function runRound()
 	hazardFolder = Instance.new("Folder")
 	hazardFolder.Name = "Hazards"
 	hazardFolder.Parent = map
+	local pickups = spawnPickups()
+	local lastZ = {} -- [player] = де гравець був минулого кадру
 
 	participants = {}
 	local half = math.floor(W / 2) - 8
@@ -2060,6 +2361,8 @@ local function runRound()
 				else
 					running += 1
 					table.insert(alive, { p = p, hum = hum, root = root })
+					collectPickups(pickups, p, root, lastZ[p] or root.Position.Z)
+					lastZ[p] = root.Position.Z
 				end
 			end
 		end
@@ -2136,6 +2439,16 @@ local function runRound()
 		status.Value = "Торнадо переміг усіх! Тренуйся більше 💪"
 	end
 	goldenRound = false
+	roundEvent = "none"
+	for p in participants do
+		-- Невитрачений щит із собою в лобі не забирають
+		if shielded[p] then
+			shielded[p] = nil
+			if p.Parent then
+				p:SetAttribute("Shield", false)
+			end
+		end
+	end
 	roundInfo.Value = ""
 	ReplicatedStorage:SetAttribute("RoundEvent", "none")
 	for _, tw in twisters do

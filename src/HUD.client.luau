@@ -99,8 +99,16 @@ task.spawn(function()
 		if rebirths.Value > 0 then
 			text ..= ("  ·  🔁 %d"):format(rebirths.Value)
 		end
+		if player:GetAttribute("Shield") then
+			text ..= "  ·  🛡️"
+		end
+		if player:GetAttribute("Boosted") then
+			text ..= "  ·  ⚡⚡"
+		end
 		speedLabel.Text = text
 	end
+	player:GetAttributeChangedSignal("Shield"):Connect(refresh)
+	player:GetAttributeChangedSignal("Boosted"):Connect(refresh)
 	speed.Changed:Connect(refresh)
 	cups.Changed:Connect(refresh)
 	rebirths.Changed:Connect(refresh)
@@ -109,19 +117,30 @@ task.spawn(function()
 	refresh()
 end)
 
--- Сповіщення
-local toastToken = 0
+-- Сповіщення йдуть чергою, щоб одне не затирало інше
+local toastQueue = {}
+local toastBusy = false
+local function showToasts()
+	if toastBusy then
+		return
+	end
+	toastBusy = true
+	while #toastQueue > 0 do
+		local item = table.remove(toastQueue, 1)
+		toast.Text = item.text
+		toast.TextColor3 = item.color or Color3.new(1, 1, 1)
+		toast.Visible = true
+		task.wait(if #toastQueue > 0 then 1.4 else 2.5) -- коли в черзі є ще, показуємо коротше
+	end
+	toast.Visible = false
+	toastBusy = false
+end
 remotes:WaitForChild("Notify").OnClientEvent:Connect(function(text, color)
-	toastToken += 1
-	local my = toastToken
-	toast.Text = text
-	toast.TextColor3 = color or Color3.new(1, 1, 1)
-	toast.Visible = true
-	task.delay(2.5, function()
-		if my == toastToken then
-			toast.Visible = false
-		end
-	end)
+	if #toastQueue >= 4 then
+		table.remove(toastQueue, 1)
+	end
+	table.insert(toastQueue, { text = text, color = color })
+	task.spawn(showToasts)
 end)
 
 -- Старт забігу: розвертаємо камеру вздовж траси, щоб було видно, куди бігти
@@ -407,5 +426,335 @@ do
 		end
 		clearArrow()
 		card:Destroy()
+	end)
+end
+
+----------------------------------------------------------------------
+-- Смужка забігу (де торнадо, де ти, де фініш) і великий відлік перед стартом
+----------------------------------------------------------------------
+do
+	local bar = Instance.new("Frame")
+	bar.Name = "RaceBar"
+	bar.AnchorPoint = Vector2.new(0.5, 0)
+	bar.Position = UDim2.new(0.4, 0, 0, 150)
+	bar.Size = UDim2.new(0.38, 0, 0, 10)
+	bar.BackgroundColor3 = Color3.fromRGB(20, 20, 30)
+	bar.BackgroundTransparency = 0.3
+	bar.BorderSizePixel = 0
+	bar.Visible = false
+	bar.Parent = gui
+	local barCorner = Instance.new("UICorner")
+	barCorner.CornerRadius = UDim.new(1, 0)
+	barCorner.Parent = bar
+
+	local function marker(name, icon)
+		local l = Instance.new("TextLabel")
+		l.Name = name
+		l.AnchorPoint = Vector2.new(0.5, 0.5)
+		l.Position = UDim2.fromScale(0, 0.5)
+		l.Size = UDim2.fromOffset(26, 26)
+		l.BackgroundTransparency = 1
+		l.Font = Enum.Font.GothamBold
+		l.TextSize = 22
+		l.Text = icon
+		l.Parent = bar
+		return l
+	end
+	local finishMark = marker("Finish", "🏁")
+	finishMark.Position = UDim2.fromScale(1, 0.5)
+	local tornadoMark = marker("Tornado", "🌪️")
+	local meMark = marker("Me", "🏃")
+	meMark.ZIndex = 2
+
+	local function along(z)
+		return math.clamp((z - Config.START_Z) / Config.TRACK_LENGTH, 0, 1)
+	end
+	RunService.Heartbeat:Connect(function()
+		local tornado = workspace:FindFirstChild("Tornado")
+		local core = tornado and tornado:FindFirstChild("Core")
+		local char = player.Character
+		local root = char and char:FindFirstChild("HumanoidRootPart")
+		if core and root and root.Position.Z > Config.START_Z - 150 then
+			tornadoMark.Position = UDim2.fromScale(along(core.Position.Z + Config.TORNADO_RADIUS), 0.5)
+			meMark.Position = UDim2.fromScale(along(root.Position.Z), 0.5)
+			bar.Visible = true
+		elseif bar.Visible then
+			bar.Visible = false
+		end
+	end)
+
+	local count = Instance.new("TextLabel")
+	count.Name = "Countdown"
+	count.AnchorPoint = Vector2.new(0.5, 0.5)
+	count.Position = UDim2.fromScale(0.5, 0.45)
+	count.Size = UDim2.fromOffset(420, 130)
+	count.BackgroundTransparency = 1
+	count.TextColor3 = Color3.fromRGB(255, 230, 60)
+	count.TextStrokeTransparency = 0
+	count.Font = Enum.Font.GothamBlack
+	count.TextScaled = true
+	count.Visible = false
+	count.Parent = gui
+
+	local token = 0
+	local counting = false
+	local function flash(text, seconds)
+		token += 1
+		local my = token
+		count.Text = text
+		count.Visible = true
+		task.delay(seconds, function()
+			if my == token then
+				count.Visible = false
+			end
+		end)
+	end
+	status.Changed:Connect(function()
+		local char = player.Character
+		local root = char and char:FindFirstChild("HumanoidRootPart")
+		local inRace = root ~= nil and root.Position.Z > Config.START_Z - 150
+		local n = string.match(status.Value, "Приготуйся%.%.%. (%d)")
+		if n and inRace then
+			counting = true
+			flash(n, 0.95)
+		elseif counting and string.find(status.Value, "ТІКАЙ", 1, true) then
+			counting = false
+			flash("ТІКАЙ!", 1.1)
+		end
+	end)
+end
+
+----------------------------------------------------------------------
+-- Тренування в ритм: смужка з бігунком на біговій доріжці. Тисни E або кнопку, коли бігунок
+-- у зеленій зоні: комбо росте й множить приріст швидкості. Удари рахує сервер за своїм часом.
+----------------------------------------------------------------------
+do
+	local UserInputService = game:GetService("UserInputService")
+	local trainHit = remotes:WaitForChild("TrainHit")
+	local PERIOD, WINDOW = Config.BEAT_PERIOD, Config.BEAT_WINDOW
+	local ZONE_AT = 0.78 -- де на смужці мить удару
+	local GREEN = Color3.fromRGB(60, 200, 100)
+	local GOLD = Color3.fromRGB(255, 215, 60)
+
+	local box = Instance.new("Frame")
+	box.Name = "Rhythm"
+	box.AnchorPoint = Vector2.new(0.5, 1)
+	box.Position = UDim2.new(0.5, 0, 1, -82)
+	box.Size = UDim2.fromOffset(380, 78)
+	box.BackgroundColor3 = Color3.fromRGB(20, 20, 30)
+	box.BackgroundTransparency = 0.2
+	box.Visible = false
+	box.Parent = gui
+	local boxCorner = Instance.new("UICorner")
+	boxCorner.CornerRadius = UDim.new(0, 14)
+	boxCorner.Parent = box
+
+	local function line(name, y, height, color)
+		local l = Instance.new("TextLabel")
+		l.Name = name
+		l.Position = UDim2.new(0, 12, 0, y)
+		l.Size = UDim2.new(1, -128, 0, height)
+		l.BackgroundTransparency = 1
+		l.TextColor3 = color
+		l.Font = Enum.Font.GothamBold
+		l.TextScaled = true
+		l.TextXAlignment = Enum.TextXAlignment.Left
+		l.Parent = box
+		return l
+	end
+	local keyboard = UserInputService.KeyboardEnabled and not UserInputService.TouchEnabled
+	local caption = line("Caption", 5, 18, Color3.new(1, 1, 1))
+	caption.Text = if keyboard then "Тисни E в зеленій зоні" else "Тисни кнопку в зеленій зоні"
+	local combo = line("Combo", 25, 20, GOLD)
+
+	local track = Instance.new("Frame")
+	track.Name = "Track"
+	track.Position = UDim2.new(0, 12, 1, -24)
+	track.Size = UDim2.new(1, -128, 0, 14)
+	track.BackgroundColor3 = Color3.fromRGB(70, 70, 95)
+	track.BorderSizePixel = 0
+	track.Parent = box
+	local trackCorner = Instance.new("UICorner")
+	trackCorner.CornerRadius = UDim.new(1, 0)
+	trackCorner.Parent = track
+	local zone = Instance.new("Frame")
+	zone.Name = "Zone"
+	zone.AnchorPoint = Vector2.new(0.5, 0)
+	zone.Position = UDim2.fromScale(ZONE_AT, 0)
+	zone.Size = UDim2.fromScale(WINDOW / PERIOD * 2, 1)
+	zone.BackgroundColor3 = GREEN
+	zone.BorderSizePixel = 0
+	zone.Parent = track
+	local knob = Instance.new("Frame")
+	knob.Name = "Knob"
+	knob.AnchorPoint = Vector2.new(0.5, 0.5)
+	knob.Position = UDim2.fromScale(0, 0.5)
+	knob.Size = UDim2.fromOffset(10, 24)
+	knob.BackgroundColor3 = Color3.new(1, 1, 1)
+	knob.BorderSizePixel = 0
+	knob.ZIndex = 2
+	knob.Parent = track
+
+	local hit = Instance.new("TextButton")
+	hit.Name = "Hit"
+	hit.AnchorPoint = Vector2.new(1, 0.5)
+	hit.Position = UDim2.new(1, -8, 0.5, 0)
+	hit.Size = UDim2.fromOffset(100, 62)
+	hit.BackgroundColor3 = GOLD
+	hit.TextColor3 = Color3.fromRGB(30, 30, 40)
+	hit.Font = Enum.Font.GothamBold
+	hit.TextSize = 20
+	hit.Text = "ТИСНИ!"
+	hit.Parent = box
+	local hitCorner = Instance.new("UICorner")
+	hitCorner.CornerRadius = UDim.new(0, 12)
+	hitCorner.Parent = hit
+
+	local function press()
+		if not box.Visible then
+			return
+		end
+		trainHit:FireServer()
+		-- Одразу показуємо, влучив чи ні. Остаточно комбо рахує сервер.
+		local now = workspace:GetServerTimeNow()
+		local beat = math.floor(now / PERIOD + 0.5)
+		local good = math.abs(now - beat * PERIOD) <= WINDOW
+		zone.BackgroundColor3 = if good then Color3.fromRGB(170, 255, 190) else Color3.fromRGB(230, 70, 70)
+		task.delay(0.25, function()
+			zone.BackgroundColor3 = GREEN
+		end)
+	end
+	hit.Activated:Connect(press)
+	UserInputService.InputBegan:Connect(function(input, processed)
+		if not processed and input.KeyCode == Enum.KeyCode.E then
+			press()
+		end
+	end)
+
+	local function refreshCombo()
+		local level = player:GetAttribute("Combo") or 0
+		combo.Text = ("Комбо x%.1f"):format(1 + Config.COMBO_BONUS * level)
+		combo.TextColor3 = if level > 0 then GOLD else Color3.fromRGB(170, 170, 185)
+	end
+	player:GetAttributeChangedSignal("Combo"):Connect(refreshCombo)
+	refreshCombo()
+
+	RunService.Heartbeat:Connect(function()
+		-- Поки новачок ще вчиться ставати на доріжку, смужку не показуємо
+		local step = player:GetAttribute("TutorialStep")
+		local show = player:GetAttribute("Training") == true and step ~= 1 and step ~= 2
+		if show ~= box.Visible then
+			box.Visible = show
+		end
+		if not show then
+			return
+		end
+		local tutorial = gui:FindFirstChild("Tutorial")
+		box.Position = UDim2.new(0.5, 0, 1, if tutorial and tutorial.Visible then -166 else -82)
+		local phase = (workspace:GetServerTimeNow() / PERIOD) % 1 -- 0 саме в мить удару
+		knob.Position = UDim2.fromScale((phase + ZONE_AT) % 1, 0.5)
+	end)
+end
+
+----------------------------------------------------------------------
+-- Щоденні завдання: кнопка під магазином відкриває список із прогресом (атрибут Quests від сервера)
+----------------------------------------------------------------------
+do
+	local HttpService = game:GetService("HttpService")
+
+	local button = Instance.new("TextButton")
+	button.Name = "QuestsButton"
+	button.AnchorPoint = Vector2.new(0, 0.5)
+	button.Position = UDim2.new(0, 12, 0.5, 46)
+	button.Size = UDim2.fromOffset(150, 40)
+	button.BackgroundColor3 = Color3.fromRGB(60, 170, 110)
+	button.TextColor3 = Color3.new(1, 1, 1)
+	button.Font = Enum.Font.GothamBold
+	button.TextSize = 15
+	button.Text = "📋 Завдання"
+	button.Parent = gui
+	local buttonCorner = Instance.new("UICorner")
+	buttonCorner.CornerRadius = UDim.new(0, 10)
+	buttonCorner.Parent = button
+
+	local panel = Instance.new("Frame")
+	panel.Name = "QuestsPanel"
+	panel.AnchorPoint = Vector2.new(0, 0.5)
+	panel.Position = UDim2.new(0, 172, 0.5, 46)
+	panel.Size = UDim2.fromOffset(350, 176)
+	panel.BackgroundColor3 = Color3.fromRGB(20, 20, 30)
+	panel.BackgroundTransparency = 0.12
+	panel.Visible = false
+	panel.Parent = gui
+	local panelCorner = Instance.new("UICorner")
+	panelCorner.CornerRadius = UDim.new(0, 12)
+	panelCorner.Parent = panel
+
+	local function text(name, y, height, color)
+		local l = Instance.new("TextLabel")
+		l.Name = name
+		l.Position = UDim2.new(0, 12, 0, y)
+		l.Size = UDim2.new(1, -24, 0, height)
+		l.BackgroundTransparency = 1
+		l.TextColor3 = color
+		l.Font = Enum.Font.GothamBold
+		l.TextScaled = true
+		l.TextXAlignment = Enum.TextXAlignment.Left
+		l.Parent = panel
+		local limit = Instance.new("UITextSizeConstraint")
+		limit.MaxTextSize = 17
+		limit.Parent = l
+		return l
+	end
+	local title = text("Title", 8, 22, Color3.fromRGB(255, 215, 60))
+	title.Text = ("Завдання на сьогодні · нагорода %d 🏆 за кожне"):format(Config.QUEST_REWARD)
+
+	local rows = {}
+	for i = 1, 3 do
+		local y = 38 + (i - 1) * 45
+		local label = text("Quest" .. i, y, 22, Color3.new(1, 1, 1))
+		local back = Instance.new("Frame")
+		back.Name = "Bar" .. i
+		back.Position = UDim2.new(0, 12, 0, y + 26)
+		back.Size = UDim2.new(1, -24, 0, 8)
+		back.BackgroundColor3 = Color3.fromRGB(70, 70, 95)
+		back.BorderSizePixel = 0
+		back.Parent = panel
+		local fill = Instance.new("Frame")
+		fill.Name = "Fill"
+		fill.Size = UDim2.fromScale(0, 1)
+		fill.BackgroundColor3 = Color3.fromRGB(60, 200, 100)
+		fill.BorderSizePixel = 0
+		fill.Parent = back
+		rows[i] = { label = label, fill = fill }
+	end
+
+	local function render()
+		local raw = player:GetAttribute("Quests")
+		if type(raw) ~= "string" then
+			return
+		end
+		local ok, list = pcall(HttpService.JSONDecode, HttpService, raw)
+		if not ok or type(list) ~= "table" then
+			return
+		end
+		local done = 0
+		for i, row in rows do
+			local q = list[i]
+			if q then
+				if q.done then
+					done += 1
+				end
+				row.label.Text = ("%s %s  ·  %d/%d"):format(if q.done then "✅" else "▫️", q.text, q.progress, q.goal)
+				row.fill.Size = UDim2.fromScale(math.clamp(q.progress / q.goal, 0, 1), 1)
+			end
+		end
+		button.Text = ("📋 Завдання %d/%d"):format(done, #rows)
+	end
+	player:GetAttributeChangedSignal("Quests"):Connect(render)
+	render()
+
+	button.Activated:Connect(function()
+		panel.Visible = not panel.Visible
 	end)
 end

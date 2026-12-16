@@ -143,6 +143,31 @@ Config.SOUNDS = {
 	caught = 9114221327,
 }
 
+-- Тренування в ритм: на біговій доріжці тиснеш у такт і набираєш комбо, яке множить приріст швидкості
+Config.BEAT_PERIOD = 1.5 -- секунд між ударами ритму
+Config.BEAT_WINDOW = 0.28 -- на скільки секунд можна схибити
+Config.COMBO_MAX = 5
+Config.COMBO_BONUS = 0.4 -- +40% за кожен рівень комбо, тобто до x3
+
+-- Бонуси на трасі
+Config.PICKUP_STEP = 170 -- через скільки студів стоять прискорювачі
+Config.BOOST_FACTOR = 1.6 -- у скільки разів прискорювач додає бігу
+Config.BOOST_TIME = 2.5 -- на скільки секунд
+Config.TRACK_CUPS = 3 -- скільки кубків лежить на трасі за забіг
+Config.PLACE_BONUS = 0.5 -- перше місце отримує на стільки більше кубків (коли біжать хоча б двоє)
+
+-- Щоденні завдання: щодня діють три з цих шести (парні й непарні дні чергуються)
+Config.QUEST_REWARD = 2 -- кубків за одне завдання
+Config.QUEST_ALL_BONUS = 3 -- ще кубків, коли виконано всі три
+Config.QUESTS = {
+	{ id = "win", text = "Втечи від торнадо 2 рази", goal = 2 },
+	{ id = "meters", text = "Пробіжи в забігах 6000 м", goal = 6000 },
+	{ id = "train", text = "Потренуйся на доріжці 60 с", goal = 60 },
+	{ id = "pickups", text = "Збери 8 бонусів на трасі", goal = 8 },
+	{ id = "combo", text = "Набери комбо x3 на доріжці", goal = 1 },
+	{ id = "event", text = "Втечи в забігу з подією", goal = 1 },
+}
+
 -- Швидкість бігу (WalkSpeed) з очок швидкості та бусту від сліду
 function Config.walkSpeedFor(speed, boost)
 	local ws = Config.BASE_WALKSPEED + Config.WALK_CURVE_MULT * math.max(0, speed) ^ Config.WALK_CURVE_POWER
