@@ -44,7 +44,7 @@ shopRemote.Parent = remotes
 
 local status = Instance.new("StringValue")
 status.Name = "Status"
-status.Value = "Завантаження..."
+status.Value = "Loading..."
 status.Parent = ReplicatedStorage
 
 local levelValue = Instance.new("IntValue")
@@ -235,7 +235,7 @@ end
 -- Теми траси. Луг є завжди, решта з'являється, коли хтось на сервері купив цей світ.
 local THEMES = {
 	meadow = {
-		name = "Луг",
+		name = "Meadow",
 		icon = "🌳",
 		ground = Color3.fromRGB(96, 142, 70),
 		groundMat = Enum.Material.Grass,
@@ -246,7 +246,7 @@ local THEMES = {
 		prop = makeTree,
 	},
 	desert = {
-		name = "Пустеля",
+		name = "Desert",
 		icon = "🏜️",
 		ground = Color3.fromRGB(214, 186, 120),
 		groundMat = Enum.Material.Sand,
@@ -257,7 +257,7 @@ local THEMES = {
 		prop = makeCactus,
 	},
 	winter = {
-		name = "Зима",
+		name = "Winter",
 		icon = "❄️",
 		ground = Color3.fromRGB(236, 241, 248),
 		groundMat = Enum.Material.Snow,
@@ -268,7 +268,7 @@ local THEMES = {
 		prop = makePine,
 	},
 	city = {
-		name = "Місто",
+		name = "City",
 		icon = "🏙️",
 		ground = Color3.fromRGB(78, 82, 90),
 		groundMat = Enum.Material.Asphalt,
@@ -320,7 +320,7 @@ do
 end
 
 billboard(
-	"🌪️ ТІКАЙ ВІД ТОРНАДО\nСтань на бігову доріжку, щоб стати швидшим!",
+	"🌪️ RUN FROM THE TORNADO\nStand on a treadmill to get faster!",
 	Vector3.new(0, 24, 80),
 	Vector2.new(70, 16)
 )
@@ -398,7 +398,7 @@ end
 
 -- Позначки відстані
 for d = 500, Config.TRACK_LENGTH - 250, 500 do
-	billboard(("%d м"):format(d), Vector3.new(0, 26, START_Z + d), Vector2.new(22, 7))
+	billboard(("%d m"):format(d), Vector3.new(0, 26, START_Z + d), Vector2.new(22, 7))
 end
 
 -- Стартові ворота (закриті під час відліку)
@@ -440,7 +440,7 @@ part({
 	Transparency = 0.93,
 	Material = Enum.Material.Glass,
 })
-billboard("🏁 ФІНІШ", Vector3.new(0, 26, FINISH_Z + 5), Vector2.new(40, 10))
+billboard("🏁 FINISH", Vector3.new(0, 26, FINISH_Z + 5), Vector2.new(40, 10))
 
 -- Великий золотий кубок на фініші
 do
@@ -513,7 +513,7 @@ do
 	glow.Range = 40
 	glow.Brightness = 2
 	glow.Parent = bowl
-	billboard("🏆 Кубки за втечу від торнадо", Vector3.new(cx, 27, cz), Vector2.new(34, 6))
+	billboard("🏆 Escape the tornado to win cups", Vector3.new(cx, 27, cz), Vector2.new(34, 6))
 end
 
 ----------------------------------------------------------------------
@@ -841,7 +841,7 @@ local function stun(p, seconds, text)
 		shielded[p] = nil
 		p:SetAttribute("Shield", false)
 		sfxEvent:FireClient(p, "chime")
-		notifyEvent:FireClient(p, "🛡️ Щит врятував від удару!", Color3.fromRGB(120, 190, 255))
+		notifyEvent:FireClient(p, "🛡️ Your shield saved you!", Color3.fromRGB(120, 190, 255))
 		return
 	end
 	stunnedUntil[p] = os.clock() + seconds
@@ -937,7 +937,7 @@ local function questAdd(p, id, amount)
 				sfxEvent:FireClient(p, "chime")
 				notifyEvent:FireClient(
 					p,
-					("📋 Завдання виконано: %s! +%d 🏆"):format(q.def.text, Config.QUEST_REWARD),
+					("📋 Quest done: %s! +%d 🏆"):format(q.def.text, Config.QUEST_REWARD),
 					Color3.fromRGB(140, 230, 140)
 				)
 				if allDone then
@@ -945,7 +945,7 @@ local function questAdd(p, id, amount)
 					s.totalCups.Value += Config.QUEST_ALL_BONUS
 					notifyEvent:FireClient(
 						p,
-						("🎉 Усі завдання на сьогодні виконано! +%d 🏆"):format(Config.QUEST_ALL_BONUS),
+						("🎉 All of today's quests are done! +%d 🏆"):format(Config.QUEST_ALL_BONUS),
 						Color3.fromRGB(255, 215, 60)
 					)
 				end
@@ -985,7 +985,7 @@ local function loadData(p)
 		return store:GetAsync("u_" .. p.UserId)
 	end)
 	if not ok then
-		warn("[TornadoEscape] Не вдалося завантажити дані:", data)
+		warn("[TornadoEscape] Could not load data:", data)
 		return nil, false
 	end
 	return data, true
@@ -1019,7 +1019,7 @@ local function saveData(p)
 		end
 	end)
 	if not ok then
-		warn("[TornadoEscape] Не вдалося зберегти дані:", err)
+		warn("[TornadoEscape] Could not save data:", err)
 	end
 end
 
@@ -1239,17 +1239,17 @@ end
 
 local function tryBuy(p, s, def, set)
 	if not def then
-		return false, "Немає такого товару"
+		return false, "No such item"
 	elseif set[def.id] then
-		return false, "Уже куплено"
+		return false, "Already bought"
 	elseif s.cups.Value < def.price then
-		return false, ("Не вистачає кубків: треба %d 🏆"):format(def.price)
+		return false, ("Not enough cups: you need %d 🏆"):format(def.price)
 	end
 	s.cups.Value -= def.price
 	set[def.id] = true
 	sfxEvent:FireClient(p, "buy")
 	task.spawn(saveData, p)
-	return true, "Куплено: " .. def.name
+	return true, ("Bought: %s"):format(def.name)
 end
 
 shopRemote.OnServerInvoke = function(p, action, id)
@@ -1257,7 +1257,7 @@ shopRemote.OnServerInvoke = function(p, action, id)
 	if not s then
 		return {
 			ok = false,
-			message = "Дані ще завантажуються",
+			message = "Still loading your data",
 			cups = 0,
 			owned = {},
 			equipped = "",
@@ -1282,15 +1282,15 @@ shopRemote.OnServerInvoke = function(p, action, id)
 		return shopState(s, ok, text)
 	elseif action == "equip" then
 		if not trailById[id] or not s.owned[id] then
-			return shopState(s, false, "Спочатку купи цей слід")
+			return shopState(s, false, "Buy this trail first")
 		end
 		s.equipped = id
 		applyTrail(p)
-		return shopState(s, true, "Одягнено: " .. trailById[id].name)
+		return shopState(s, true, ("Wearing: %s"):format(trailById[id].name))
 	elseif action == "unequip" then
 		s.equipped = ""
 		applyTrail(p)
-		return shopState(s, true, "Слід знято")
+		return shopState(s, true, "Trail taken off")
 	elseif action == "buyPet" then
 		local ok, text = tryBuy(p, s, petById[id], s.pets)
 		if ok then
@@ -1300,32 +1300,32 @@ shopRemote.OnServerInvoke = function(p, action, id)
 		return shopState(s, ok, text)
 	elseif action == "equipPet" then
 		if not petById[id] or not s.pets[id] then
-			return shopState(s, false, "Спочатку купи цього улюбленця")
+			return shopState(s, false, "Buy this pet first")
 		end
 		s.petEquipped = id
 		applyPet(p)
-		return shopState(s, true, "З тобою біжить: " .. petById[id].name)
+		return shopState(s, true, ("Running with you: %s"):format(petById[id].name))
 	elseif action == "unequipPet" then
 		s.petEquipped = ""
 		applyPet(p)
-		return shopState(s, true, "Улюбленець відпочиває")
+		return shopState(s, true, "Your pet is resting")
 	elseif action == "buyWorld" then
 		local ok, text = tryBuy(p, s, worldById[id], s.worlds)
 		if ok then
-			text ..= ". Його бігові доріжки стоять у лобі"
+			text = ("You bought the %s world! Its treadmills are in the lobby"):format(worldById[id].name)
 		end
 		return shopState(s, ok, text)
 	elseif action == "rebirth" then
 		local need = Config.rebirthNeed(s.rebirths.Value)
 		if s.speed.Value < need then
-			return shopState(s, false, ("Потрібно %d ⚡ швидкості"):format(need))
+			return shopState(s, false, ("You need %d ⚡ speed"):format(need))
 		end
 		s.rebirths.Value += 1
 		s.speed.Value = 0
 		refreshMult(p)
 		sfxEvent:FireClient(p, "chime")
 		task.spawn(saveData, p)
-		return shopState(s, true, ("Переродження %d! Швидкість росте ще швидше"):format(s.rebirths.Value))
+		return shopState(s, true, ("Rebirth %d! Your speed grows even faster"):format(s.rebirths.Value))
 	end
 	return shopState(s, true, nil)
 end
@@ -1343,10 +1343,10 @@ local function onPlayerAdded(p)
 	local leaderstats = Instance.new("Folder")
 	leaderstats.Name = "leaderstats"
 	local speed = Instance.new("IntValue")
-	speed.Name = "Швидкість"
+	speed.Name = "Speed"
 	speed.Parent = leaderstats
 	local cups = Instance.new("IntValue")
-	cups.Name = "Кубки"
+	cups.Name = "Cups"
 	cups.Parent = leaderstats
 
 	-- Усі зароблені кубки (і витрачені теж): від них залежить множник швидкості
@@ -1459,7 +1459,7 @@ local function onPlayerAdded(p)
 			if p.Parent then
 				notifyEvent:FireClient(
 					p,
-					("🎁 Щоденна нагорода, день %d: +%d 🏆, +%d ⚡"):format(s.dailyStreak, cupsGain, speedGain),
+					("🎁 Daily reward, day %d: +%d 🏆, +%d ⚡"):format(s.dailyStreak, cupsGain, speedGain),
 					Color3.fromRGB(120, 255, 170)
 				)
 				sfxEvent:FireClient(p, "chime")
@@ -1471,7 +1471,7 @@ local function onPlayerAdded(p)
 			if p.Parent then
 				notifyEvent:FireClient(
 					p,
-					"⚠️ Збереження зараз недоступне: прогрес цього разу не збережеться",
+					"⚠️ Saving is not working right now: this visit's progress will not be saved",
 					Color3.fromRGB(255, 170, 60)
 				)
 			end
@@ -1612,7 +1612,7 @@ local function makeTreadmill(x, z, world, railColor)
 	label.TextColor3 = Color3.fromRGB(90, 255, 140)
 	label.Font = Enum.Font.GothamBlack
 	label.TextScaled = true
-	local idleText = if world then ("%s ×%d\n+⚡"):format(world.icon, world.mult) else "🏃 СТАНЬ\n+⚡"
+	local idleText = if world then ("%s ×%d\n+⚡"):format(world.icon, world.mult) else "🏃 STAND\n+⚡"
 	label.Text = idleText
 	label.Parent = screen
 
@@ -1650,7 +1650,7 @@ for i, def in Config.WORLDS do
 		Material = look.material,
 	})
 	billboard(
-		("%s %s\nшвидкість ×%d · %d 🏆 у магазині"):format(def.icon, def.name, def.mult, def.price),
+		("%s %s\nspeed ×%d · %d 🏆 in the shop"):format(def.icon, def.name, def.mult, def.price),
 		Vector3.new(cx, 17, cz + 4),
 		Vector2.new(40, 9)
 	)
@@ -1777,7 +1777,7 @@ task.spawn(function()
 							lockNotice[p] = now + 6
 							notifyEvent:FireClient(
 								p,
-								("🔒 Світ «%s»: купи в магазині за %d 🏆"):format(world.name, world.price),
+								("🔒 %s world: buy it in the shop for %d 🏆"):format(world.name, world.price),
 								Color3.fromRGB(255, 200, 90)
 							)
 						end
@@ -1840,7 +1840,7 @@ end)
 ----------------------------------------------------------------------
 -- Таблиця найкращих гравців у лобі
 ----------------------------------------------------------------------
-local boardLabel
+local boardTitle, boardLabel
 do
 	local board = part({
 		Name = "TopBoard",
@@ -1854,14 +1854,25 @@ do
 	gui.LightInfluence = 0
 	gui.CanvasSize = Vector2.new(680, 440)
 	gui.Parent = board
+	boardTitle = Instance.new("TextLabel")
+	boardTitle.Name = "Title"
+	boardTitle.Size = UDim2.new(1, 0, 0, 44)
+	boardTitle.BackgroundTransparency = 1
+	boardTitle.Font = Enum.Font.GothamBold
+	boardTitle.TextSize = 30
+	boardTitle.TextColor3 = Color3.new(1, 1, 1)
+	boardTitle.Text = "🏆 TOP PLAYERS"
+	boardTitle.Parent = gui
 	boardLabel = Instance.new("TextLabel")
-	boardLabel.Size = UDim2.fromScale(1, 1)
+	boardLabel.Name = "Rows"
+	boardLabel.AutoLocalize = false
+	boardLabel.Position = UDim2.fromOffset(0, 70)
+	boardLabel.Size = UDim2.new(1, 0, 1, -70)
 	boardLabel.BackgroundTransparency = 1
 	boardLabel.Font = Enum.Font.GothamBold
 	boardLabel.TextSize = 30
 	boardLabel.TextColor3 = Color3.new(1, 1, 1)
 	boardLabel.TextYAlignment = Enum.TextYAlignment.Top
-	boardLabel.Text = "🏆 НАЙКРАЩІ ГРАВЦІ"
 	boardLabel.Parent = gui
 end
 
@@ -1871,7 +1882,7 @@ local function nameOf(userId)
 		local ok, name = pcall(function()
 			return Players:GetNameFromUserIdAsync(userId)
 		end)
-		nameCache[userId] = if ok then name else ("Гравець " .. userId)
+		nameCache[userId] = if ok then name else ("Player %d"):format(userId)
 	end
 	return nameCache[userId]
 end
@@ -1886,10 +1897,10 @@ local function refreshBoard()
 			end
 		end)
 	end
-	local title = "🏆 НАЙКРАЩІ ГРАВЦІ"
+	local title = "🏆 TOP PLAYERS"
 	if #rows == 0 then
 		-- Поки загальної таблиці немає, показуємо тих, хто зараз на сервері
-		title = "🏆 НАЙКРАЩІ НА СЕРВЕРІ"
+		title = "🏆 TOP ON THIS SERVER"
 		for p, s in stats do
 			table.insert(rows, { name = p.Name, cups = s.totalCups.Value })
 		end
@@ -1897,7 +1908,8 @@ local function refreshBoard()
 			return a.cups > b.cups
 		end)
 	end
-	local lines = { title, "" }
+	boardTitle.Text = title
+	local lines = {}
 	for i = 1, math.min(10, #rows) do
 		table.insert(lines, ("%d. %s — %d 🏆"):format(i, rows[i].name, rows[i].cups))
 	end
@@ -1920,7 +1932,7 @@ local goldenRound = false
 local roundEvent = "none" -- подія поточного забігу
 local roundCount = 0 -- скільки гравців стартувало
 local roundPlace = 0 -- скільки вже фінішувало
-local PLACE_MEDALS = { "🥇 1 місце!", "🥈 2 місце!", "🥉 3 місце!" }
+local PLACE_MEDALS = { "🥇 1st place!", "🥈 2nd place!", "🥉 3rd place!" }
 
 local function lightningStrike(x, z)
 	local folder = hazardFolder
@@ -1954,7 +1966,7 @@ local function lightningStrike(x, z)
 	for p, state in participants do
 		local root = state == "running" and getRoot(p)
 		if root and Vector3.new(root.Position.X - x, 0, root.Position.Z - z).Magnitude < 12 then
-			stun(p, 1.6, "⚡ Блискавка! Ти сповільнений")
+			stun(p, 1.6, "⚡ Lightning! You are slowed down")
 		end
 	end
 end
@@ -1985,7 +1997,7 @@ local function dropRock(x, z)
 		local p = Players:GetPlayerFromCharacter(other.Parent)
 		if p and not bruised[p] and participants[p] == "running" and rock.AssemblyLinearVelocity.Y < -25 then
 			bruised[p] = true
-			stun(p, 1.2, "🪨 Тебе зачепило каменем!")
+			stun(p, 1.2, "🪨 A rock hit you!")
 		end
 	end)
 	Debris:AddItem(rock, 10)
@@ -2028,7 +2040,7 @@ local function updateTwister(tw, dt)
 			local root = getRoot(p)
 			if root and math.abs(root.Position.X - tw.x) < 9 and math.abs(root.Position.Z - tw.z) < 9 then
 				tw.hit[p] = true
-				stun(p, 2, "🌪️ Малий смерч закрутив тебе!")
+				stun(p, 2, "🌪️ A little twister spun you around!")
 			end
 		end
 	end
@@ -2191,7 +2203,7 @@ local function collectPickups(list, p, root, fromZ)
 						s.cups.Value += 1
 						s.totalCups.Value += 1
 					end
-					notifyEvent:FireClient(p, "🏆 +1 кубок на трасі!", Color3.fromRGB(255, 215, 60))
+					notifyEvent:FireClient(p, "🏆 +1 cup on the track!", Color3.fromRGB(255, 215, 60))
 				end
 			end
 			questAdd(p, "pickups", 1)
@@ -2205,7 +2217,7 @@ local function catchPlayer(p, hum, root)
 	local bonus = addSpeed(p, math.floor(dist / Config.DISTANCE_PER_BONUS))
 	flungEvent:FireClient(p, Vector3.new(math.random(-70, 70), 170, math.random(-30, 60)))
 	sfxEvent:FireClient(p, "caught")
-	notifyEvent:FireClient(p, ("Торнадо наздогнав! +%d ⚡ за %d м"):format(bonus, dist), Color3.fromRGB(255, 90, 90))
+	notifyEvent:FireClient(p, ("The tornado caught you! +%d ⚡ for %d m"):format(bonus, dist), Color3.fromRGB(255, 90, 90))
 	tutorialRaced(p)
 	questAdd(p, "meters", dist)
 	task.delay(2, function()
@@ -2222,12 +2234,12 @@ local function finishPlayer(p)
 	local cupsGain = levelValue.Value * Config.CUPS_PER_LEVEL * (goldenRound and 2 or 1)
 	-- Місця рахуються, коли біжать хоча б двоє. Перший отримує більше кубків.
 	roundPlace += 1
-	local medal = ""
+	local medal = nil
 	if roundCount >= 2 then
 		if roundPlace == 1 then
 			cupsGain = math.ceil(cupsGain * (1 + Config.PLACE_BONUS))
 		end
-		medal = (PLACE_MEDALS[roundPlace] or ("%d місце!"):format(roundPlace)) .. " "
+		medal = PLACE_MEDALS[roundPlace]
 	end
 	if s then
 		s.cups.Value += cupsGain
@@ -2235,9 +2247,12 @@ local function finishPlayer(p)
 	end
 	local bonus = addSpeed(p, Config.FINISH_BONUS * levelValue.Value)
 	sfxEvent:FireClient(p, "win")
+	local note = if medal
+		then ("%s 🏆 You escaped the tornado! +%d 🏆, +%d ⚡"):format(medal, cupsGain, bonus)
+		else ("🏆 You escaped the tornado! +%d 🏆, +%d ⚡"):format(cupsGain, bonus)
 	notifyEvent:FireClient(
 		p,
-		("%s🏆 Ти втік від торнадо! +%d 🏆, +%d ⚡"):format(medal, cupsGain, bonus),
+		note,
 		Color3.fromRGB(255, 215, 60)
 	)
 	tutorialRaced(p)
@@ -2302,10 +2317,9 @@ local function runRound()
 	end
 
 	local theme = THEMES[themeId]
-	local info = ("%s Траса: %s"):format(theme.icon, theme.name)
-	if event ~= "none" then
-		info ..= "  ·  " .. Config.EVENTS[event]
-	end
+	local info = if event ~= "none"
+		then ("%s %s track  ·  %s"):format(theme.icon, theme.name, Config.EVENTS[event])
+		else ("%s %s track"):format(theme.icon, theme.name)
 	roundInfo.Value = info
 	ReplicatedStorage:SetAttribute("RoundEvent", event)
 
@@ -2321,7 +2335,9 @@ local function runRound()
 
 	-- Відлік: торнадо крутиться на місці
 	for i = 3, 1, -1 do
-		status.Value = ("Рівень %d · Приготуйся... %d"):format(level, i)
+		status:SetAttribute("Seconds", i)
+		status:SetAttribute("Phase", "countdown")
+		status.Value = ("Level %d · Get ready... %d"):format(level, i)
 		sfxEvent:FireAllClients("beep")
 		local e = 0
 		while e < 1 do
@@ -2408,9 +2424,10 @@ local function runRound()
 			end
 		end
 
-		local text = ("🌪️ ТІКАЙ! Швидкість торнадо: %d · Біжать: %d"):format(math.floor(speed), running)
+		local text = ("🌪️ RUN! Tornado speed: %d · Running: %d"):format(math.floor(speed), running)
 		if text ~= lastStatus then
 			lastStatus = text
+			status:SetAttribute("Phase", "race")
 			status.Value = text
 		end
 
@@ -2428,15 +2445,16 @@ local function runRound()
 		end
 	end
 
+	status:SetAttribute("Phase", "results")
 	-- Рівень росте, коли втекла хоча б половина, і падає, коли не втік ніхто
 	if winners > 0 and winners * 2 >= count then
 		levelValue.Value += 1
-		status.Value = ("Втекли %d з %d! Торнадо стає сильнішим..."):format(winners, count)
+		status.Value = ("%d of %d escaped! The tornado gets stronger..."):format(winners, count)
 	elseif winners > 0 then
-		status.Value = ("Втекли %d з %d. Рівень торнадо той самий"):format(winners, count)
+		status.Value = ("%d of %d escaped. The tornado level stays the same"):format(winners, count)
 	else
 		levelValue.Value = math.max(1, levelValue.Value - 1)
-		status.Value = "Торнадо переміг усіх! Тренуйся більше 💪"
+		status.Value = "The tornado caught everyone! Train more 💪"
 	end
 	goldenRound = false
 	roundEvent = "none"
@@ -2475,7 +2493,9 @@ end
 
 while true do
 	for i = Config.INTERMISSION, 1, -1 do
-		status.Value = ("🏃 Забіг через %d с · Рівень торнадо: %d · на доріжці забіг пропускаєш"):format(i, levelValue.Value)
+		status:SetAttribute("Seconds", i)
+		status:SetAttribute("Phase", "intermission")
+		status.Value = ("🏃 Race in %d s · Tornado level: %d · on a treadmill you skip the race"):format(i, levelValue.Value)
 		task.wait(1)
 	end
 	runRound()

@@ -94,7 +94,8 @@ Select-String -Path TornadoEscape.rbxlx -Pattern "SelfTest|TestCmd|TEST BUILD"
 - Indent with tabs, like the rest of the code.
 - The first line of a file says what the file does. Keep it true.
 - Balance numbers only in `Config.luau`.
-- Player-facing texts short and in Ukrainian.
+- Player-facing texts short and in English. Each new or changed text gets a row `{ "English", "Українською" }` in `src/Language.luau`: numbers become `{1}`, `{2}`, and a name that has its own row (item, quest, event, theme, medal) becomes `{1:translate}`.
+- One message is one format string, never glued from pieces, so its Ukrainian row can match it. `python tools/check.py` fails when Ukrainian is left in the code, when a row's `{}` places differ between the two languages, or when a Config name has no row.
 
 `tools/patchlib.py` helps make exact replacements in large files from a script: it finds a fragment, checks that it occurs in the file exactly once, and replaces it. If the fragment is missing or occurs several times, it stops with an error.
 

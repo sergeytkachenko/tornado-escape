@@ -9,7 +9,7 @@ cmd.Parent = RS
 
 cmd.OnServerInvoke = function(p, action, a, b)
 	if action == "speed" then
-		p.leaderstats["Швидкість"].Value = a
+		p.leaderstats.Speed.Value = a
 		return true
 	elseif action == "force" then
 		RS:SetAttribute("ForceEvent", a)

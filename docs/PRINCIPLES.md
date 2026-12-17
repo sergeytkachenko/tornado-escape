@@ -5,7 +5,7 @@ These are the rules we kept in mind while making the game. Every new idea is che
 ## 1. A game for children aged 5–8
 
 1. **Not scary.** The tornado tosses the character, and a moment later it is back in the lobby. No blood, no screams, no jump scares. Every new event or sound is checked with one question: could this frighten an eight-year-old?
-2. **Playable without reading fast.** Texts are short, in Ukrainian, with emoji. Buttons are big. An arrow and a "STAND HERE" label show where to go.
+2. **Playable without reading fast.** Texts are short, in English, with emoji; a player whose Roblox language is Ukrainian sees them in Ukrainian. Buttons are big. An arrow and a "STAND HERE" label show where to go.
 3. **Simple controls.** On the treadmill it is enough to stand. The training rhythm is one key, E, or one on-screen button.
 4. **Losing also gives a reward.** Whoever the tornado catches gets speed for the meters they ran. A child never leaves a race empty-handed.
 5. **Players are not pushed around.** Whoever stands on a treadmill is not moved to the start: they decide for themselves whether to train or to run.
@@ -37,7 +37,7 @@ These are the rules we kept in mind while making the game. Every new idea is che
 6. **An admin is only someone on the list.** The UserId list lives in `src/Admin.server.luau`. The game owner does not become an admin automatically.
 7. **The map is built by code.** Nothing is placed by hand in Studio, so the whole game lives in git and builds with one command.
 8. **One file, one role.** What a file does is written in its first line.
-9. **Comments and texts in Ukrainian.** The child reads the code too.
+9. **Player texts in English, comments in Ukrainian.** English reaches more players, and Roblox translates it into other languages by itself. Every text a player sees gets a Ukrainian row in `src/Language.luau`. Comments stay in Ukrainian: the child reads the code too.
 10. **We keep Roblox limits in mind.** A part cannot be longer than 2048 studs, so the road is made of segments. A fast runner covers several studs per frame, so pickups are checked along the whole path of the frame, not at one point.
 
 ## 4. Testing

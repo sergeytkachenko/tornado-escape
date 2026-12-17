@@ -16,6 +16,10 @@ local roundInfo = RS:WaitForChild("RoundInfo")
 local level = RS:WaitForChild("Level")
 local FINISH_Z = Config.START_Z + Config.TRACK_LENGTH
 
+local function intermissionLeft()
+	return if status:GetAttribute("Phase") == "intermission" then status:GetAttribute("Seconds") else nil
+end
+
 local pass, fail, failed = 0, 0, {}
 local function check(name, cond, detail)
 	if cond then
@@ -123,8 +127,8 @@ end
 local function main()
 	local leaderstats = player:WaitForChild("leaderstats", 40)
 	check("leaderstats", leaderstats ~= nil, "")
-	local speed = leaderstats:WaitForChild("Швидкість")
-	local cups = leaderstats:WaitForChild("Кубки")
+	local speed = leaderstats:WaitForChild("Speed")
+	local cups = leaderstats:WaitForChild("Cups")
 	local function buy(action, id)
 		return shop:InvokeServer(action, id or "")
 	end
@@ -155,7 +159,7 @@ local function main()
 	waitFor(function()
 		return card ~= nil and card.Visible and arrowCount() > 0
 	end, 3)
-	check("tutorial card shown", card ~= nil and card.Visible and string.find(cardText.Text, "доріжки", 1, true) ~= nil, cardText and cardText.Text)
+	check("tutorial card shown", card ~= nil and card.Visible and string.find(cardText.Text, "treadmill", 1, true) ~= nil, cardText and cardText.Text)
 	check("tutorial arrow to treadmill", arrowCount() == 1, arrowCount())
 	do
 		local arrow = workspace.Map.Treadmills:FindFirstChild("TutorialArrow", true)
@@ -177,7 +181,7 @@ local function main()
 	end, 3)
 	task.wait(0.4)
 	check("tutorial step 2 on treadmill", tutorialStep() == 2, tutorialStep())
-	check("tutorial training text and bar", card.Visible and card.Bar.Visible and string.find(cardText.Text, "Стій", 1, true) ~= nil, cardText.Text)
+	check("tutorial training text and bar", card.Visible and card.Bar.Visible and string.find(cardText.Text, "Stay here", 1, true) ~= nil, cardText.Text)
 	check("tutorial arrow removed", arrowCount() == 0 and player.PlayerGui:FindFirstChild("TutorialMarker") == nil, arrowCount())
 	local rhythm = hudGui:FindFirstChild("Rhythm")
 	check("rhythm bar hidden while learning", rhythm ~= nil and rhythm.Visible == false and player:GetAttribute("Training") == true, player:GetAttribute("Training"))
@@ -189,7 +193,7 @@ local function main()
 	local st
 	for _ = 1, 40 do
 		st = buy("get")
-		if st.message ~= "Дані ще завантажуються" then
+		if st.message ~= "Still loading your data" then
 			break
 		end
 		task.wait(0.5)
@@ -278,10 +282,10 @@ local function main()
 	end, 8)
 	check("tutorial step 3 after training", tutorialStep() == 3 and player:GetAttribute("TutorialProgress") == 1, tutorialStep())
 	task.wait(0.4)
-	check("tutorial says step off treadmill", card.Visible and string.find(cardText.Text, "Зійди", 1, true) ~= nil, cardText.Text)
+	check("tutorial says step off treadmill", card.Visible and string.find(cardText.Text, "Step off", 1, true) ~= nil, cardText.Text)
 	-- Переходимо між доріжками не в ту мить, коли сервер набирає учасників забігу
 	waitFor(function()
-		local n = tonumber(string.match(status.Value, "Забіг через (%d+)"))
+		local n = intermissionLeft()
 		return n ~= nil and n >= 3
 	end, 30)
 	tp(-120, 5, -120) -- доріжка світу «пустеля»
@@ -403,7 +407,7 @@ local function main()
 		check("quests: three today", ok and type(list) == "table" and #list == 3, player:GetAttribute("Quests"))
 		local button = hudGui:FindFirstChild("QuestsButton")
 		local panel = hudGui:FindFirstChild("QuestsPanel")
-		check("quests: button with counter", button ~= nil and string.match(button.Text, "Завдання %d/3") ~= nil, button and button.Text)
+		check("quests: button with counter", button ~= nil and string.match(button.Text, "Quests %d/3") ~= nil, button and button.Text)
 		check("quests: panel rows filled", panel ~= nil and panel.Quest1.Text ~= "" and panel.Quest3.Text ~= "" and panel.Visible == false, panel and panel.Quest1.Text)
 	end
 
@@ -433,8 +437,37 @@ local function main()
 	check("HUD built", pg:FindFirstChild("TornadoHUD") ~= nil, "")
 	check("SoundGui built", pg:FindFirstChild("SoundGui") ~= nil and pg.SoundGui:FindFirstChild("Mute") ~= nil, "")
 
+	local LocalizationService = game:GetService("LocalizationService")
+	local Language = require(RS:WaitForChild("Language"))
+	local ukTable = LocalizationService:FindFirstChild("Ukrainian")
+	check("uk: table installed", ukTable ~= nil and #ukTable:GetEntries() == #Language.UKRAINIAN, ukTable and #ukTable:GetEntries())
+	local gotTranslator, uk = pcall(function()
+		return LocalizationService:GetTranslatorForLocaleAsync("uk")
+	end)
+	check("uk: translator", gotTranslator, uk)
+	if gotTranslator then
+		local cases = {
+			{ "shop title", "🛒 Shop", "🛒 Магазин" },
+			{ "pet name", Config.PETS[1].name, "Песик" },
+			{ "countdown", ("Level %d · Get ready... %d"):format(3, 2), "Рівень 3 · Приготуйся... 2" },
+			{ "quest row", ("%s %s  ·  %d/%d"):format("✅", Config.QUESTS[1].text, 1, 2), "✅ Втечи від торнадо 2 рази  ·  1/2" },
+			{ "round info", ("%s %s track  ·  %s"):format("🏜️", Config.WORLDS[1].name, Config.EVENTS.fog), "🏜️ Траса: Пустеля  ·  🌫️ Густий туман" },
+			{ "world bought", ("You bought the %s world! Its treadmills are in the lobby"):format(Config.WORLDS[1].name), "Куплено світ «Пустеля»! Його бігові доріжки стоять у лобі" },
+			{ "price button", ("Buy %d 🏆"):format(15), "Купити 15 🏆" },
+			{ "finish note", ("%s 🏆 You escaped the tornado! +%d 🏆, +%d ⚡"):format("🥇 1st place!", 3, 40), "🥇 1 місце! 🏆 Ти втік від торнадо! +3 🏆, +40 ⚡" },
+			{ "daily reward", ("🎁 Daily reward, day %d: +%d 🏆, +%d ⚡"):format(2, 3, 50), "🎁 Щоденна нагорода, день 2: +3 🏆, +50 ⚡" },
+			{ "combo", ("Combo x%.1f"):format(1.4), "Комбо x1.4" },
+		}
+		for _, case in cases do
+			local got = uk:Translate(game, case[2])
+			check("uk: " .. case[1], got == case[3], got)
+		end
+	end
+
 	local board = workspace.Map:FindFirstChild("TopBoard")
-	local boardText = board and board:FindFirstChildWhichIsA("TextLabel", true)
+	local boardText = board and board:FindFirstChild("Rows", true)
+	local boardTitle = board and board:FindFirstChild("Title", true)
+	check("top board title translatable, names not", boardTitle ~= nil and boardTitle.AutoLocalize and boardText ~= nil and not boardText.AutoLocalize, boardTitle and boardTitle.Text)
 	waitFor(function()
 		return boardText ~= nil and string.find(boardText.Text, player.Name, 1, true) ~= nil
 	end, 12)
@@ -460,7 +493,7 @@ local function main()
 	print("[T] info before rounds: pos", getRoot().Position, "starts", starts, "tornado", workspace:FindFirstChild("Tornado"))
 	check("sfx buy fired", (sfx.buy or 0) >= 5, sfx.buy)
 	check("sfx chime fired (daily or rebirth)", (sfx.chime or 0) >= 1, sfx.chime)
-	check("daily reward note", sawNote("Щоденна нагорода"), "")
+	check("daily reward note", sawNote("Daily reward"), "")
 
 	------------------------------------------------------------------
 	-- G. Забіги з усіма подіями й темами
@@ -480,7 +513,7 @@ local function main()
 			return (sfx[name] or 0) - (sfx0[name] or 0)
 		end
 		waitFor(function()
-			return string.find(status.Value, "Забіг через", 1, true) ~= nil
+			return intermissionLeft() ~= nil
 		end, 25)
 		local cups0, level0 = cups.Value, level.Value
 		local extra0 = #notes + 1
@@ -495,7 +528,7 @@ local function main()
 		task.wait(0.5)
 		check(label .. " at start line", getRoot().Position.Z >= Config.START_Z - 5, getRoot().Position.Z)
 		local info = roundInfo.Value
-		local infoOk = string.find(info, "Траса:", 1, true) ~= nil
+		local infoOk = string.find(info, " track", 1, true) ~= nil
 		if event ~= "none" then
 			infoOk = infoOk and string.find(info, Config.EVENTS[event], 1, true) ~= nil
 		end
@@ -508,7 +541,7 @@ local function main()
 		check(label .. " beep sfx", ds("beep") >= 1, ds("beep"))
 
 		local go = waitFor(function()
-			return string.find(status.Value, "ТІКАЙ", 1, true) ~= nil
+			return status:GetAttribute("Phase") == "race"
 		end, 10)
 		check(label .. " race began", go, status.Value)
 		check(label .. " pickups on track", d("BoostPad") == 22 and d("ShieldPickup") == 7 and d("CupPickup") == Config.TRACK_CUPS, ("%d/%d/%d"):format(d("BoostPad"), d("ShieldPickup"), d("CupPickup")))
@@ -516,12 +549,12 @@ local function main()
 			local hud = player.PlayerGui.TornadoHUD
 			task.wait(0.3)
 			check(label .. " race bar shown", hud.RaceBar.Visible and hud.RaceBar:FindFirstChild("Me") ~= nil, hud.RaceBar.Visible)
-			check(label .. " countdown says go", hud.Countdown.Text == "ТІКАЙ!", hud.Countdown.Text)
+			check(label .. " countdown says go", hud.Countdown.Text == "RUN!", hud.Countdown.Text)
 		end
 		if event == "lightning" then
 			task.wait(0.4)
 			local card = player.PlayerGui.TornadoHUD:FindFirstChild("Tutorial")
-			check(label .. " tutorial run hint", card ~= nil and card.Visible and string.find(card.Text.Text, "Біжи вперед", 1, true) ~= nil, card and card.Text.Text)
+			check(label .. " tutorial run hint", card ~= nil and card.Visible and string.find(card.Text.Text, "Run forward", 1, true) ~= nil, card and card.Text.Text)
 		end
 		if event == "lightning" then
 			local rm = SoundService:FindFirstChild("musicRace")
@@ -530,7 +563,7 @@ local function main()
 
 		if mode == "caught" then
 			local caught = waitFor(function()
-				return sawNote("наздогнав", notes0)
+				return sawNote("caught you", notes0)
 			end, 30)
 			check(label .. " caught note", caught, notes[#notes])
 			check(label .. " flung event", flungs > flungs0, flungs - flungs0)
@@ -599,16 +632,16 @@ local function main()
 		local midZ = z
 		z = math.max(z, FINISH_Z - 60)
 		local finished = waitFor(function()
-			return sawNote("втік", notes0)
+			return sawNote("escaped the tornado", notes0)
 		end, 10)
 		conn:Disconnect()
 		check(label .. " finished", finished, notes[#notes])
 		local mult = if event == "golden" then 2 else 1
 		task.wait(0.3)
 		-- Крім кубків за фініш, у забігу бувають кубки з траси й нагороди за завдання
-		local extras = countNotes("кубок на трасі", extra0)
-			+ Config.QUEST_REWARD * countNotes("Завдання виконано", extra0)
-			+ Config.QUEST_ALL_BONUS * countNotes("Усі завдання", extra0)
+		local extras = countNotes("cup on the track", extra0)
+			+ Config.QUEST_REWARD * countNotes("Quest done", extra0)
+			+ Config.QUEST_ALL_BONUS * countNotes("All of today's quests", extra0)
 		local expected = level0 * Config.CUPS_PER_LEVEL * mult + extras
 		check(label .. " cups reward", cups.Value - cups0 == expected, ("%d expected %d (extras %d)"):format(cups.Value - cups0, expected, extras))
 		check(label .. " boost pad speeds up", sawBoosted and maxWalk >= math.min(Config.MAX_WALKSPEED, walk0 * 1.5) - 1, ("%.0f -> %.0f"):format(walk0, maxWalk))
@@ -620,7 +653,7 @@ local function main()
 		if event == "lightning" then
 			task.wait(0.5)
 			local card = player.PlayerGui.TornadoHUD:FindFirstChild("Tutorial")
-			check(label .. " tutorial step 4 (shop)", player:GetAttribute("TutorialStep") == 4 and card ~= nil and string.find(card.Text.Text, "магазині", 1, true) ~= nil, player:GetAttribute("TutorialStep"))
+			check(label .. " tutorial step 4 (shop)", player:GetAttribute("TutorialStep") == 4 and card ~= nil and string.find(card.Text.Text, "shop", 1, true) ~= nil, player:GetAttribute("TutorialStep"))
 		elseif event == "wind" then
 			check(label .. " tutorial finished", player:GetAttribute("TutorialStep") == 0 and player.PlayerGui.TornadoHUD:FindFirstChild("Tutorial") == nil, player:GetAttribute("TutorialStep"))
 		end
@@ -652,9 +685,9 @@ local function main()
 				minWalk,
 				midZ,
 				maxDensity,
-				tostring(sawNote("Блискавка", notes0) or sawNote("каменем", notes0) or sawNote("смерч закрутив", notes0))
+				tostring(sawNote("Lightning!", notes0) or sawNote("rock hit", notes0) or sawNote("twister spun", notes0))
 					.. " shieldSaved "
-					.. tostring(sawNote("Щит врятував", notes0))
+					.. tostring(sawNote("shield saved", notes0))
 			)
 		)
 		waitFor(function()
@@ -686,13 +719,13 @@ local function main()
 	-- H. Команди адміна (у тестовій збірці адміном є тестовий гравець)
 	------------------------------------------------------------------
 	waitFor(function()
-		return string.find(status.Value, "Забіг через", 1, true) ~= nil
+		return intermissionLeft() ~= nil
 	end, 20)
 	tp(8, 5, 46)
 	-- Зупиняємо забіги, щоб вони не заважали перевіряти команди
 	cmd:InvokeServer("intermission", 600)
 	local paused = waitFor(function()
-		local n = tonumber(string.match(status.Value, "Забіг через (%d+)"))
+		local n = intermissionLeft()
 		return n ~= nil and n > 100
 	end, 20)
 	check("rounds paused for admin tests", paused, status.Value)
@@ -726,7 +759,7 @@ local function main()
 	say(";speed 600")
 	check(";speed 600", speed.Value == 600, speed.Value)
 	say("/speed 500 nobodyhere")
-	check("unknown player refused", speed.Value == 600 and sawNote("тут немає"), speed.Value)
+	check("unknown player refused", speed.Value == 600 and sawNote("No player called"), speed.Value)
 	say("/tp start")
 	check("/tp start", math.abs(getRoot().Position.Z - (Config.START_Z + 8)) < 30, getRoot().Position.Z)
 	say("/tp finish")
@@ -747,7 +780,7 @@ local function main()
 			table.insert(texts, ("%s %d/%d %s"):format(q.text, q.progress, q.goal, tostring(q.done)))
 		end
 		check("quests: at least two done after all rounds", done >= 2, table.concat(texts, " ; "))
-		check("quests: rewards announced", countNotes("Завдання виконано") == done, countNotes("Завдання виконано"))
+		check("quests: rewards announced", countNotes("Quest done") == done, countNotes("Quest done"))
 		check("race bar hidden in lobby", player.PlayerGui.TornadoHUD.RaceBar.Visible == false, "")
 	end
 	check("lobby music audible in lobby", lm ~= nil and lm.IsPlaying and lm.Volume > 0.05, lm and lm.Volume)

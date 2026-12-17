@@ -117,10 +117,10 @@ Opens with the shop button or the **B** key. Everything is bought with cups.
 
 | Pet | Price | Multiplier |
 | --- | --- | --- |
-| Dog | 5 | ×1.5 |
-| Cat | 15 | ×2 |
+| Puppy | 5 | ×1.5 |
+| Kitty | 15 | ×2 |
 | Bunny | 40 | ×3 |
-| Dragon | 100 | ×5 |
+| Baby dragon | 100 | ×5 |
 | Unicorn | 250 | ×8 |
 
 **Worlds** unlock stronger treadmills in the lobby and their own track theme:

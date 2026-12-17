@@ -10,6 +10,7 @@ The factory adds one line here for every change: the date and what changed for t
 - 2026-12-16: a dry run of the pipeline. Version 18 was saved in Roblox without publishing, the cloud test passed. Nothing changed in the game.
 - 2026-12-16 (v18): version 18 was published through the pipeline. The code is the same as in v17, only the place is built by Rojo. Nothing changed for the player.
 - 2026-12-17 (v19): the shop has a new Star trail for 35 cups; it adds +30 to running speed.
+- 2026-12-18: the game speaks English; players whose Roblox language is Ukrainian still see Ukrainian. Pets are now called Puppy, Kitty, Bunny, Baby dragon and Unicorn.
 
 ## v17 — 2026-12-16
 

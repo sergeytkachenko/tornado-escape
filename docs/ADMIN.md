@@ -48,7 +48,7 @@ If the beginning of a name matches several players, the game lists them and asks
 | `/event lightning` | Event for the next races: `lightning`, `wind`, `debris`, `twister`, `fog`, `golden`, `none`. To go back to random ones: `random` |
 | `/theme winter` | Track for the next races: `meadow`, `desert`, `winter`, `city`. To go back to a random one: `random` |
 
-Events and themes can also be typed in Ukrainian: `гроза`, `вітер`, `каміння`, `смерч`, `туман`, `золото`, `нічого`, `випадково`, `луг`, `пустеля`, `зима`, `місто`.
+Replies come in English. Events and themes can also be typed in Ukrainian: `гроза`, `вітер`, `каміння`, `смерч`, `туман`, `золото`, `нічого`, `випадково`, `луг`, `пустеля`, `зима`, `місто`.
 
 The event and the theme stay until the admin resets them or the server shuts down.
 

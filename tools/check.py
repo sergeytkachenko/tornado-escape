@@ -158,6 +158,137 @@ def check_protected():
         ok("усі старі поля збереження на місці", f"{len(fields)} полів")
 
 
+CYRILLIC = re.compile(r"[\u0400-\u04FF]")
+PLACEHOLDER = re.compile(r"\{[^{}]*\}")
+PRINTF = re.compile(r"%[-0-9.]*[a-zA-Z]")
+LONG_COMMENT = re.compile(r"--\[(=*)\[")
+LONG_STRING = re.compile(r"\[(=*)\[")
+
+
+def luau_literals(text):
+    found = []
+    i, n = 0, len(text)
+    while i < n:
+        c = text[i]
+        if text.startswith("--", i):
+            m = LONG_COMMENT.match(text, i)
+            if m:
+                end = text.find("]" + m.group(1) + "]", m.end())
+                i = n if end < 0 else end + len(m.group(1)) + 2
+            else:
+                end = text.find("\n", i)
+                i = n if end < 0 else end
+            continue
+        m = LONG_STRING.match(text, i) if c == "[" else None
+        if m:
+            close = "]" + m.group(1) + "]"
+            end = text.find(close, m.end())
+            end = n if end < 0 else end
+            found.append((i, end + len(close), text[m.end():end]))
+            i = end + len(close)
+            continue
+        if c in "\"'`":
+            j = i + 1
+            while j < n and text[j] != c and text[j] != "\n":
+                j += 2 if text[j] == "\\" else 1
+            found.append((i, j + 1, text[i + 1:j]))
+            i = j + 1
+            continue
+        i += 1
+    return found
+
+
+def block_of(text, head):
+    start = text.find(head)
+    if start < 0:
+        return None
+    end = text.find("\n}", start)
+    return text[start:] if end < 0 else text[start:end]
+
+
+def language_rows(text):
+    table = block_of(text, "Language.UKRAINIAN = {")
+    if table is None:
+        return None, ["немає таблиці Language.UKRAINIAN"]
+    lines = {}
+    for start, _, value in luau_literals(table):
+        lines.setdefault(table.count("\n", 0, start) + 1, []).append(value)
+    rows, problems = [], []
+    for line, values in sorted(lines.items()):
+        if len(values) != 2:
+            problems.append(f"рядок {line} таблиці: треба рівно два тексти, англійський і український, є {len(values)}")
+        else:
+            rows.append(tuple(values))
+    return rows, problems
+
+
+def display_texts():
+    config = (SRC / "Config.luau").read_text(encoding="utf-8")
+    gm = (SRC / "GameManager.server.luau").read_text(encoding="utf-8")
+    parts = [
+        (config, "Config.TRAILS = {", r'\bname = "([^"]*)"'),
+        (config, "Config.PETS = {", r'\bname = "([^"]*)"'),
+        (config, "Config.WORLDS = {", r'\bname = "([^"]*)"'),
+        (config, "Config.EVENTS = {", r'= "([^"]*)"'),
+        (config, "Config.QUESTS = {", r'\btext = "([^"]*)"'),
+        (gm, "local THEMES = {", r'\bname = "([^"]*)"'),
+    ]
+    texts, problems = [], []
+    for text, head, pattern in parts:
+        block = block_of(text, head)
+        found = re.findall(pattern, block) if block else []
+        if not found:
+            problems.append(f"не знайшов текстів у «{head}»")
+        texts += found
+    return texts, problems
+
+
+def check_language():
+    print("Мова")
+    bad = 0
+    for path in sorted(SRC.glob("*.luau")):
+        if path.name == "Language.luau":
+            continue
+        text = path.read_text(encoding="utf-8")
+        for start, end, value in luau_literals(text):
+            if not CYRILLIC.search(value):
+                continue
+            alias = path.name == "Admin.server.luau" and text[start - 1:start] == "[" and text[end:end + 1] == "]"
+            if alias:
+                continue
+            line = text.count("\n", 0, start) + 1
+            fail(f"{path.name}:{line}", f"текст гравця має бути англійською, а український рядок іде в src/Language.luau: «{value}»")
+            bad += 1
+    if not bad:
+        ok("текст гравця англійською", "кирилиця лише в src/Language.luau і в словах адмін-команд")
+
+    rows, problems = language_rows((SRC / "Language.luau").read_text(encoding="utf-8"))
+    seen = set()
+    for source, uk in rows or []:
+        if CYRILLIC.search(source):
+            problems.append(f"«{source}»: англійський текст має кирилицю")
+        if not CYRILLIC.search(uk) and ":translate}" not in uk:
+            problems.append(f"«{source}»: немає українського перекладу")
+        if sorted(PLACEHOLDER.findall(source)) != sorted(PLACEHOLDER.findall(uk)):
+            problems.append(f"«{source}»: різні {{1}}-місця в англійському й українському тексті")
+        if PRINTF.search(source) or PRINTF.search(uk):
+            problems.append(f"«{source}»: замість %d і %s пиши {{1}}, {{2}}")
+        if source in seen:
+            problems.append(f"«{source}»: такий рядок уже є")
+        seen.add(source)
+    for problem in problems:
+        fail("src/Language.luau", problem)
+    if not problems:
+        ok("рядки перекладу правильні", f"{len(rows)} рядків")
+
+    texts, missing = display_texts()
+    missing += [f"«{t}» з Config чи тем трас не має рядка в src/Language.luau" for t in texts if t not in seen]
+    for problem in missing:
+        fail("переклад назв", problem)
+    if not missing:
+        ok("кожна назва й текст із Config має український рядок", f"{len(texts)} текстів")
+
+
 # ---------------------------------------------------------------- Luau
 def check_syntax():
     print("Синтаксис Luau")
@@ -224,6 +355,7 @@ def main():
     check_tree()
     check_forbidden()
     check_protected()
+    check_language()
     check_syntax()
     check_unit()
     print()

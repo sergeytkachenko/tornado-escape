@@ -2,7 +2,7 @@
 
 A Roblox game: train your speed on a treadmill and run from the tornado. Whoever reaches the finish gets cups, and cups buy trails, pets and new worlds. The tornado gets stronger with every win.
 
-In Roblox the game is called `убегайте от тарнада і палучяйте кубкі` ("run from the tornado and get cups", in the son's own spelling). Everything players see in the game is in Ukrainian.
+In Roblox the game is called `убегайте от тарнада і палучяйте кубкі` ("run from the tornado and get cups", in the son's own spelling). The game speaks English; a player whose Roblox language is Ukrainian sees it in Ukrainian. The English title and description for the game page are in [docs/STORE_PAGE.md](docs/STORE_PAGE.md).
 
 The son came up with the game, and he builds it together with his dad and Claude. It is made for children aged 5–8.
 

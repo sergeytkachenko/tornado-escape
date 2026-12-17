@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
+require(ReplicatedStorage:WaitForChild("Language")).install()
 local shopRemote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Shop")
 
 local player = Players.LocalPlayer
@@ -69,7 +70,7 @@ local openButton = button(gui, {
 	BackgroundColor3 = GOLD,
 	TextColor3 = DARK,
 	TextSize = 16,
-	Text = "🛒 Магазин",
+	Text = "🛒 Shop",
 })
 
 -- Вікно магазину
@@ -89,7 +90,7 @@ text(panel, {
 	Size = UDim2.new(1, -170, 0, 30),
 	Font = Enum.Font.GothamBlack,
 	TextSize = 22,
-	Text = "🛒 Магазин",
+	Text = "🛒 Shop",
 })
 
 local balance = text(panel, {
@@ -117,15 +118,15 @@ local message = text(panel, {
 	Size = UDim2.new(1, -32, 0, 26),
 	Font = Enum.Font.GothamMedium,
 	TextSize = 15,
-	Text = "Кубки дають за втечу від торнадо",
+	Text = "Escape the tornado to earn cups",
 })
 
 -- Вкладки
 local TABS = {
-	{ id = "trails", title = "Сліди" },
-	{ id = "pets", title = "Улюбленці" },
-	{ id = "worlds", title = "Світи" },
-	{ id = "rebirth", title = "🔁 Переродж." },
+	{ id = "trails", title = "Trails" },
+	{ id = "pets", title = "Pets" },
+	{ id = "worlds", title = "Worlds" },
+	{ id = "rebirth", title = "🔁 Rebirth" },
 }
 local tabButtons = {}
 local pages = {}
@@ -210,7 +211,7 @@ local function request(action, id)
 		end
 		refresh()
 	else
-		message.Text = "Магазин зараз недоступний, спробуй ще раз"
+		message.Text = "The shop is not available, try again"
 		message.TextColor3 = BAD
 	end
 end
@@ -259,13 +260,13 @@ local function wearable(page, defs, ownedKey, equippedKey, actions, subtitle, bu
 		end)
 		table.insert(refreshers, function()
 			if state[equippedKey] == def.id then
-				b.Text = "Зняти"
+				b.Text = "Take off"
 				b.BackgroundColor3 = GRAY
 			elseif table.find(state[ownedKey], def.id) then
 				b.Text = wearText
 				b.BackgroundColor3 = GREEN
 			else
-				b.Text = ("Купити %d 🏆"):format(def.price)
+				b.Text = ("Buy %d 🏆"):format(def.price)
 				b.BackgroundColor3 = state.cups >= def.price and BLUE or GRAY
 			end
 		end)
@@ -288,14 +289,14 @@ wearable(
 	"equipped",
 	{ buy = "buy", equip = "equip", unequip = "unequip" },
 	function(def)
-		return ("⚡ +%d до швидкості бігу"):format(def.boost)
+		return ("⚡ +%d running speed"):format(def.boost)
 	end,
 	function(preview, def)
 		local gradient = Instance.new("UIGradient")
 		gradient.Color = Config.colorSequence(def.colors)
 		gradient.Parent = preview
 	end,
-	"Одягнути"
+	"Wear"
 )
 
 wearable(
@@ -305,7 +306,7 @@ wearable(
 	"petEquipped",
 	{ buy = "buyPet", equip = "equipPet", unequip = "unequipPet" },
 	function(def)
-		return ("⚡ швидкість росте в %s рази швидше"):format(tostring(def.mult))
+		return ("⚡ speed grows %s times faster"):format(tostring(def.mult))
 	end,
 	function(preview, def)
 		-- Кружечок кольору улюбленця з «вушком» кольору акценту
@@ -320,7 +321,7 @@ wearable(
 		round(dot, 7)
 		dot.Parent = preview
 	end,
-	"Взяти з собою"
+	"Take along"
 )
 
 -- Світи купуються один раз
@@ -329,7 +330,7 @@ for index, def in Config.WORLDS do
 		pages.worlds,
 		index,
 		def,
-		("Бігові доріжки ×%d у лобі та траса в цьому стилі"):format(def.mult),
+		("Treadmills ×%d in the lobby and a track in this style"):format(def.mult),
 		function(preview)
 			preview.BackgroundTransparency = 1
 			preview.Size = UDim2.fromOffset(64, 40)
@@ -343,10 +344,10 @@ for index, def in Config.WORLDS do
 	)
 	table.insert(refreshers, function()
 		if table.find(state.worlds, def.id) then
-			b.Text = "Відкрито ✓"
+			b.Text = "Unlocked ✓"
 			b.BackgroundColor3 = GRAY
 		else
-			b.Text = ("Купити %d 🏆"):format(def.price)
+			b.Text = ("Buy %d 🏆"):format(def.price)
 			b.BackgroundColor3 = state.cups >= def.price and BLUE or GRAY
 		end
 	end)
@@ -370,7 +371,7 @@ do
 		Position = UDim2.fromOffset(14, 10),
 		Size = UDim2.new(1, -28, 0, 26),
 		TextSize = 20,
-		Text = "🔁 Переродження: 0",
+		Text = "🔁 Rebirths: 0",
 	})
 	text(card, {
 		Position = UDim2.fromOffset(14, 42),
@@ -379,8 +380,8 @@ do
 		TextSize = 15,
 		TextWrapped = true,
 		TextYAlignment = Enum.TextYAlignment.Top,
-		Text = "Швидкість скидається до нуля, зате надалі росте ще на 100% швидше, і це назавжди. "
-			.. "Кубки, сліди, улюбленці та світи залишаються.",
+		Text = "Your speed drops to zero, but from then on it grows 100% faster, forever. "
+			.. "Cups, trails, pets and worlds stay.",
 	})
 	local need = text(card, {
 		Position = UDim2.fromOffset(14, 132),
@@ -397,15 +398,15 @@ do
 		Position = UDim2.new(0.5, 0, 1, -14),
 		Size = UDim2.fromOffset(220, 42),
 		TextSize = 17,
-		Text = "Переродитися",
+		Text = "Rebirth",
 	})
 
 	local speedValue
 	local function show()
 		local speed = speedValue and speedValue.Value or state.speed
 		local ready = speed >= state.rebirthNeed
-		title.Text = ("🔁 Переродження: %d"):format(state.rebirths)
-		need.Text = ("Потрібно %d ⚡ швидкості, у тебе %d. Зараз множник від перероджень: x%d"):format(
+		title.Text = ("🔁 Rebirths: %d"):format(state.rebirths)
+		need.Text = ("You need %d ⚡ speed, you have %d. Rebirth multiplier now: x%d"):format(
 			state.rebirthNeed,
 			speed,
 			1 + state.rebirths * Config.REBIRTH_BONUS
@@ -418,7 +419,7 @@ do
 		request("rebirth", "")
 	end)
 	task.spawn(function()
-		speedValue = player:WaitForChild("leaderstats"):WaitForChild("Швидкість")
+		speedValue = player:WaitForChild("leaderstats"):WaitForChild("Speed")
 		speedValue.Changed:Connect(function()
 			if panel.Visible and currentTab == "rebirth" then
 				show()
@@ -449,7 +450,7 @@ end)
 
 -- Баланс оновлюється й тоді, коли кубки приходять за забіг
 task.spawn(function()
-	local cups = player:WaitForChild("leaderstats"):WaitForChild("Кубки")
+	local cups = player:WaitForChild("leaderstats"):WaitForChild("Cups")
 	cups.Changed:Connect(function(value)
 		state.cups = value
 		refresh()

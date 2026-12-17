@@ -46,7 +46,7 @@ If there is nothing worthwhile, do not make something up. Go to step 4 and write
 7. Run `python tools/check.py` and `python tools/policy.py origin/main`.
 8. Reread your diff as a reviewer would: nil where the player has left; does the server check what the client sent; will a child understand the text; is the old save format intact.
 
-Write everything you add to the Markdown files (`CHANGELOG.md`, `IDEAS.md`, reports, docs) in English, dates as YYYY-MM-DD. Text players see in the game stays in Ukrainian.
+Write everything you add to the Markdown files (`CHANGELOG.md`, `IDEAS.md`, reports, docs) in English, dates as YYYY-MM-DD. Text players see in the game is English, and every new or changed text gets a Ukrainian row in `src/Language.luau` (rules in `docs/DEVELOPMENT.md`).
 
 Luau does not run on this machine. Syntax and balance rules are checked by GitHub Actions on the pull request, so count the change as checked only after green checks.
 
