@@ -122,19 +122,27 @@ Language.UKRAINIAN = {
 	{ "You need {1} ⚡ speed, you have {2}. Rebirth multiplier now: x{3}", "Потрібно {1} ⚡ швидкості, у тебе {2}. Зараз множник від перероджень: x{3}" },
 }
 
+local attempted = false
+
 function Language.install()
-	if LocalizationService:FindFirstChild("Ukrainian") then
+	if attempted or LocalizationService:FindFirstChild("Ukrainian") then
 		return
 	end
-	local entries = {}
-	for _, pair in Language.UKRAINIAN do
-		table.insert(entries, { Key = "", Source = pair[1], Context = "", Example = "", Values = { uk = pair[2] } })
+	attempted = true
+	local installed, problem = pcall(function()
+		local entries = {}
+		for _, pair in Language.UKRAINIAN do
+			table.insert(entries, { Key = "", Source = pair[1], Context = "", Example = "", Values = { uk = pair[2] } })
+		end
+		local translations = Instance.new("LocalizationTable")
+		translations.Name = "Ukrainian"
+		translations.SourceLocaleId = "en-us"
+		translations:SetEntries(entries)
+		translations.Parent = LocalizationService
+	end)
+	if not installed then
+		warn("[Language] Ukrainian translations are off, the game stays in English:", problem)
 	end
-	local translations = Instance.new("LocalizationTable")
-	translations.Name = "Ukrainian"
-	translations.SourceLocaleId = "en-us"
-	translations:SetEntries(entries)
-	translations.Parent = LocalizationService
 end
 
 return Language
