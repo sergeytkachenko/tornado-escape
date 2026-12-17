@@ -56,31 +56,31 @@ local Config = {
 
 -- Магазин: сліди, які тягнуться за гравцем. Ціна в кубках, boost = додаток до швидкості бігу (WalkSpeed).
 Config.TRAILS = {
-	{ id = "white", name = "Білий слід", price = 1, boost = 2, colors = { Color3.fromRGB(255, 255, 255) } },
+	{ id = "white", name = "White trail", price = 1, boost = 2, colors = { Color3.fromRGB(255, 255, 255) } },
 	{
 		id = "fire",
-		name = "Вогняний слід",
+		name = "Fire trail",
 		price = 3,
 		boost = 4,
 		colors = { Color3.fromRGB(255, 230, 90), Color3.fromRGB(255, 120, 20), Color3.fromRGB(200, 30, 20) },
 	},
 	{
 		id = "ice",
-		name = "Крижаний слід",
+		name = "Ice trail",
 		price = 5,
 		boost = 7,
 		colors = { Color3.fromRGB(230, 250, 255), Color3.fromRGB(90, 200, 255), Color3.fromRGB(40, 90, 230) },
 	},
 	{
 		id = "toxic",
-		name = "Токсичний слід",
+		name = "Toxic trail",
 		price = 8,
 		boost = 10,
 		colors = { Color3.fromRGB(200, 255, 80), Color3.fromRGB(60, 220, 60), Color3.fromRGB(20, 120, 60) },
 	},
 	{
 		id = "rainbow",
-		name = "Веселковий слід",
+		name = "Rainbow trail",
 		price = 12,
 		boost = 15,
 		colors = {
@@ -94,14 +94,14 @@ Config.TRAILS = {
 	},
 	{
 		id = "gold",
-		name = "Золотий слід",
+		name = "Gold trail",
 		price = 20,
 		boost = 22,
 		colors = { Color3.fromRGB(255, 245, 170), Color3.fromRGB(255, 200, 50), Color3.fromRGB(200, 130, 20) },
 	},
 	{
 		id = "star",
-		name = "Зоряний слід",
+		name = "Star trail",
 		price = 35,
 		boost = 30,
 		colors = { Color3.fromRGB(200, 225, 255), Color3.fromRGB(125, 95, 255), Color3.fromRGB(45, 25, 120) },
@@ -110,28 +110,28 @@ Config.TRAILS = {
 
 -- Улюбленці: бігають поруч і множать приріст швидкості. Купуються за кубки.
 Config.PETS = {
-	{ id = "dog", name = "Песик", price = 5, mult = 1.5, kind = "dog", color = Color3.fromRGB(196, 140, 84), accent = Color3.fromRGB(120, 78, 44) },
-	{ id = "cat", name = "Котик", price = 15, mult = 2, kind = "cat", color = Color3.fromRGB(240, 160, 60), accent = Color3.fromRGB(255, 240, 220) },
-	{ id = "bunny", name = "Зайчик", price = 40, mult = 3, kind = "bunny", color = Color3.fromRGB(245, 245, 250), accent = Color3.fromRGB(255, 160, 190) },
-	{ id = "dragon", name = "Дракончик", price = 100, mult = 5, kind = "dragon", color = Color3.fromRGB(70, 190, 90), accent = Color3.fromRGB(255, 120, 40) },
-	{ id = "unicorn", name = "Єдиноріг", price = 250, mult = 8, kind = "unicorn", color = Color3.fromRGB(250, 240, 255), accent = Color3.fromRGB(255, 120, 220) },
+	{ id = "dog", name = "Puppy", price = 5, mult = 1.5, kind = "dog", color = Color3.fromRGB(196, 140, 84), accent = Color3.fromRGB(120, 78, 44) },
+	{ id = "cat", name = "Kitty", price = 15, mult = 2, kind = "cat", color = Color3.fromRGB(240, 160, 60), accent = Color3.fromRGB(255, 240, 220) },
+	{ id = "bunny", name = "Bunny", price = 40, mult = 3, kind = "bunny", color = Color3.fromRGB(245, 245, 250), accent = Color3.fromRGB(255, 160, 190) },
+	{ id = "dragon", name = "Baby dragon", price = 100, mult = 5, kind = "dragon", color = Color3.fromRGB(70, 190, 90), accent = Color3.fromRGB(255, 120, 40) },
+	{ id = "unicorn", name = "Unicorn", price = 250, mult = 8, kind = "unicorn", color = Color3.fromRGB(250, 240, 255), accent = Color3.fromRGB(255, 120, 220) },
 }
 
 -- Світи: відкривають у лобі свої бігові доріжки (приріст × mult) і забіги трасою в цьому стилі
 Config.WORLDS = {
-	{ id = "desert", name = "Пустеля", icon = "🏜️", price = 10, mult = 3 },
-	{ id = "winter", name = "Зима", icon = "❄️", price = 40, mult = 8 },
-	{ id = "city", name = "Місто", icon = "🏙️", price = 120, mult = 20 },
+	{ id = "desert", name = "Desert", icon = "🏜️", price = 10, mult = 3 },
+	{ id = "winter", name = "Winter", icon = "❄️", price = 40, mult = 8 },
+	{ id = "city", name = "City", icon = "🏙️", price = 120, mult = 20 },
 }
 
 -- Випадкові події забігу: назва, яку бачать гравці
 Config.EVENTS = {
-	lightning = "⚡ Гроза: тікай від червоних кіл",
-	wind = "💨 Боковий вітер",
-	debris = "🪨 З неба падає каміння",
-	twister = "🌪️ Малі смерчі на трасі",
-	fog = "🌫️ Густий туман",
-	golden = "✨ Золотий забіг: кубки ×2",
+	lightning = "⚡ Lightning: stay out of the red circles",
+	wind = "💨 Side wind",
+	debris = "🪨 Rocks falling from the sky",
+	twister = "🌪️ Little twisters on the road",
+	fog = "🌫️ Thick fog",
+	golden = "✨ Golden race: cups ×2",
 }
 
 -- Звуки з відкритих бібліотек Roblox (APM Music і ProSoundEffects)
@@ -167,12 +167,12 @@ Config.PLACE_BONUS = 0.5 -- перше місце отримує на стіль
 Config.QUEST_REWARD = 2 -- кубків за одне завдання
 Config.QUEST_ALL_BONUS = 3 -- ще кубків, коли виконано всі три
 Config.QUESTS = {
-	{ id = "win", text = "Втечи від торнадо 2 рази", goal = 2 },
-	{ id = "meters", text = "Пробіжи в забігах 6000 м", goal = 6000 },
-	{ id = "train", text = "Потренуйся на доріжці 60 с", goal = 60 },
-	{ id = "pickups", text = "Збери 8 бонусів на трасі", goal = 8 },
-	{ id = "combo", text = "Набери комбо x3 на доріжці", goal = 1 },
-	{ id = "event", text = "Втечи в забігу з подією", goal = 1 },
+	{ id = "win", text = "Escape the tornado 2 times", goal = 2 },
+	{ id = "meters", text = "Run 6000 m in races", goal = 6000 },
+	{ id = "train", text = "Train on a treadmill for 60 s", goal = 60 },
+	{ id = "pickups", text = "Grab 8 pickups in races", goal = 8 },
+	{ id = "combo", text = "Get a x3 combo on a treadmill", goal = 1 },
+	{ id = "event", text = "Escape in a race with an event", goal = 1 },
 }
 
 -- Швидкість бігу (WalkSpeed) з очок швидкості та бусту від сліду

@@ -2,7 +2,10 @@
   "name": "TornadoEscape",
   "tree": {
     "$className": "DataModel",
-    "ReplicatedStorage": { "Config": { "$path": "src/Config.luau" } },
+    "ReplicatedStorage": {
+      "Config": { "$path": "src/Config.luau" },
+      "Language": { "$path": "src/Language.luau" }
+    },
     "ServerScriptService": {
       "GameManager": { "$path": "src/GameManager.server.luau" },
       "Admin": { "$path": "src/Admin.server.luau" }

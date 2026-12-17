@@ -47,10 +47,10 @@ local ME_WORDS = { me = true, ["я"] = true, ["Я"] = true }
 commands.admin = function(p)
 	tell(p, "👑 /fly · /speed 500 · /cups 10 · /jump 120 · /tp finish | start | lobby · /level 3")
 	task.delay(2.6, function()
-		tell(p, "Для іншого гравця додай ім'я або all: /speed 500 Petro · /fly Petro · /cups 10 all")
+		tell(p, "For another player add a name or all: /speed 500 Petro · /fly Petro · /cups 10 all")
 	end)
 	task.delay(5.2, function()
-		tell(p, "Забіги: /event гроза | вітер | каміння | смерч | туман | золото · /theme пустеля | зима | місто")
+		tell(p, "Races: /event lightning | wind | debris | twister | fog | golden · /theme desert | winter | city")
 	end)
 end
 
@@ -58,24 +58,24 @@ end
 commands.fly = function(target)
 	local on = not target:GetAttribute("AdminFly")
 	target:SetAttribute("AdminFly", on)
-	return on and "🕊️ Політ увімкнено: WASD, Пробіл угору, Ctrl униз" or "Політ вимкнено"
+	return on and "🕊️ Flying on: WASD, Space up, Ctrl down" or "Flying off"
 end
 
 commands.speed = function(target, args)
 	local n = tonumber(args[1])
-	local speed = stat(target, "Швидкість")
+	local speed = stat(target, "Speed")
 	if not n or not speed then
-		return nil, "Напиши так: /speed 500 або /speed 500 ім'я"
+		return nil, "Type it like this: /speed 500 or /speed 500 name"
 	end
 	speed.Value = math.clamp(math.floor(n), 0, 1000000000)
-	return "⚡ Швидкість: " .. speed.Value
+	return "⚡ Speed: " .. speed.Value
 end
 
 commands.cups = function(target, args)
 	local n = tonumber(args[1])
-	local cups = stat(target, "Кубки")
+	local cups = stat(target, "Cups")
 	if not n or not cups then
-		return nil, "Напиши так: /cups 10 або /cups 10 ім'я"
+		return nil, "Type it like this: /cups 10 or /cups 10 name"
 	end
 	n = math.clamp(math.floor(n), 0, 1000000)
 	cups.Value += n
@@ -83,28 +83,28 @@ commands.cups = function(target, args)
 	if total then
 		total.Value += n
 	end
-	return "🏆 +" .. n .. " кубків"
+	return "🏆 +" .. n .. " cups"
 end
 
 commands.level = function(p, args)
 	local n = tonumber(args[1])
 	if not n then
-		tell(p, "Напиши так: /level 3", RED)
+		tell(p, "Type it like this: /level 3", RED)
 		return
 	end
 	levelValue.Value = math.clamp(math.floor(n), 1, 100)
-	tell(p, "🌪️ Рівень торнадо: " .. levelValue.Value)
+	tell(p, "🌪️ Tornado level: " .. levelValue.Value)
 end
 
 commands.jump = function(target, args)
 	local n = tonumber(args[1])
 	local hum = getHumanoid(target)
 	if not n or not hum then
-		return nil, "Напиши так: /jump 120 або /jump 120 ім'я"
+		return nil, "Type it like this: /jump 120 or /jump 120 name"
 	end
 	hum.UseJumpPower = true
 	hum.JumpPower = math.clamp(n, 0, 500)
-	return "🦘 Сила стрибка: " .. hum.JumpPower
+	return "🦘 Jump power: " .. hum.JumpPower
 end
 
 commands.tp = function(target, args)
@@ -119,10 +119,10 @@ commands.tp = function(target, args)
 	end
 	local char = target.Character
 	if not pos or not char then
-		return nil, "Напиши так: /tp finish, /tp start або /tp lobby (можна з іменем)"
+		return nil, "Type it like this: /tp finish, /tp start or /tp lobby (a name works too)"
 	end
 	char:PivotTo(CFrame.new(pos))
-	return "✨ Телепорт: " .. where
+	return "✨ Teleport: " .. where
 end
 
 -- Подія й тема наступних забігів (поки адмін не поверне «випадково»)
@@ -147,21 +147,21 @@ local THEME_WORDS = {
 commands.event = function(p, args)
 	local pick = EVENT_WORDS[args[1] or ""]
 	if pick == nil then
-		tell(p, "Напиши так: /event гроза | вітер | каміння | смерч | туман | золото | нічого | випадково", RED)
+		tell(p, "Type it like this: /event lightning | wind | debris | twister | fog | golden | none | random", RED)
 		return
 	end
 	ReplicatedStorage:SetAttribute("ForceEvent", if pick ~= "" then pick else nil)
-	tell(p, if pick ~= "" then "Подія наступних забігів: " .. args[1] else "Події знову випадкові")
+	tell(p, if pick ~= "" then "Event for the next races: " .. args[1] else "Events are random again")
 end
 
 commands.theme = function(p, args)
 	local pick = THEME_WORDS[args[1] or ""]
 	if pick == nil then
-		tell(p, "Напиши так: /theme луг | пустеля | зима | місто | випадково", RED)
+		tell(p, "Type it like this: /theme meadow | desert | winter | city | random", RED)
 		return
 	end
 	ReplicatedStorage:SetAttribute("ForceTheme", if pick ~= "" then pick else nil)
-	tell(p, if pick ~= "" then "Траса наступних забігів: " .. args[1] else "Траса знову випадкова")
+	tell(p, if pick ~= "" then "Track for the next races: " .. args[1] else "The track is random again")
 end
 
 -- Кого стосується команда: без імені - самого адміна, all - усіх, інакше шукає за початком імені
@@ -180,7 +180,7 @@ local function findTargets(p, word)
 			end
 		end
 		if #list == 0 then
-			return nil, "Крім тебе, тут нікого немає"
+			return nil, "Nobody is here except you"
 		end
 		return list
 	end
@@ -199,14 +199,14 @@ local function findTargets(p, word)
 	end
 	local found = if #exact > 0 then exact else prefix
 	if #found == 0 then
-		return nil, "Гравця «" .. word .. "» тут немає"
+		return nil, ("No player called %s here"):format(word)
 	end
 	if #found > 1 then
 		local names = {}
 		for _, other in found do
 			table.insert(names, other.Name)
 		end
-		return nil, "Знайшов кількох: " .. table.concat(names, ", ") .. ". Напиши ім'я точніше"
+		return nil, "Found several: " .. table.concat(names, ", ") .. ". Type the name more exactly"
 	end
 	return found
 end
@@ -230,7 +230,7 @@ local function run(p, name, args)
 		return
 	end
 	if not isAdmin(p) then
-		tell(p, "Ця команда тільки для адміна", RED)
+		tell(p, "This command is only for admins", RED)
 		return
 	end
 	local own = TARGETED[name]
@@ -257,7 +257,7 @@ local function run(p, name, args)
 		end
 	end
 	if #targets > 1 then
-		tell(p, "✅ Гравців: " .. done .. " · " .. (lastText or "нічого не змінилось"))
+		tell(p, "✅ Players: " .. done .. " · " .. (lastText or "nothing changed"))
 	elseif targets[1] ~= p then
 		tell(p, "✅ " .. targets[1].DisplayName .. ": " .. lastText)
 	end
@@ -306,13 +306,13 @@ local function addTag(char)
 	label.Font = Enum.Font.GothamBlack
 	label.TextColor3 = GOLD
 	label.TextStrokeTransparency = 0
-	label.Text = "👑 АДМІН"
+	label.Text = "👑 ADMIN"
 	label.Parent = tag
 	tag.Parent = head
 end
 
 local function onPlayer(p)
-	print("[Admin]", p.Name, "UserId", p.UserId, "власник гри", game.CreatorId, "адмін:", isAdmin(p))
+	print("[Admin]", p.Name, "UserId", p.UserId, "game owner", game.CreatorId, "admin:", isAdmin(p))
 	-- Те саме з крапкою з комою: ;speed 500
 	p.Chatted:Connect(function(message)
 		if string.sub(message, 1, 1) == ";" then

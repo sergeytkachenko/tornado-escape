@@ -5,6 +5,7 @@
 | File | Runs on | What it does |
 | --- | --- | --- |
 | `src/Config.luau` | ReplicatedStorage, module | All balance: numbers, shop items, events, sounds, quests, formulas |
+| `src/Language.luau` | ReplicatedStorage, module | Ukrainian rows for every player text; installs them on the client as a `LocalizationTable` |
 | `src/GameManager.server.luau` | Server | Builds the map, runs rounds and the tornado, computes speed and cups, shop, saving, newcomer tutorial, rhythm, pickups, quests, leaderboard |
 | `src/Admin.server.luau` | Server | Admin chat commands |
 | `src/HUD.client.luau` | Client | Round status, speed, distance to the tornado, messages, newcomer tutorial, race progress bar, countdown, rhythm widget, quest panel |
@@ -53,7 +54,8 @@ Everything lives in ReplicatedStorage.
 
 | Name | Contents |
 | --- | --- |
-| `Status` | Round status line for the HUD |
+| `Status` | Round status line for the HUD. Only for showing: code reads the attributes below, never the text |
+| attributes `Phase`, `Seconds` on `Status` | Round phase (`intermission`, `countdown`, `race`, `results`) and the seconds left in the intermission or countdown |
 | `Level` | Tornado level |
 | `RoundInfo` | Theme and event of the current race |
 | attribute `RoundEvent` | Event code of the current race, or `none` |
@@ -75,7 +77,7 @@ Everything lives in ReplicatedStorage.
 | `TutorialProgress` | Progress bar of step two, from 0 to 1 |
 | `AdminFly` | The admin turned on flying |
 
-Speed and cups are visible to everyone in `leaderstats` (`Швидкість` "Speed", `Кубки` "Cups"). The player also holds `TotalCups` and `Rebirths` separately.
+Speed and cups are visible to everyone in `leaderstats` (`Speed`, `Cups`; before 2026-12-18 they were `Швидкість` and `Кубки`, saves never used these names). The player also holds `TotalCups` and `Rebirths` separately.
 
 ## Round
 
@@ -94,6 +96,17 @@ Speed and cups are visible to everyone in `leaderstats` (`Швидкість` "S
 - The road and the ground are made of segments, because a part in Roblox cannot be longer than 2048 studs.
 - Theme scenery (`Map.Scenery`) and pickups with hazards (`Map.Hazards`) are rebuilt before every race.
 - `StreamingEnabled` is off, so the client gets the whole map at once. Client scripts rely on this when they look for treadmills and the tornado core.
+
+## Languages
+
+English is the source language. Once automatic translation is on in Creator Hub ([STORE_PAGE.md](STORE_PAGE.md)), Roblox translates the English text into its supported languages by itself. Ukrainian is not one of them, so the Ukrainian rows live in git, in `src/Language.luau`. Why it is built this way: [ADR 0001](adr/0001-english-source-with-ukrainian-table.md).
+
+- `HUD` and `Shop` call `Language.install()` before they build any screen. It puts a `LocalizationTable` named `Ukrainian` (source `en-us`) into `LocalizationService` on that client, and Roblox then shows Ukrainian in every text label for a player whose Roblox language is Ukrainian. The `Text` property stays English, so code and tests compare English.
+- A message with numbers is one format string. Its row uses `{1}`, `{2}` for numbers and `{1:translate}` for a name that has its own row: an item, quest, event, theme or medal.
+- Player names on the leaderboard sit in a label with `AutoLocalize = false`, so Roblox neither captures nor translates them.
+- Admin replies are English only; the Ukrainian command words still work.
+- `python tools/check.py`, section "Мова", fails when Ukrainian is left in a code string (admin command words aside), when a row's `{}` places differ between English and Ukrainian, when a row still has `%d` or `%s`, when one text fits two rows, when a phrase of several words in the code has no row, and when a Config name or text or a track theme has no row. One-word labels are not checked: add their rows by hand.
+- The self-test checks that the table is installed and that a Ukrainian translator turns sample messages into the expected Ukrainian.
 
 ## Saving
 

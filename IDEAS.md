@@ -29,4 +29,5 @@ Small ideas the factory noticed by itself and has not done yet.
 Here the factory records what is already in the game, with the date.
 
 - [x] 2026-12-18: English title and description for the game page, with Ukrainian versions, in `docs/STORE_PAGE.md`; the owner pastes them in Creator Hub
+- [x] 2026-12-18: the game speaks English; Ukrainian stays for players whose Roblox language is Ukrainian (`src/Language.luau`)
 - [x] 2026-12-17: Star trail for 35 cups (+30), pricier than the gold one, so there is something to save cups for after 20

@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
+require(ReplicatedStorage:WaitForChild("Language")).install()
 local status = ReplicatedStorage:WaitForChild("Status")
 local remotes = ReplicatedStorage:WaitForChild("Remotes")
 
@@ -84,8 +85,8 @@ end
 -- Швидкість
 task.spawn(function()
 	local leaderstats = player:WaitForChild("leaderstats")
-	local speed = leaderstats:WaitForChild("Швидкість")
-	local cups = leaderstats:WaitForChild("Кубки")
+	local speed = leaderstats:WaitForChild("Speed")
+	local cups = leaderstats:WaitForChild("Cups")
 	local rebirths = player:WaitForChild("Rebirths")
 	local function refresh()
 		local ws = Config.walkSpeedFor(speed.Value, player:GetAttribute("TrailBoost") or 0)
@@ -196,7 +197,7 @@ RunService:BindToRenderStep("TornadoHUD", Enum.RenderPriority.Camera.Value + 1, 
 		local gap = root.Position.Z - core.Position.Z - Config.TORNADO_RADIUS
 		local left = FINISH_Z - root.Position.Z
 		dangerLabel.Visible = true
-		dangerLabel.Text = ("🌪️ позаду: %d м  ·  🏁 до фінішу: %d м"):format(
+		dangerLabel.Text = ("🌪️ behind: %d m  ·  🏁 to finish: %d m"):format(
 			math.max(0, math.floor(gap)),
 			math.max(0, math.floor(left))
 		)
@@ -368,15 +369,15 @@ do
 		label.TextStrokeTransparency = 0
 		label.Font = Enum.Font.GothamBold
 		label.TextScaled = true
-		label.Text = "⬇ СТАНЬ СЮДИ ⬇"
+		label.Text = "⬇ STAND HERE ⬇"
 		label.Parent = marker
 		marker.Parent = player:WaitForChild("PlayerGui")
 	end
 
 	local keyboard = UserInputService.KeyboardEnabled and not UserInputService.TouchEnabled
 	local RUN_HINT = if keyboard
-		then "🏃 Біжи вперед і тікай від торнадо! Пробіл — стрибок через перешкоди"
-		else "🏃 Біжи вперед і тікай від торнадо! Перестрибуй перешкоди"
+		then "🏃 Run forward and escape the tornado! Space jumps over barriers"
+		else "🏃 Run forward and escape the tornado! Jump over barriers"
 
 	task.spawn(function()
 		while true do
@@ -394,19 +395,19 @@ do
 					and tornado:FindFirstChild("Core") ~= nil
 					and root.Position.Z > Config.START_Z - 150
 				if step == 4 then
-					message = "🛒 За кубки 🏆 купуй сліди й улюбленців у магазині! Більше тренуйся — швидше бігатимеш"
+					message = "🛒 Spend cups 🏆 on trails and pets in the shop! Train more to run faster"
 				elseif racing then
 					message = RUN_HINT
 				elseif step == 1 then
-					message = "👟 Біжи до бігової доріжки і стань на неї!"
+					message = "👟 Run to a treadmill and stand on it!"
 					wantArrow = true
 				elseif step == 2 then
-					message = "⚡ Молодець! Стій тут — швидкість росте сама"
+					message = "⚡ Well done! Stay here: your speed grows by itself"
 					wantBar = true
 				elseif player:GetAttribute("OnTreadmill") then
-					message = "🌪️ Тепер ти швидший! Зійди з доріжки й чекай забігу"
+					message = "🌪️ Now you are faster! Step off and wait for the race"
 				else
-					message = "🌪️ Чекай забігу. Коли почнеться — тікай від торнадо до фінішу 🏁"
+					message = "🌪️ Wait for the race. When it starts, run from the tornado to the finish 🏁"
 				end
 			end
 			if message then
@@ -509,19 +510,28 @@ do
 			end
 		end)
 	end
-	status.Changed:Connect(function()
+	local lastMoment
+	local function onPhase()
 		local char = player.Character
 		local root = char and char:FindFirstChild("HumanoidRootPart")
 		local inRace = root ~= nil and root.Position.Z > Config.START_Z - 150
-		local n = string.match(status.Value, "Приготуйся%.%.%. (%d)")
-		if n and inRace then
-			counting = true
-			flash(n, 0.95)
-		elseif counting and string.find(status.Value, "ТІКАЙ", 1, true) then
-			counting = false
-			flash("ТІКАЙ!", 1.1)
+		local phase = status:GetAttribute("Phase")
+		local seconds = status:GetAttribute("Seconds")
+		local moment = ("%s %s"):format(tostring(phase), tostring(seconds))
+		if moment == lastMoment then
+			return
 		end
-	end)
+		lastMoment = moment
+		if phase == "countdown" and inRace then
+			counting = true
+			flash(tostring(seconds), 0.95)
+		elseif counting and phase == "race" then
+			counting = false
+			flash("RUN!", 1.1)
+		end
+	end
+	status:GetAttributeChangedSignal("Phase"):Connect(onPhase)
+	status:GetAttributeChangedSignal("Seconds"):Connect(onPhase)
 end
 
 ----------------------------------------------------------------------
@@ -564,7 +574,7 @@ do
 	end
 	local keyboard = UserInputService.KeyboardEnabled and not UserInputService.TouchEnabled
 	local caption = line("Caption", 5, 18, Color3.new(1, 1, 1))
-	caption.Text = if keyboard then "Тисни E в зеленій зоні" else "Тисни кнопку в зеленій зоні"
+	caption.Text = if keyboard then "Press E in the green zone" else "Press the button in the green zone"
 	local combo = line("Combo", 25, 20, GOLD)
 
 	local track = Instance.new("Frame")
@@ -604,7 +614,7 @@ do
 	hit.TextColor3 = Color3.fromRGB(30, 30, 40)
 	hit.Font = Enum.Font.GothamBold
 	hit.TextSize = 20
-	hit.Text = "ТИСНИ!"
+	hit.Text = "PRESS!"
 	hit.Parent = box
 	local hitCorner = Instance.new("UICorner")
 	hitCorner.CornerRadius = UDim.new(0, 12)
@@ -633,7 +643,7 @@ do
 
 	local function refreshCombo()
 		local level = player:GetAttribute("Combo") or 0
-		combo.Text = ("Комбо x%.1f"):format(1 + Config.COMBO_BONUS * level)
+		combo.Text = ("Combo x%.1f"):format(1 + Config.COMBO_BONUS * level)
 		combo.TextColor3 = if level > 0 then GOLD else Color3.fromRGB(170, 170, 185)
 	end
 	player:GetAttributeChangedSignal("Combo"):Connect(refreshCombo)
@@ -671,7 +681,7 @@ do
 	button.TextColor3 = Color3.new(1, 1, 1)
 	button.Font = Enum.Font.GothamBold
 	button.TextSize = 15
-	button.Text = "📋 Завдання"
+	button.Text = "📋 Quests"
 	button.Parent = gui
 	local buttonCorner = Instance.new("UICorner")
 	buttonCorner.CornerRadius = UDim.new(0, 10)
@@ -707,7 +717,7 @@ do
 		return l
 	end
 	local title = text("Title", 8, 22, Color3.fromRGB(255, 215, 60))
-	title.Text = ("Завдання на сьогодні · нагорода %d 🏆 за кожне"):format(Config.QUEST_REWARD)
+	title.Text = ("Today's quests · %d 🏆 for each"):format(Config.QUEST_REWARD)
 
 	local rows = {}
 	for i = 1, 3 do
@@ -749,7 +759,7 @@ do
 				row.fill.Size = UDim2.fromScale(math.clamp(q.progress / q.goal, 0, 1), 1)
 			end
 		end
-		button.Text = ("📋 Завдання %d/%d"):format(done, #rows)
+		button.Text = ("📋 Quests %d/%d"):format(done, #rows)
 	end
 	player:GetAttributeChangedSignal("Quests"):Connect(render)
 	render()
