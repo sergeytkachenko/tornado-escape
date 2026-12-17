@@ -6,6 +6,7 @@
 
 Виходить з кодом 1, якщо хоча б одна перевірка не пройшла.
 """
+import itertools
 import json
 import re
 import shutil
@@ -243,6 +244,56 @@ def display_texts():
     return texts, problems
 
 
+UNTRANSLATED = {
+    "Player %d": "запасне ім'я в таблиці найкращих, а імена гравців не перекладають",
+}
+
+
+def joined_literals(text):
+    merged = []
+    for start, end, value in luau_literals(text):
+        if merged and re.fullmatch(r"\s*\.\.\s*", text[merged[-1][1]:start]):
+            first, _, head = merged[-1]
+            merged[-1] = (first, end, head + value)
+        else:
+            merged.append((start, end, value))
+    return merged
+
+
+def looks_like_phrase(value):
+    words = PRINTF.sub("0", value)
+    return " " in words.strip() and re.search(r"[A-Za-z]{2,}", words) and not value.startswith("[")
+
+
+def row_pattern(source):
+    parts = re.split(r"(\{[^{}]*\})", source)
+    return re.compile("".join("(.+)" if PLACEHOLDER.fullmatch(part) else re.escape(part) for part in parts), re.S)
+
+
+def row_samples(source, names):
+    slots = PLACEHOLDER.findall(source)
+    choices = [names if slot.endswith(":translate}") else ["7"] for slot in slots]
+    for combo in itertools.product(*choices):
+        values = iter(combo)
+        yield PLACEHOLDER.sub(lambda _: next(values), source)
+
+
+def ambiguous_rows(rows):
+    plain = [source for source, _ in rows if not PLACEHOLDER.search(source)]
+    patterns = [(source, row_pattern(source)) for source, _ in rows if PLACEHOLDER.search(source)]
+    clashes = {}
+    for owner, _ in patterns:
+        for sample in row_samples(owner, plain):
+            for other, pattern in patterns:
+                if other != owner and pattern.fullmatch(sample):
+                    clashes.setdefault((owner, other), sample)
+    for source in plain:
+        for other, pattern in patterns:
+            if pattern.fullmatch(source):
+                clashes.setdefault((source, other), source)
+    return [f"«{sample}» підходить і під «{a}», і під «{b}»" for (a, b), sample in clashes.items()]
+
+
 def check_language():
     print("Мова")
     bad = 0
@@ -280,6 +331,28 @@ def check_language():
         fail("src/Language.luau", problem)
     if not problems:
         ok("рядки перекладу правильні", f"{len(rows)} рядків")
+
+    clashes = ambiguous_rows(rows or [])
+    for clash in clashes:
+        fail("неоднозначні рядки перекладу", clash)
+    if not clashes:
+        ok("кожен текст підходить лише під один рядок перекладу")
+
+    shapes = {PLACEHOLDER.sub("*", source) for source in seen}
+    untranslated = 0
+    for path in sorted(SRC.glob("*.luau")):
+        if path.name in ("Language.luau", "Admin.server.luau"):
+            continue
+        text = path.read_text(encoding="utf-8")
+        for start, _, value in joined_literals(text):
+            if not looks_like_phrase(value) or value in UNTRANSLATED:
+                continue
+            if PRINTF.sub("*", value) not in shapes:
+                line = text.count("\n", 0, start) + 1
+                fail(f"{path.name}:{line}", f"«{value}» не має українського рядка в src/Language.luau")
+                untranslated += 1
+    if not untranslated:
+        ok("кожна фраза гравця має український рядок", "фрази з кількох слів; адмінка лише англійською")
 
     texts, missing = display_texts()
     missing += [f"«{t}» з Config чи тем трас не має рядка в src/Language.luau" for t in texts if t not in seen]

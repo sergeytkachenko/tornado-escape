@@ -105,7 +105,7 @@ English is the source language. Once automatic translation is on in Creator Hub 
 - A message with numbers is one format string. Its row uses `{1}`, `{2}` for numbers and `{1:translate}` for a name that has its own row: an item, quest, event, theme or medal.
 - Player names on the leaderboard sit in a label with `AutoLocalize = false`, so Roblox neither captures nor translates them.
 - Admin replies are English only; the Ukrainian command words still work.
-- `python tools/check.py`, section "Мова", fails when Ukrainian is left in a code string (admin command words aside), when a row's `{}` places differ between English and Ukrainian, when a row still has `%d` or `%s`, and when a Config name or text or a track theme has no row.
+- `python tools/check.py`, section "Мова", fails when Ukrainian is left in a code string (admin command words aside), when a row's `{}` places differ between English and Ukrainian, when a row still has `%d` or `%s`, when one text fits two rows, when a phrase of several words in the code has no row, and when a Config name or text or a track theme has no row. One-word labels are not checked: add their rows by hand.
 - The self-test checks that the table is installed and that a Ukrainian translator turns sample messages into the expected Ukrainian.
 
 ## Saving

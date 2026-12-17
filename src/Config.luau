@@ -129,7 +129,7 @@ Config.EVENTS = {
 	lightning = "⚡ Lightning: stay out of the red circles",
 	wind = "💨 Side wind",
 	debris = "🪨 Rocks falling from the sky",
-	twister = "🌪️ Little twisters on the track",
+	twister = "🌪️ Little twisters on the road",
 	fog = "🌫️ Thick fog",
 	golden = "✨ Golden race: cups ×2",
 }
@@ -170,7 +170,7 @@ Config.QUESTS = {
 	{ id = "win", text = "Escape the tornado 2 times", goal = 2 },
 	{ id = "meters", text = "Run 6000 m in races", goal = 6000 },
 	{ id = "train", text = "Train on a treadmill for 60 s", goal = 60 },
-	{ id = "pickups", text = "Grab 8 pickups on the track", goal = 8 },
+	{ id = "pickups", text = "Grab 8 pickups in races", goal = 8 },
 	{ id = "combo", text = "Get a x3 combo on a treadmill", goal = 1 },
 	{ id = "event", text = "Escape in a race with an event", goal = 1 },
 }

@@ -371,7 +371,7 @@ do
 		Position = UDim2.fromOffset(14, 10),
 		Size = UDim2.new(1, -28, 0, 26),
 		TextSize = 20,
-		Text = "🔁 Rebirths: 0",
+		Text = ("🔁 Rebirths: %d"):format(0),
 	})
 	text(card, {
 		Position = UDim2.fromOffset(14, 42),

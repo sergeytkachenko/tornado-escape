@@ -22,12 +22,12 @@ Two places used text as logic: the HUD parsed the countdown from the `Status` li
 - Ukrainian rows live in `src/Language.luau`, one `{ English, Ukrainian }` pair per line. The client builds a `LocalizationTable` named `Ukrainian` from them at start (`HUD` and `Shop` require the module first), so Roblox shows Ukrainian to players whose Roblox language is Ukrainian.
 - Messages with numbers or names are single format strings; their rows use `{1}` for numbers and `{1:translate}` for names that have their own rows.
 - Code never reads display text: the round phase is in the `Phase` and `Seconds` attributes of `Status`, and `leaderstats` values are `Speed` and `Cups`.
-- `tools/check.py` fails on Ukrainian left in code strings, on rows whose placeholders differ, and on Config names without a row. Admin command words in Ukrainian stay accepted as input.
+- `tools/check.py` fails on Ukrainian left in code strings, on rows whose placeholders differ, on a text that fits two rows, on a phrase of several words without a row, and on Config names without a row. Admin command words in Ukrainian stay accepted as input.
 
 ## Consequences
 
 - Automatic translation can be turned on in Creator Hub, and the page gets an English title and description (`docs/STORE_PAGE.md`).
-- Every new or changed player text needs a Ukrainian row in the same change; the check makes the factory do it.
+- Every new or changed player text needs a Ukrainian row in the same change. The check enforces it for phrases of several words and for Config names; a one-word label relies on the rule in `docs/DEVELOPMENT.md`.
 - The `Text` property of labels stays English on every client, so tests and code compare English.
 - Ukrainian depends on the player's Roblox language: a Ukrainian child with an English account sees English.
 - The table is built on each client, not on the server, so the cloud smoke test, which runs the server script, does not touch localization.

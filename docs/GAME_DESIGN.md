@@ -82,14 +82,14 @@ An unused shield disappears after the race.
 
 A race may get one event:
 
-| Event | What happens |
+| Event, as the game shows it | What happens |
 | --- | --- |
-| ⚡ Lightning storm | Lightning strikes the red circles. If it hits you, you slow down |
-| 💨 Crosswind | Gusts push you sideways |
-| 🪨 Falling rocks | Rocks fall from the sky |
-| 🌪️ Small twisters | They cross the track and slow you down |
-| 🌫️ Fog | Hard to see |
-| ✨ Golden race | Cups ×2 |
+| ⚡ Lightning: stay out of the red circles | Lightning strikes the red circles. If it hits you, you slow down |
+| 💨 Side wind | Gusts push you sideways |
+| 🪨 Rocks falling from the sky | Rocks fall around you |
+| 🌪️ Little twisters on the road | They cross the track and slow you down |
+| 🌫️ Thick fog | Hard to see |
+| ✨ Golden race: cups ×2 | Twice as many cups |
 
 A slowed player runs at 0.35 of their speed for a few seconds.
 
@@ -138,13 +138,13 @@ Opens with the shop button or the **B** key. Everything is bought with cups.
 - **Daily reward.** For the first visit of the day: cups and speed. The more days in a row, the bigger it is (up to 7 days).
 - **Daily quests.** Three of six quests. 2 cups for each, 3 more for all three.
 
-| Quest | Goal |
+| Quest, as the game shows it | Goal |
 | --- | --- |
-| Escape the tornado | 2 times |
-| Run in races | 6000 m |
-| Train on the treadmill | 60 s |
-| Collect pickups on the track | 8 |
-| Reach a ×3 combo on the treadmill | 1 time |
+| Escape the tornado 2 times | 2 times |
+| Run 6000 m in races | 6000 m |
+| Train on a treadmill for 60 s | 60 s |
+| Grab 8 pickups in races | 8 |
+| Get a x3 combo on a treadmill | 1 time |
 | Escape in a race with an event | 1 time |
 
 ## Newcomer tutorial
