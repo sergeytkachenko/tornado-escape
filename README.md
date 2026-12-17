@@ -1,78 +1,80 @@
-# Убегайте от тарнада і палучяйте кубкі
+# Tornado Escape
 
-Гра для Roblox: тренуй швидкість на біговій доріжці й тікай від торнадо. Хто добіг до фінішу, отримує кубки, а за кубки купує сліди, улюбленців і нові світи. З кожною перемогою торнадо стає сильнішим.
+A Roblox game: train your speed on a treadmill and run from the tornado. Whoever reaches the finish gets cups, and cups buy trails, pets and new worlds. The tornado gets stronger with every win.
 
-Гру придумав син, а робимо ми її разом із татом і Claude. Вона для дітей 5–8 років.
+In Roblox the game is called `убегайте от тарнада і палучяйте кубкі` ("run from the tornado and get cups", in the son's own spelling). Everything players see in the game is in Ukrainian.
 
-![Обкладинка гри](art/out/tornado-thumbnail.png)
+The son came up with the game, and he builds it together with his dad and Claude. It is made for children aged 5–8.
 
-## Як грати
+![Game cover](art/out/tornado-thumbnail.png)
 
-1. Стань на бігову доріжку в лобі. Іти не треба, швидкість росте сама.
-2. Тисни **E** (або кнопку на екрані) в такт, щоб набрати комбо. На повному комбо швидкість росте втричі швидше.
-3. Зійди з доріжки до кінця відліку, і тебе перенесе на старт. Тікай до фінішу.
-4. На трасі збирай прискорювачі, щити й кубки, перестрибуй бар'єри.
-5. За кубки купуй у магазині (клавіша **B**) сліди, улюбленців і світи.
+## How to play
 
-Хто лишився на доріжці, той забіг пропускає і тренується далі.
+1. Stand on a treadmill in the lobby. No need to walk: your speed grows by itself.
+2. Press **E** (or the on-screen button) on the beat to build a combo. At full combo your speed grows three times faster.
+3. Step off the treadmill before the countdown ends, and you are moved to the start. Run to the finish.
+4. On the track, collect speed boosts, shields and cups, and jump over barriers.
+5. Spend cups in the shop (key **B**) on trails, pets and worlds.
 
-## Що де лежить
+Whoever stays on the treadmill skips the race and keeps training.
 
-| Шлях | Що там |
+## What is where
+
+| Path | Contents |
 | --- | --- |
-| `src/` | Увесь код гри мовою Luau |
-| `test/` | Автотест, який сам грає в гру й рахує помилки |
-| `build.py` | Збирає `TornadoEscape.rbxlx`, який відкриває Roblox Studio |
-| `build_test.py` | Збирає тестову версію. Її не можна публікувати |
-| `default.project.json` | Те саме дерево для Rojo, якщо хочеш працювати через нього |
-| `tools/` | Перевірки без Studio, класифікація змін, публікація через Roblox API |
-| `tests/` | Правила балансу й хмарний тест для фабрики |
-| `factory/` | Правила нічного агента, звіти, пауза |
-| `IDEAS.md` | Список ідей, з якого фабрика бере роботу |
-| `.github/workflows/` | Конвеєр: перевірки, публікація, відкат |
-| `art/` | Скрипт, що малює іконку й мініатюру, і готові картинки |
-| `docs/` | Документація |
+| `src/` | All game code, in Luau |
+| `test/` | Self-test that plays the game by itself and counts failures |
+| `build.py` | Builds `TornadoEscape.rbxlx`, which Roblox Studio opens |
+| `build_test.py` | Builds the test version. It must never be published |
+| `default.project.json` | The same tree for Rojo, if you prefer to work through it |
+| `tools/` | Checks without Studio, change classification, publishing through the Roblox API |
+| `tests/` | Balance rules and the cloud test for the factory |
+| `factory/` | Night agent rules, reports, pause switch |
+| `IDEAS.md` | Idea list the factory takes its work from |
+| `.github/workflows/` | Pipeline: checks, publishing, rollback |
+| `art/` | Script that draws the icon and thumbnail, plus the finished images |
+| `docs/` | Documentation |
 
-## Швидкий старт
+## Quick start
 
-Потрібні Python 3 і Roblox Studio.
+You need Python 3 and Roblox Studio.
 
 ```bash
 python build.py
 ```
 
-З'явиться файл `TornadoEscape.rbxlx`. Відкрий його в Roblox Studio (File → Open from File) і натисни Test.
+This creates `TornadoEscape.rbxlx`. Open it in Roblox Studio (File → Open from File) and press Test.
 
-Перевірити код без Studio:
+Check the code without Studio:
 
 ```bash
 python tools/check.py
 ```
 
-Карту в Studio ніхто не розставляв руками: лобі, трасу, доріжки й торнадо будує код під час запуску. Тому в репозиторії лежить уся гра, а не її частина.
+Nobody placed the map by hand in Studio: the lobby, track, treadmills and tornado are built by code at startup. That is why the repository holds the whole game, not just part of it.
 
-## Документація
+## Documentation
 
-- [Принципи](docs/PRINCIPLES.md): правила, яких ми тримаємось, коли щось додаємо в гру
-- [Правила гри й баланс](docs/GAME_DESIGN.md)
-- [Як влаштований код](docs/ARCHITECTURE.md)
-- [Розробка й перевірка](docs/DEVELOPMENT.md)
-- [Фабрика оновлень](docs/FACTORY.md): як гра оновлюється щоночі без людини
-- [Список ідей](IDEAS.md)
-- [Публікація в Roblox](docs/PUBLISHING.md)
-- [Адмін-команди](docs/ADMIN.md)
-- [Історія змін](CHANGELOG.md)
-- [Правила для ШІ-помічників](AGENTS.md)
+- [Principles](docs/PRINCIPLES.md): the rules we follow when we add something to the game
+- [Game rules and balance](docs/GAME_DESIGN.md)
+- [How the code works](docs/ARCHITECTURE.md)
+- [Development and testing](docs/DEVELOPMENT.md)
+- [Update factory](docs/FACTORY.md): how the game updates every night without a person
+- [Idea list](IDEAS.md)
+- [Publishing to Roblox](docs/PUBLISHING.md)
+- [Admin commands](docs/ADMIN.md)
+- [Changelog](CHANGELOG.md)
+- [Rules for AI assistants](AGENTS.md)
 
-## Версії
+## Versions
 
-Теги git збігаються з номерами версій у Roblox: `v12`, `v14`, `v15`, `v17`. Зараз опублікована `v17`.
+Git tags match Roblox version numbers. The pipeline tags every version it publishes, starting with `v18`, so the latest `vNN` tag is the live version. Versions up to `v17` were published from Studio and have no tags on GitHub: `v17` is commit `4cd31cd` (recorded in `factory/roblox.json`).
 
 ```bash
-git checkout v15 && python build.py   # зібрати стару версію
+git checkout v18 && python build.py   # build an older version
 git checkout main
 ```
 
-## Перед тим як викладати репозиторій у відкритий доступ
+## Before making the repository public
 
-У `src/Admin.server.luau` записані Roblox UserId адмінів. Паролів, ключів і пошт у репозиторії немає, і додавати їх сюди не можна.
+`src/Admin.server.luau` holds the admins' Roblox UserIds. The repository has no passwords, keys or emails, and none may be added.

@@ -1,52 +1,52 @@
-# Правила для ШІ-помічників
+# Rules for AI assistants
 
-Цей файл для Claude та інших помічників, які працюють із репозиторієм. Спершу прочитай [docs/PRINCIPLES.md](docs/PRINCIPLES.md): там правила гри, коду й перевірки.
+This file is for Claude and other assistants working in this repository. Read [docs/PRINCIPLES.md](docs/PRINCIPLES.md) first: it holds the rules for the game, the code and testing.
 
-## Про проєкт
+## About the project
 
-- Гра для Roblox мовою Luau для дітей 5–8 років. Ідеї дає дитина, часто з помилками в словах. Розберись, що вона мала на увазі, і роби. Відповідай українською, просто й коротко.
-- Код у `src/`, баланс у `src/Config.luau`, автотест у `test/`. Як усе влаштовано: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
-- Карту будує код. Руками в Studio нічого не розставляємо.
+- A Roblox game in Luau for children aged 5–8. Ideas come from a child, often with spelling mistakes. Work out what they meant and do it. Reply in Ukrainian, simply and briefly.
+- Code is in `src/`, balance in `src/Config.luau`, the self-test in `test/`. How it all fits together: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+- The map is built by code. Nothing is placed by hand in Studio.
 
-## Два режими роботи
+## Two modes of work
 
-- **Удень у чаті з людиною.** Робиш те, що просять, показуєш, питаєш, коли треба.
-- **Уночі за розкладом.** Працюєш сам за [factory/PROMPT.md](factory/PROMPT.md). Він суворіший за цей файл, і коли вони розходяться, діє він.
+- **Daytime, in chat with a person.** Do what you are asked, show it, ask when you need to.
+- **At night, on a schedule.** Work alone by [factory/PROMPT.md](factory/PROMPT.md). It is stricter than this file, and where the two differ, it wins.
 
-В обох режимах зміна потрапляє в гру однаково: pull request у `main`, перевірки, далі конвеєр публікує сам ([docs/FACTORY.md](docs/FACTORY.md)). У сесіях Claude команди `gh pr ...` не працюють: для pull request є `python tools/pr.py`.
+In both modes a change reaches the game the same way: a pull request into `main`, checks, then the pipeline publishes by itself ([docs/FACTORY.md](docs/FACTORY.md)). In Claude sessions the `gh pr ...` commands do not work: use `python tools/pr.py` for pull requests.
 
-## Як робити зміну
+## How to make a change
 
-1. Числа й тексти клади в `Config.luau`, логіку на сервер, показ на клієнт.
-2. Допиши перевірки в `test/SelfTestClient.client.luau`.
-3. Запусти `python tools/check.py` і `python tools/policy.py origin/main`.
-4. Якщо зміна велика або чіпає те, що видно на екрані, і є доступ до Studio: збери тестову версію (`python build_test.py`), запусти, дочекайся `[T] DONE` з `fail=0` і нулем помилок в Output.
-5. Онови `docs/GAME_DESIGN.md` і `CHANGELOG.md`, якщо змінилось те, що бачить гравець.
-6. Коміт українською: що змінилось для гравця.
+1. Put numbers and texts in `Config.luau`, logic on the server, display on the client.
+2. Add checks to `test/SelfTestClient.client.luau`.
+3. Run `python tools/check.py` and `python tools/policy.py origin/main`.
+4. If the change is large or touches what is visible on screen, and you have access to Studio: build the test version (`python build_test.py`), run it, and wait for `[T] DONE` with `fail=0` and zero errors in Output.
+5. Update `docs/GAME_DESIGN.md` and `CHANGELOG.md` if what the player sees has changed.
+6. Commit message in Ukrainian: what changed for the player.
 
-Докладно: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+Details: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
-## Чого не можна
+## Never
 
-- Публікувати тестову збірку або лишати в грі `SelfTest`, `TestCmd`, `TEST BUILD`.
-- Публікувати в обхід конвеєра. Зі Studio публікуємо лише на пряме прохання власника.
-- Уночі за розкладом зливати pull request з міткою `needs-ok`. Удень у чаті власник дозволив (17.12.2026) зливати свої pull request самому, зокрема з `needs-ok`: скажи йому, що саме злив і навіщо.
-- Послаблювати перевірки, правила балансу чи `tools/policy.py`, щоб зміна пройшла.
-- Вводити чи зберігати паролі й коди, проходити «я не робот», підтверджувати вік, приймати умови за людину. Це робить власник акаунта.
-- Додавати покупки за Robux, страшний вміст або щось, для чого потрібен чат.
-- Міняти баланс заради одного гравця. Для цього є адмін-команди.
-- Міняти назву DataStore чи формат збереження так, щоб старі записи перестали читатись.
-- Чіпати стару копію гри на іншому акаунті.
+- Publish the test build or leave `SelfTest`, `TestCmd`, `TEST BUILD` in the game.
+- Publish around the pipeline. We publish from Studio only when the owner asks for it directly.
+- At night on the schedule, merge a pull request labeled `needs-ok`. Daytime in chat, the owner allowed (2026-12-17) merging their own pull requests yourself, including ones labeled `needs-ok`: tell them exactly what you merged and why.
+- Weaken checks, balance rules or `tools/policy.py` to get a change through.
+- Enter or store passwords and codes, pass "I'm not a robot" checks, confirm age or accept terms on a person's behalf. The account owner does that.
+- Add Robux purchases, scary content or anything that needs chat.
+- Change the balance for one player. Admin commands exist for that.
+- Rename the DataStore or change the save format so that old records can no longer be read.
+- Touch the old copy of the game on another account.
 
-## Коли керуєш комп'ютером
+## When you control the computer
 
-- Перед роботою в Studio попроси не чіпати мишку й клавіатуру, а наприкінці скажи, що можна.
-- Якщо користувач каже «стоп» або перериває, зупинись і чекай прохання продовжити.
-- 3D-вікно Studio на знімках екрана може бути порожнім. Працюй через автотест, Output і редактор скриптів (див. кінець `docs/DEVELOPMENT.md`).
-- Закриваючи Studio з локальним файлом, не зберігай випадкові зміни.
+- Before working in Studio, ask the person not to touch the mouse and keyboard, and at the end tell them they can.
+- If the user says "stop" or interrupts, stop and wait until they ask you to continue.
+- The Studio 3D viewport may be blank in screenshots. Work through the self-test, Output and the script editor (see the end of `docs/DEVELOPMENT.md`).
+- When closing Studio with a local file, do not save accidental changes.
 
-## Звіт
+## Report
 
-Наприкінці скажи, що зроблено, що перевірено й чим, і що не перевірено. Автотест не бачить картинки, не чує звуку, грає сам і без збереження. Не називай це перевіреним.
+At the end, say what was done, what was checked and with what, and what was not checked. The self-test does not see images, does not hear sound, plays alone and without saving. Do not call that verified.
 
-Публікація: [docs/PUBLISHING.md](docs/PUBLISHING.md).
+Publishing: [docs/PUBLISHING.md](docs/PUBLISHING.md).

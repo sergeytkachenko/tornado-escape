@@ -1,170 +1,167 @@
-# Правила гри й баланс
+# Game rules and balance
 
-Точні числа завжди дивись у [`src/Config.luau`](../src/Config.luau). Тут пояснено, що вони означають і навіщо.
+Always look up the exact numbers in [`src/Config.luau`](../src/Config.luau). This file explains what they mean and why.
 
-## Коло гри
+## Game loop
 
 ```
-тренуйся на доріжці → тікай від торнадо → отримуй кубки й швидкість
+train on the treadmill → escape the tornado → get cups and speed
         ↑                                              ↓
-   сильніше торнадо  ←  купуй сліди, улюбленців, світи
+   stronger tornado  ←  buy trails, pets, worlds
 ```
 
-Сервер без кінця повторює: 20 секунд перерви в лобі, потім забіг до 150 секунд.
+The server repeats forever: a 20-second intermission in the lobby, then a race of up to 150 seconds.
 
-## Швидкість
+## Speed
 
-У гравця є **очки швидкості** (⚡). З них рахується швидкість бігу:
+A player has **speed points** (⚡). Running speed is computed from them:
 
 ```
-швидкість бігу = 16 + 7 × очки^0.29 + буст сліду     (не більше 400)
+running speed = 16 + 7 × points^0.29 + trail boost     (at most 400)
 ```
 
-Перші очки дають багато, наступні дедалі менше. Наприклад, 1000 очок дають біг близько 68, а мільйон близько 400.
+The first points give a lot, later ones less and less. For example, 1,000 points give a running speed of about 68, and a million about 400.
 
-Звідки беруться очки:
+Where points come from:
 
-| Дія | Скільки |
+| Action | How many |
 | --- | --- |
-| Стоїш на біговій доріжці | 20 за кожні пів секунди |
-| Просто бігаєш | 1 за кожні пів секунди |
-| Тебе спіймало торнадо | 1 за кожні 20 студів, які встиг пробігти |
-| Добіг до фінішу | 80 × рівень торнадо |
-| Щоденна нагорода | 300 × день поспіль (до 7) |
+| Standing on a treadmill | 20 every half second |
+| Just running | 1 every half second |
+| Being caught by the tornado | 1 for every 20 studs you managed to run |
+| Reaching the finish | 80 × tornado level |
+| Daily reward | 300 × days in a row (up to 7) |
 
-Усе це множиться на **множник приросту**:
+All of this is multiplied by the **gain multiplier**:
 
 ```
-(1 + 0,1 × усі зароблені кубки) × (1 + переродження) × множник улюбленця
+(1 + 0.1 × all cups ever earned) × (1 + rebirths) × pet multiplier
 ```
 
-Рахуються всі кубки, які гравець колись заробив, навіть витрачені.
+It counts every cup the player has ever earned, even spent ones.
 
-## Тренування в ритм
+## Rhythm training
 
-Раз на півтори секунди на доріжці б'є такт. Натиснеш **E** або кнопку вчасно (можна схибити на 0,28 секунди), і комбо росте на 1, до 5. Кожен рівень комбо додає 40% до приросту, тож повне комбо дає ×3.
+Every second and a half a beat sounds on the treadmill. Press **E** or the button on time (you may be off by 0.28 seconds), and the combo grows by 1, up to 5. Each combo level adds 40% to the gain, so a full combo gives ×3.
 
-Натиснув не в такт, зійшов із доріжки або пропустив кілька ударів, і комбо згорає. Тиснути без упину не допоможе: сервер приймає одне натискання на такт.
+Press off the beat, step off the treadmill or miss several beats, and the combo is lost. Pressing nonstop does not help: the server accepts one press per beat.
 
-## Забіг
+## Race
 
-- Траса завдовжки 4000 студів і завширшки 90. Кожні 150 студів стоїть бар'єр, який треба перестрибнути.
-- Торнадо з'являється за 120 студів позаду й розганяється 10 секунд.
-- Хто потрапив у торнадо, того підкидає, і він повертається в лобі.
-- Хто стояв на доріжці, коли закінчився відлік, той забіг пропускає.
+- The track is 4000 studs long and 90 wide. Every 150 studs there is a barrier to jump over.
+- The tornado appears 120 studs behind and speeds up over 10 seconds.
+- Whoever gets into the tornado is tossed and returns to the lobby.
+- Whoever was standing on a treadmill when the countdown ended skips the race.
 
-### Торнадо
+### Tornado
 
-| | Формула | Рівень 1 | Рівень 5 |
+| | Formula | Level 1 | Level 5 |
 | --- | --- | --- | --- |
-| Швидкість на старті | 20 + 3 × рівень | 23 | 35 |
-| Найбільша швидкість | 60 + 18 × рівень | 78 | 150 |
+| Starting speed | 20 + 3 × level | 23 | 35 |
+| Top speed | 60 + 18 × level | 78 | 150 |
 
-Рівень спільний для всього сервера. Він росте на 1, коли втекла хоча б половина бігунів, і падає на 1, коли не втік ніхто.
+The level is shared by the whole server. It goes up by 1 when at least half the runners escaped, and down by 1 when nobody did.
 
-### Нагорода за фініш
+### Finish reward
 
-- Кубки: рівень торнадо. У золотому забігу вдвічі більше.
-- Перше місце отримує в півтора раза більше кубків, якщо бігли хоча б двоє.
-- Швидкість: 80 × рівень торнадо.
+- Cups: as many as the tornado level. Twice as many in a golden race.
+- First place gets one and a half times as many cups, if at least two ran.
+- Speed: 80 × tornado level.
 
-### Бонуси на трасі
+### Track pickups
 
-| Бонус | Де | Що дає |
+| Pickup | Where | What it gives |
 | --- | --- | --- |
-| Прискорювач | 22 штуки, кожні 170 студів на одній із трьох смуг | Біг ×1,6 на 2,5 секунди. Кожен гравець бере його по разу |
-| Щит | 7 штук | Рятує від одного удару блискавки, каменя чи смерчу. Дістається першому |
-| Кубок | 3 штуки по краях траси | +1 кубок. Дістається першому |
+| Speed boost | 22 of them, every 170 studs on one of three lanes | Running ×1.6 for 2.5 seconds. Each player takes each one once |
+| Shield | 7 of them | Saves you from one hit by lightning, a rock or a twister. Goes to whoever gets there first |
+| Cup | 3 at the edges of the track | +1 cup. Goes to whoever gets there first |
 
-Невитрачений щит після забігу зникає.
+An unused shield disappears after the race.
 
-### Події
+### Events
 
-У забігу може випасти одна подія:
+A race may get one event:
 
-| Подія | Що відбувається |
+| Event | What happens |
 | --- | --- |
-| ⚡ Гроза | Блискавка б'є в червоні кола. Влучила, і ти сповільнений |
-| 💨 Боковий вітер | Пориви зносять убік |
-| 🪨 Каміння | З неба падає каміння |
-| 🌪️ Малі смерчі | Перетинають трасу й сповільнюють |
-| 🌫️ Туман | Погано видно |
-| ✨ Золотий забіг | Кубки ×2 |
+| ⚡ Lightning storm | Lightning strikes the red circles. If it hits you, you slow down |
+| 💨 Crosswind | Gusts push you sideways |
+| 🪨 Falling rocks | Rocks fall from the sky |
+| 🌪️ Small twisters | They cross the track and slow you down |
+| 🌫️ Fog | Hard to see |
+| ✨ Golden race | Cups ×2 |
 
-Сповільнений гравець біжить у 0,35 від своєї швидкості кілька секунд.
+A slowed player runs at 0.35 of their speed for a few seconds.
 
-### Теми траси
+### Track themes
 
-Луг є завжди. Пустеля, зима й місто з'являються, коли хтось на сервері купив цей світ.
+The meadow is always there. Desert, winter and city appear once someone on the server has bought that world.
 
-## Магазин
+## Shop
 
-Відкривається кнопкою «Магазин» або клавішею **B**. Усе купується за кубки.
+Opens with the shop button or the **B** key. Everything is bought with cups.
 
-**Сліди** додають до швидкості бігу:
+**Trails** add to running speed:
 
-| Слід | Ціна | Буст |
+| Trail | Price | Boost |
 | --- | --- | --- |
-| Білий | 1 | +2 |
-| Вогняний | 3 | +4 |
-| Крижаний | 5 | +7 |
-| Токсичний | 8 | +10 |
-| Веселковий | 12 | +15 |
-| Золотий | 20 | +22 |
-| Зоряний | 35 | +30 |
+| White | 1 | +2 |
+| Fire | 3 | +4 |
+| Ice | 5 | +7 |
+| Toxic | 8 | +10 |
+| Rainbow | 12 | +15 |
+| Gold | 20 | +22 |
+| Star | 35 | +30 |
 
-**Улюбленці** множать приріст швидкості:
+**Pets** multiply speed gain:
 
-| Улюбленець | Ціна | Множник |
+| Pet | Price | Multiplier |
 | --- | --- | --- |
-| Песик | 5 | ×1,5 |
-| Котик | 15 | ×2 |
-| Зайчик | 40 | ×3 |
-| Дракончик | 100 | ×5 |
-| Єдиноріг | 250 | ×8 |
+| Dog | 5 | ×1.5 |
+| Cat | 15 | ×2 |
+| Bunny | 40 | ×3 |
+| Dragon | 100 | ×5 |
+| Unicorn | 250 | ×8 |
 
-**Світи** відкривають у лобі сильніші бігові доріжки й свою тему траси:
+**Worlds** unlock stronger treadmills in the lobby and their own track theme:
 
-| Світ | Ціна | Доріжка |
+| World | Price | Treadmill |
 | --- | --- | --- |
-| Пустеля | 10 | ×3 |
-| Зима | 40 | ×8 |
-| Місто | 120 | ×20 |
+| Desert | 10 | ×3 |
+| Winter | 40 | ×8 |
+| City | 120 | ×20 |
 
-**Переродження** обнуляє очки швидкості, зате назавжди додає +100% до приросту. Для першого треба 100 000 очок, для другого 200 000 і так далі. Кубки й покупки лишаються.
+**Rebirth** resets speed points but permanently adds +100% to the gain. The first one needs 100,000 points, the second 200,000, and so on. Cups and purchases stay.
 
-## Щодня
+## Every day
 
-- **Щоденна нагорода.** За перший вхід за день: кубки й швидкість. Що більше днів поспіль, то більша (до 7 днів).
-- **Завдання дня.** Три з шести завдань. За кожне 2 кубки, за всі три ще 3.
+- **Daily reward.** For the first visit of the day: cups and speed. The more days in a row, the bigger it is (up to 7 days).
+- **Daily quests.** Three of six quests. 2 cups for each, 3 more for all three.
 
-| Завдання | Мета |
+| Quest | Goal |
 | --- | --- |
-| Втечи від торнадо | 2 рази |
-| Пробіжи в забігах | 6000 м |
-| Потренуйся на доріжці | 60 с |
-| Збери бонуси на трасі | 8 |
-| Набери комбо ×3 на доріжці | 1 раз |
-| Втечи в забігу з подією | 1 раз |
+| Escape the tornado | 2 times |
+| Run in races | 6000 m |
+| Train on the treadmill | 60 s |
+| Collect pickups on the track | 8 |
+| Reach a ×3 combo on the treadmill | 1 time |
+| Escape in a race with an event | 1 time |
 
-## Підказка новачку
+## Newcomer tutorial
 
-Новачок це той, хто ще не проходив підказку, не має жодного кубка й переродження і набрав менше 1000 очок швидкості. Його ведуть чотири кроки:
+A newcomer is someone who has not finished the tutorial, has no cups and no rebirths, and has fewer than 1,000 speed points. Four steps guide them:
 
-1. Іди на бігову доріжку (стрілка й напис показують, на яку).
-2. Постій на ній 6 секунд.
-3. Втечи в забігу. Крок зараховується, навіть якщо торнадо наздогнало.
-4. Порада про магазин. Вона сама зникає за 14 секунд.
+1. Go to a treadmill (an arrow and a label show which one).
+2. Stand on it for 6 seconds.
+3. Escape in a race. The step counts even if the tornado caught you.
+4. A tip about the shop. It disappears by itself after 14 seconds.
 
-Хрестик ховає підказку до кінця цього відвідування гри.
+The cross button hides the tutorial until the end of this visit.
 
-## Таблиця найкращих
+## Leaderboard
 
-У лобі стоїть таблиця гравців із найбільшою кількістю зароблених кубків.
+The lobby has a board of the players with the most cups earned.
 
-## Ідеї, які ще не зроблені
+## Ideas not done yet
 
-- Розвилки й трампліни на трасі
-- Забіги з босом
-- Спостереження за забігом для тих, кого спіймало
-- Таблиця підсумків після забігу
+The list lives in [IDEAS.md](../IDEAS.md), under "Big ideas".

@@ -1,157 +1,159 @@
-# Фабрика оновлень
+# Update factory
 
-Щоночі фабрика готує одне мале оновлення гри, перевіряє його й публікує в Roblox без людини. Велике оновлення вона лише готує й чекає на власника.
+Every night the factory prepares one small game update, checks it and publishes it to Roblox without a person. A large update it only prepares, and then waits for the owner.
 
-Нічна зміна стартує о 02:43 за Варшавою: це запланована задача Claude «Нічна зміна фабрики tornado-escape». Час і сам запуск міняються в налаштуваннях запланованих задач Claude, а не в репозиторії.
+The night shift starts at 02:43 Warsaw time: it is the scheduled Claude task `Нічна зміна фабрики tornado-escape` ("tornado-escape factory night shift"). The time and the run itself are changed in the settings of Claude's scheduled tasks, not in the repository.
 
-## Як це працює
+## How it works
+
+The workflows are named in Ukrainian in GitHub Actions: `Перевірки` is checks (`ci.yml`), `Публікація` is publishing (`deploy.yml`), `Відкат` is rollback (`rollback.yml`).
 
 ```
-IDEAS.md ──▶ нічний агент (Claude за розкладом)
-                │  обирає одну зміну, пише код, документи й звіт
+IDEAS.md ──▶ night agent (Claude on a schedule)
+                │  picks one change, writes code, docs and a report
                 ▼
-          pull request ──▶ GitHub Actions «Перевірки»
-                │              збірка, синтаксис, правила балансу, заборонене,
-                │              мітка small або needs-ok
+          pull request ──▶ GitHub Actions ci.yml
+                │              build, syntax, balance rules, forbidden code,
+                │              label small or needs-ok
                 │
-     small і все зелене                 needs-ok
+     small and all green                needs-ok
                 │                           │
-        агент зливає в main          чекає власника
-                ▼                           │ власник зливає
-          GitHub Actions «Публікація» ◀─────┘
-                │  1. ті самі перевірки
-                │  2. Rojo збирає місце; зберегти версію в Roblox, не публікуючи
-                │  3. хмарний тест цієї версії
-                │  4. опублікувати
-                │     (Roblox має підтвердити isPublished)
-                ▼  5. тег vNN у git
-            гра оновлена, звіт у factory/reports/
+        agent merges into main       waits for the owner
+                ▼                           │ owner merges
+          GitHub Actions deploy.yml ◀───────┘
+                │  1. the same checks
+                │  2. Rojo builds the place; save the version in Roblox without publishing
+                │  3. cloud test of that version
+                │  4. publish
+                │     (Roblox must confirm isPublished)
+                ▼  5. vNN tag in git
+            game updated, report in factory/reports/
 ```
 
-Агент ніколи не бачить ключа Roblox і сам не публікує. Публікує лише конвеєр у GitHub Actions, і лише те, що вже злите в `main`.
+The agent never sees the Roblox key and never publishes by itself. Only the GitHub Actions pipeline publishes, and only what is already merged into `main`.
 
-Відтепер це єдиний шлях у гру: і нічні зміни, і те, що ми робимо вдень у чаті, йдуть через `main`. Публікувати зі Studio більше не треба, інакше git і гра розійдуться.
+This is now the only way into the game: both night changes and what we do during the day in chat go through `main`. Publishing from Studio is no longer needed; otherwise git and the game drift apart.
 
-## Що фабрика публікує сама
+## What the factory publishes by itself
 
-Малу зміну. Малою її називає не агент, а `tools/policy.py`:
+A small change. It is not the agent that calls a change small, but `tools/policy.py`:
 
-- у `src/` змінено не більше 150 рядків, а в екранних файлах ще менше (HUD 80, магазин 60, торнадо й звуки 40);
-- не додано й не видалено файлів гри;
-- не зачеплено збереження гравців, покупки в магазині, зв'язок клієнта із сервером, вхід і вихід гравця, нові звуки й картинки;
-- не змінено захищені файли: адмін-команди, перевірки, конвеєр, принципи, правила самої фабрики;
-- `CHANGELOG.md` оновлено.
+- at most 150 lines changed in `src/`, and fewer in the screen files (HUD 80, shop 60, tornado and sounds 40);
+- no game files added or deleted;
+- player saves, shop purchases, client–server communication, player join and leave, new sounds and images are untouched;
+- protected files are unchanged: admin commands, checks, the pipeline, the principles, the factory's own rules;
+- `CHANGELOG.md` is updated.
 
-Усе інше велике. Такий pull request отримує мітку `needs-ok` і чекає, поки власник його зіллє.
+Everything else is large. Such a pull request gets the `needs-ok` label and waits until the owner merges it.
 
-Це правило для агента, а не замок: агент пише в репозиторій від імені власника, тому GitHub не відрізнить його злиття від вашого. Якщо потрібен замок, увімкніть захист гілки `main` з обов'язковим схваленням. Тоді малі зміни теж чекатимуть на вас.
+This is a rule for the agent, not a lock: the agent writes to the repository on the owner's behalf, so GitHub cannot tell its merge from yours. If you need a lock, turn on protection for the `main` branch with a required approval. Then small changes will wait for you too.
 
-## Що перевіряється автоматично
+## What is checked automatically
 
-| Перевірка | Де | Що ловить |
+| Check | Where | What it catches |
 | --- | --- | --- |
-| Збірка | `tools/check.py` | Файл місця збирається і є правильним XML |
-| Чиста збірка | `tools/check.py`, `tools/roblox_cloud.py` | У грі немає тестових скриптів |
-| Дерево гри | `tools/check.py` | Кожен файл із `src/` потрапив у збірку |
-| Заборонене | `tools/check.py` | Покупки за Robux, запити в інтернет, чужий код, чат поза адмінкою, викидання гравців |
-| Збереження | `tools/check.py` | Назви сховищ і старі поля збереження на місці |
-| Синтаксис Luau | GitHub Actions | Код компілюється |
-| Правила балансу | `tests/unit/balance_spec.luau` | Числа в розумних межах, ціни ростуть, новачок може втекти від першого торнадо після короткого тренування |
-| Хмарний тест | `tests/cloud/smoke.luau` | У справжньому Roblox: дерево гри, Config, сервер стартує без помилок, будує карту й веде відлік |
+| Build | `tools/check.py` | The place file builds and is valid XML |
+| Clean build | `tools/check.py`, `tools/roblox_cloud.py` | The game has no test scripts |
+| Game tree | `tools/check.py` | Every file from `src/` made it into the build |
+| Forbidden code | `tools/check.py` | Robux purchases, internet requests, third-party code, chat outside the admin commands, kicking players |
+| Saving | `tools/check.py` | Store names and old save fields are in place |
+| Luau syntax | GitHub Actions | The code compiles |
+| Balance rules | `tests/unit/balance_spec.luau` | Numbers are within reasonable limits, prices go up, a newcomer can escape the first tornado after a short training |
+| Cloud test | `tests/cloud/smoke.luau` | In real Roblox: the game tree, Config, the server starts without errors, builds the map and runs the countdown |
 
-## Чого автоматика не бачить
+## What automation does not see
 
-Це головне обмеження, і воно чесне:
+This is the main limitation, and it is an honest one:
 
-- **Забіг із гравцями.** У хмарному тесті немає ні гравців, ні фізики. Раунди, торнадо, бонуси й магазин у дії він не перевіряє.
-- **Вигляд і звук.** Ніхто не дивиться на екран.
-- **Клієнтські скрипти.** Перевіряється лише їхній синтаксис.
-- **Чи стало гравцям краще.** Статистики гри фабрика не має, крім кількості відвідувань.
+- **A race with players.** The cloud test has neither players nor physics. It does not check rounds, the tornado, pickups or the shop in action.
+- **Looks and sound.** Nobody looks at the screen.
+- **Client scripts.** Only their syntax is checked.
+- **Whether players are better off.** The factory has no game statistics apart from the visit count.
 
-Тому малі зміни навмисно обмежені числами, текстами й логікою сервера. Повний ігровий автотест (`test/`) працює лише в Studio: його варто проганяти для великих змін і час від часу для `main`. Попросіть Claude в чаті, коли комп'ютер увімкнений.
+That is why small changes are deliberately limited to numbers, texts and server logic. The full game self-test (`test/`) works only in Studio: it is worth running for large changes and from time to time for `main`. Ask Claude in chat while the computer is on.
 
-## Що зробити один раз
+## One-time setup
 
-### 1. Ключ Roblox
+### 1. Roblox key
 
-Робить власник гри. Ключ не можна показувати нікому, зокрема Claude.
+The game owner does this. The key must not be shown to anyone, Claude included.
 
-1. Creator Hub → розділ API-ключів Open Cloud → створити ключ. Створюйте його під своїм акаунтом, а не під групою.
-2. Додайте права лише для гри «убегайте от тарнада і палучяйте кубкі»:
-   - `universe-places`: **write** (зберегти й опублікувати місце);
-   - `universe`: **publish** (новіший спосіб публікації, про запас);
-   - `universe.place.luau-execution-session`: **write** (хмарний тест).
-3. Якщо форма просить IP-адреси, вкажіть `0.0.0.0/0`: у GitHub Actions адреси щоразу інші.
-4. Поставте строк дії й запишіть собі дату: прострочений ключ зупинить публікації.
+1. Creator Hub → Open Cloud API keys → create a key. Create it under your own account, not under a group.
+2. Grant permissions only for the game `убегайте от тарнада і палучяйте кубкі`:
+   - `universe-places`: **write** (save and publish the place);
+   - `universe`: **publish** (the newer way to publish, kept in reserve);
+   - `universe.place.luau-execution-session`: **write** (cloud test).
+3. If the form asks for IP addresses, enter `0.0.0.0/0`: GitHub Actions addresses differ every time.
+4. Set an expiry date and write it down: an expired key stops publishing.
 
-### 2. Секрет у GitHub
+### 2. GitHub secret
 
-Репозиторій → Settings → Secrets and variables → Actions → New repository secret. Назва `ROBLOX_API_KEY`, значення це ключ.
+Repository → Settings → Secrets and variables → Actions → New repository secret. Name `ROBLOX_API_KEY`, value the key.
 
-### 3. Перший запуск під наглядом
+### 3. First run under supervision
 
-Перша публікація через API замінює місце в Roblox файлом, зібраним із git. Досі ми публікували зі Studio, тому перший раз робимо руками й дивимось:
+The first publish through the API replaces the place in Roblox with a file built from git. Until then we had published from Studio, so the first time is done by hand, watching:
 
-1. Actions → «Публікація» → Run workflow → `check`. Конвеєр збереже версію, **не публікуючи**, і прожене хмарний тест. Гравці нічого не помітять.
-2. Якщо зелено: Run workflow → `deploy`. Зайдіть у гру й подивіться, чи все на місці.
-3. Якщо все добре, видаліть файл `factory/PAUSED`. Фабрика ввімкнена.
+1. Actions → `Публікація` (`deploy.yml`) → Run workflow → `check`. The pipeline saves a version **without publishing** and runs the cloud test. Players notice nothing.
+2. If it is green: Run workflow → `deploy`. Join the game and check that everything is in place.
+3. If all is well, delete the file `factory/PAUSED`. The factory is on.
 
-Усе це зроблено 16.12.2026: пробний прогін (версію 18 збережено без публікації, хмарний тест 46 із 46), потім публікація версії 18 через конвеєр і тег `v18`. Паузу знято окремим pull request, який злив власник.
+All of this was done on 2026-12-16: a dry run (version 18 saved without publishing, cloud test 46 of 46), then version 18 published through the pipeline and tagged `v18`. The pause was lifted by a separate pull request that the owner merged.
 
-Що з'ясувалось на пробному прогоні:
+What the dry run revealed:
 
-- Файл, який збирає `build.py`, хмара Roblox відхиляє як пошкоджений, хоча Studio його відкриває. Тому для публікації місце збирає Rojo з `default.project.json`, а `build.py` лишається для Studio.
-- Старий шлях завантаження (`/universes/v1/.../versions`) відповідає помилкою 500. Працює Assets API, ним і користуємось.
-- Час оновлення гри у відкритому API Roblox міняється при збереженні версії, а не при публікації. Тому публікацію підтверджує відповідь самого Roblox (`isPublished`), а не цей час.
-- Однаковий вміст Roblox не зберігає вдруге: повторне завантаження повертає той самий номер версії.
-- Теги git із сесії Claude не відправляються. Теги нових версій ставить сам конвеєр. Старі теги `v12`–`v17` є у вашій локальній копії: за бажання відправте їх командою `git push origin --tags`.
+- The Roblox cloud rejects the file `build.py` builds as corrupt, although Studio opens it. So for publishing the place is built by Rojo from `default.project.json`, and `build.py` stays for Studio.
+- The old upload path (`/universes/v1/.../versions`) answers with error 500. The Assets API works, so that is what we use.
+- The game's update time in the public Roblox API changes when a version is saved, not when it is published. So publishing is confirmed by Roblox's own response (`isPublished`), not by that time.
+- Roblox does not save identical content twice: a repeated upload returns the same version number.
+- Git tags are not pushed from a Claude session. The pipeline itself tags new versions. The old tags `v12`–`v17` were made in an earlier local copy and are not on GitHub; if you still have them, push them with `git push origin --tags`.
 
-## Як керувати
+## How to control it
 
-| Що хочу | Що зробити |
+| I want to | What to do |
 | --- | --- |
-| Додати ідею | Рядок у `IDEAS.md` в розділ «Наші ідеї», або сказати Claude в чаті |
-| Зупинити фабрику | Створити файл `factory/PAUSED` (вміст будь-який). Щоб не запускався й сам агент, вимкнути заплановану задачу в Claude |
-| Запустити знову | Видалити `factory/PAUSED` |
-| Схвалити велику зміну | Злити pull request з міткою `needs-ok` |
-| Відхилити зміну | Закрити pull request |
-| Подивитись, що було вночі | `factory/reports/`, вкладка Actions, `CHANGELOG.md` |
-| Скасувати нічну зміну | `git revert` її коміта в `main`: конвеєр опублікує виправлений стан |
-| Терміново повернути стару версію | Actions → «Відкат» → тег або хеш коміта. Потім пауза й `git revert` |
+| Add an idea | A line in `IDEAS.md` under "Our ideas", or tell Claude in chat |
+| Stop the factory | Create the file `factory/PAUSED` (any content). To keep the agent itself from running, turn off the scheduled task in Claude |
+| Start it again | Delete `factory/PAUSED` |
+| Approve a large change | Merge the pull request labeled `needs-ok` |
+| Reject a change | Close the pull request |
+| See what happened at night | `factory/reports/`, the Actions tab, `CHANGELOG.md` |
+| Undo a night change | `git revert` its commit in `main`: the pipeline publishes the fixed state |
+| Urgently bring back an old version | Actions → `Відкат` (`rollback.yml`) → a tag or commit hash. Then pause and `git revert` |
 
-## Відкат
+## Rollback
 
-Звичайний шлях: `git revert` поганого коміта. Це нова мала зміна, вона проходить той самий конвеєр і публікується.
+The normal way: `git revert` the bad commit. That is a new small change; it goes through the same pipeline and gets published.
 
-Аварійний шлях: workflow «Відкат». Він бере код гри зі старого тега або коміта й публікує його без хмарного тесту. Версія v17, остання опублікована зі Studio, це коміт `4cd31cd6dd6d1955ff9d5acbe7ac27c963579c70` (записаний у `factory/roblox.json`). `main` при цьому не змінюється, тому одразу поставте паузу, інакше наступна публікація поверне поганий код.
+The emergency way: the `Відкат` workflow (`rollback.yml`). It takes the game code from an old tag or commit and publishes it without the cloud test. Version v17, the last one published from Studio, is commit `4cd31cd6dd6d1955ff9d5acbe7ac27c963579c70` (recorded in `factory/roblox.json`). `main` does not change, so pause the factory right away, or the next publish brings the bad code back.
 
-Збережені дані гравців відкат коду не чіпає. Але стара версія не знає нових полів і при наступному збереженні їх не запише.
+A code rollback does not touch saved player data. But the old version does not know the new fields and will not write them on the next save.
 
-## Що може піти не так
+## What can go wrong
 
-| Ознака | Причина | Що робити |
+| Symptom | Cause | What to do |
 | --- | --- | --- |
-| «Публікації не було: немає секрету» | Не додано `ROBLOX_API_KEY` | Розділ «Що зробити один раз» |
-| HTTP 401 або 403 від Roblox | Ключ прострочений або бракує прав | Оновити ключ і секрет |
-| Хмарний тест падає на етапі `server` | Сервер гри падає на старті | Дивитись журнал у кроці, виправляти код |
-| Хмарний тест не завершується | Хмара Roblox не відповіла вчасно | Запустити ще раз; якщо повторюється, пауза |
-| Кілька ночей «без оновлення» | Закінчились малі ідеї | Дописати ідеї в `IDEAS.md` |
-| Багато відкритих `needs-ok` | Фабрика чекає на вас | Злити або закрити |
+| "Публікації не було: немає секрету" (no publish: no secret) | `ROBLOX_API_KEY` not added | Section "One-time setup" |
+| HTTP 401 or 403 from Roblox | The key expired or lacks permissions | Renew the key and the secret |
+| The cloud test fails at the `server` stage | The game server crashes on start | Read the log in the step, fix the code |
+| The cloud test does not finish | The Roblox cloud did not answer in time | Run again; if it repeats, pause |
+| Several nights "without an update" | Small ideas ran out | Add ideas to `IDEAS.md` |
+| Many open `needs-ok` | The factory is waiting for you | Merge or close them |
 
-## З чого складається
+## What it is made of
 
-| Файл | Навіщо |
+| File | Purpose |
 | --- | --- |
-| `factory/PROMPT.md` | Правила нічного агента |
-| `IDEAS.md` | Список ідей |
-| `tools/check.py` | Усі перевірки без Studio |
-| `tools/policy.py` | Мала чи велика зміна |
-| `tools/roblox_cloud.py` | Зберегти, перевірити в хмарі, опублікувати |
-| `tools/pr.py` | Pull request для агента: відкрити, дочекатись перевірок, злити малу зміну |
-| `default.project.json` | Дерево гри, з якого Rojo збирає місце для публікації |
-| `tests/unit/balance_spec.luau` | Правила балансу |
-| `tests/cloud/smoke.luau` | Хмарний тест |
-| `.github/workflows/ci.yml` | Перевірки на pull request |
-| `.github/workflows/deploy.yml` | Публікація після злиття в `main` |
-| `.github/workflows/rollback.yml` | Аварійний відкат |
-| `factory/roblox.json` | ID гри й місця |
+| `factory/PROMPT.md` | Night agent rules |
+| `IDEAS.md` | Idea list |
+| `tools/check.py` | All checks without Studio |
+| `tools/policy.py` | Small or large change |
+| `tools/roblox_cloud.py` | Save, test in the cloud, publish |
+| `tools/pr.py` | Pull requests for the agent: open, wait for checks, merge a small change |
+| `default.project.json` | Game tree Rojo builds the place for publishing from |
+| `tests/unit/balance_spec.luau` | Balance rules |
+| `tests/cloud/smoke.luau` | Cloud test |
+| `.github/workflows/ci.yml` | Checks on pull requests |
+| `.github/workflows/deploy.yml` | Publishing after a merge into `main` |
+| `.github/workflows/rollback.yml` | Emergency rollback |
+| `factory/roblox.json` | Game and place IDs |

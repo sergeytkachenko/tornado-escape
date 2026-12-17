@@ -1,66 +1,66 @@
-# Історія змін
+# Changelog
 
-Номери версій збігаються з номерами в Roblox і з тегами git.
+Version numbers match the numbers in Roblox and the git tags.
 
-## Нічні оновлення
+## Nightly updates
 
-Сюди фабрика дописує по рядку за кожну зміну: дата й що змінилось для гравця. Номер версії ставить конвеєр тегом у git.
+The factory adds one line here for every change: the date and what changed for the player. The pipeline sets the version number with a git tag.
 
-- 16.12.2026: налаштовано фабрику оновлень. У грі нічого не змінилось.
-- 16.12.2026: пробний прогін конвеєра. Версію 18 збережено в Roblox без публікації, хмарний тест пройшов. У грі нічого не змінилось.
-- 17.12.2026: у магазині новий Зоряний слід за 35 кубків, додає +30 до швидкості бігу.
-- 16.12.2026: версію 18 опубліковано через конвеєр. Код той самий, що у v17, тільки місце зібране Rojo. Для гравця нічого не змінилось.
+- 2026-12-16: the update factory is set up. Nothing changed in the game.
+- 2026-12-16: a dry run of the pipeline. Version 18 was saved in Roblox without publishing, the cloud test passed. Nothing changed in the game.
+- 2026-12-16 (v18): version 18 was published through the pipeline. The code is the same as in v17, only the place is built by Rojo. Nothing changed for the player.
+- 2026-12-17 (v19): the shop has a new Star trail for 35 cups; it adds +30 to running speed.
 
-## v17 — 16.12.2026
+## v17 — 2026-12-16
 
-Зручніший екран і цікавіший забіг.
+A handier screen and a more exciting race.
 
-- Тренування в ритм: тисни E або кнопку в такт, комбо до ×3 до приросту швидкості.
-- Бонуси на трасі: прискорювачі, щити, кубки.
-- Три завдання дня з нагородою, кнопка «📋 Завдання».
-- Місця на фініші: перший отримує в півтора раза більше кубків, якщо бігли хоча б двоє.
-- Смужка забігу: видно себе, торнадо й фініш.
-- Великий відлік «3, 2, 1, ТІКАЙ!».
-- Повідомлення показуються по черзі й не налазять одне на одне.
+- Rhythm training: press E or the button on the beat, combo up to ×3 to speed gain.
+- Track pickups: speed boosts, shields, cups.
+- Three daily quests with a reward, a 📋 Quests button.
+- Finish places: first place gets one and a half times as many cups, if at least two ran.
+- Race progress bar: shows you, the tornado and the finish.
+- A big "3, 2, 1, RUN!" countdown.
+- Messages show one at a time and no longer overlap.
 
-Перевірка: автотест 248 з 248. Очима не перевірено вигляд і звук, збереження в опублікованій грі, гру вдвох і телефони.
+Testing: self-test 248 of 248. Not checked by eye: looks and sound, saving in the published game, two-player games and phones.
 
-## v15 — 16.12.2026
+## v15 — 2026-12-16
 
-- Підказка новачку з чотирьох кроків: доріжка, тренування, забіг, магазин. Стрілка й напис показують найближчу доріжку.
+- A four-step newcomer tutorial: treadmill, training, race, shop. An arrow and a label point to the nearest treadmill.
 
-Перевірка: автотест 202 з 202.
+Testing: self-test 202 of 202.
 
-## v14 — 16.12.2026
+## v14 — 2026-12-16
 
-Велике оновлення.
+A big update.
 
-- Улюбленці, які біжать поруч і множать приріст швидкості.
-- Світи: пустеля, зима, місто. Свої бігові доріжки в лобі й свої траси.
-- Переродження.
-- Події забігу: гроза, вітер, каміння, малі смерчі, туман, золотий забіг.
-- Музика й звуки, кнопка вимкнення звуку.
-- Таблиця найкращих у лобі.
-- Щоденна нагорода.
-- Новий баланс: швидкість бігу росте за кривою, а не прямо.
-- Адмін-команди `/event` і `/theme`.
+- Pets that run alongside and multiply speed gain.
+- Worlds: desert, winter, city. Their own treadmills in the lobby and their own tracks.
+- Rebirth.
+- Race events: lightning storm, wind, falling rocks, small twisters, fog, golden race.
+- Music and sounds, a mute button.
+- A leaderboard in the lobby.
+- A daily reward.
+- New balance: running speed grows along a curve, not in a straight line.
+- Admin commands `/event` and `/theme`.
 
-Перевірка: автотест 188 з 188.
+Testing: self-test 188 of 188.
 
-## v12 і раніше — 14–15.12.2026
+## v12 and earlier — 2026-12-14 to 2026-12-15
 
-Перша гра.
+The first game.
 
-- Лобі, траса й торнадо, яке женеться за гравцями й зносить дерева та будинки.
-- Більша карта й правдоподібніше торнадо.
+- Lobby, track and a tornado that chases players and knocks down trees and houses.
+- A bigger map and a more believable tornado.
 - Shift Lock.
-- Бігові доріжки замість кульок. На доріжці досить стояти.
-- Хто стоїть на доріжці, того не переносить у забіг.
-- Кубки за втечу від торнадо.
-- Магазин слідів, які додають швидкості.
-- Гра для дітей 5–8 років.
-- Приріст на доріжці 20 очок.
-- Адмін-команди в чаті, політ `/fly`, команди для інших гравців. Адміни тільки зі списку.
-- Обкладинка: хлопчик тікає від торнадо.
-- Довша траса (4000 студів) без жовтих смужок на дорозі.
-- Гра опублікована з татового акаунта.
+- Treadmills instead of balls. Standing on a treadmill is enough.
+- Whoever stands on a treadmill is not moved into the race.
+- Cups for escaping the tornado.
+- A shop of trails that add speed.
+- A game for children aged 5–8.
+- Treadmill gain of 20 points.
+- Admin commands in chat, flying with `/fly`, commands for other players. Admins only from the list.
+- Cover: a boy running from a tornado.
+- A longer track (4000 studs) without yellow stripes on the road.
+- The game is published from Dad's account.
