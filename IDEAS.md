@@ -8,8 +8,6 @@ Write however you like, in your own words. One idea, one line. You can also ask 
 
 Write here. The higher up, the sooner it gets done.
 
-- [ ] Finish the description on the game page: pets, worlds, quests, track pickups. (The owner does this in Creator Hub; the factory only prepares the text in `docs/`.)
-
 ## Big ideas
 
 The factory does not publish these by itself. It can prepare a pull request, and the owner merges it.
@@ -30,4 +28,5 @@ Small ideas the factory noticed by itself and has not done yet.
 
 Here the factory records what is already in the game, with the date.
 
+- [x] 2026-12-18: English title and description for the game page, with Ukrainian versions, in `docs/STORE_PAGE.md`; the owner pastes them in Creator Hub
 - [x] 2026-12-17: Star trail for 35 cups (+30), pricier than the gold one, so there is something to save cups for after 20

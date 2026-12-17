@@ -62,6 +62,7 @@ Nobody placed the map by hand in Studio: the lobby, track, treadmills and tornad
 - [Update factory](docs/FACTORY.md): how the game updates every night without a person
 - [Idea list](IDEAS.md)
 - [Publishing to Roblox](docs/PUBLISHING.md)
+- [Store page](docs/STORE_PAGE.md): the page title, description and Creator Hub steps
 - [Admin commands](docs/ADMIN.md)
 - [Changelog](CHANGELOG.md)
 - [Rules for AI assistants](AGENTS.md)

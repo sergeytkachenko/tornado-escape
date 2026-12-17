@@ -87,7 +87,7 @@ A code rollback does not touch players' speed, cups or purchases. But the old ve
 ## Game page
 
 - The icon and thumbnail are in `art/out/`. They are uploaded in Creator Hub in the game settings.
-- The description on the page mentions only trails so far. Pets, worlds, quests and pickups are not in it yet.
+- The page title and description, their Ukrainian versions and the Creator Hub steps are in [STORE_PAGE.md](STORE_PAGE.md).
 
 ## So that children can join the game
 
