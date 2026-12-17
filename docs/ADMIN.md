@@ -1,35 +1,35 @@
-# Адмін-команди
+# Admin commands
 
-Команди пишуться в чат гри. Працюють тільки для адмінів. Над головою адміна висить позначка «👑 АДМІН».
+Commands are typed in the game chat. They work only for admins. An admin has a 👑 admin badge above their head.
 
-Команду можна почати з `/` або з `;`:
+A command can start with `/` or with `;`:
 
 ```
 /speed 500
 ;speed 500
 ```
 
-## Команди для гравця
+## Player commands
 
-Без імені команда діє на самого адміна. Щоб вона подіяла на іншого, допиши в кінці його ім'я.
+Without a name, a command acts on the admin. To make it act on someone else, add their name at the end.
 
-| Команда | Що робить |
+| Command | What it does |
 | --- | --- |
-| `/admin` | Показує список команд |
-| `/fly` | Вмикає й вимикає політ: WASD летить за камерою, Пробіл угору, Ctrl униз |
-| `/speed 500` | Ставить очки швидкості |
-| `/cups 10` | Додає кубки |
-| `/jump 120` | Ставить силу стрибка (до 500) |
-| `/tp finish` | Телепорт: `finish`, `start` або `lobby` |
+| `/admin` | Shows the command list |
+| `/fly` | Turns flying on and off: WASD flies where the camera looks, Space goes up, Ctrl down |
+| `/speed 500` | Sets speed points |
+| `/cups 10` | Adds cups |
+| `/jump 120` | Sets jump power (up to 500) |
+| `/tp finish` | Teleport: `finish`, `start` or `lobby` |
 
-Кого вказати замість імені:
+Who to name instead of a name:
 
-| Слово | Кого стосується |
+| Word | Who it targets |
 | --- | --- |
-| ім'я або його початок | Одного гравця. Підходить і ім'я, і нік. Можна з `@` |
-| `all`, `всі` | Усіх на сервері |
-| `others`, `інші` | Усіх, крім адміна |
-| `me`, `я` | Самого адміна |
+| a name or its beginning | One player. Both the name and the display name work. `@` is allowed |
+| `all`, `всі` | Everyone on the server |
+| `others`, `інші` | Everyone except the admin |
+| `me`, `я` | The admin |
 
 ```
 /speed 500 Petro
@@ -38,38 +38,38 @@
 /tp lobby others
 ```
 
-Якщо початок імені підходить кільком гравцям, гра перелічить їх і попросить написати точніше. Порядок слів можна переплутати: `/speed Petro 500` теж спрацює.
+If the beginning of a name matches several players, the game lists them and asks you to be more precise. The word order can be mixed up: `/speed Petro 500` works too.
 
-## Команди для сервера
+## Server commands
 
-| Команда | Що робить |
+| Command | What it does |
 | --- | --- |
-| `/level 3` | Ставить рівень торнадо (від 1 до 100) |
-| `/event гроза` | Подія наступних забігів: `гроза`, `вітер`, `каміння`, `смерч`, `туман`, `золото`, `нічого`. Щоб повернути випадкові: `випадково` |
-| `/theme зима` | Траса наступних забігів: `луг`, `пустеля`, `зима`, `місто`. Щоб повернути випадкову: `випадково` |
+| `/level 3` | Sets the tornado level (1 to 100) |
+| `/event lightning` | Event for the next races: `lightning`, `wind`, `debris`, `twister`, `fog`, `golden`, `none`. To go back to random ones: `random` |
+| `/theme winter` | Track for the next races: `meadow`, `desert`, `winter`, `city`. To go back to a random one: `random` |
 
-Події й теми можна писати й англійською: `lightning`, `wind`, `debris`, `twister`, `fog`, `golden`, `none`, `random`, `meadow`, `desert`, `winter`, `city`.
+Events and themes can also be typed in Ukrainian: `гроза`, `вітер`, `каміння`, `смерч`, `туман`, `золото`, `нічого`, `випадково`, `луг`, `пустеля`, `зима`, `місто`.
 
-Подія й тема тримаються, поки адмін їх не скине або сервер не закриється.
+The event and the theme stay until the admin resets them or the server shuts down.
 
-## Як додати адміна
+## How to add an admin
 
-Адмінів визначає список UserId у [`src/Admin.server.luau`](../src/Admin.server.luau):
+Admins are defined by the UserId list in [`src/Admin.server.luau`](../src/Admin.server.luau):
 
 ```lua
 local EXTRA_ADMINS = { 9224384879, 5359084825 }
 ```
 
-1. Дізнайся UserId гравця: це число в адресі його профілю на roblox.com.
-2. Допиши число в список через кому.
-3. Збери й опублікуй гру.
+1. Find the player's UserId: it is the number in the address of their profile on roblox.com.
+2. Add the number to the list, separated by a comma.
+3. Build and publish the game.
 
-Власник гри не стає адміном сам собою: його UserId теж має бути в списку. Нік не підходить, бо його можна змінити, а UserId лишається той самий.
+The game owner does not become an admin automatically: their UserId has to be on the list too. A username does not work, because it can be changed, while the UserId stays the same.
 
-## Навіщо це
+## Why this exists
 
-Адмін-команди потрібні, щоб перевіряти гру й бавитися з друзями, не ламаючи баланс для всіх. Числа в `Config.luau` заради «хочу мільйон швидкості» не міняємо.
+Admin commands are for testing the game and playing around with friends without breaking the balance for everyone. We do not change the numbers in `Config.luau` for "I want a million speed".
 
-## Перевірка
+## Testing
 
-Автотест виконує команди через тестовий гачок, бо в Studio чату немає. У справжньому чаті гри їх перевіряє людина.
+The self-test runs the commands through a test hook, because Studio has no chat. A person checks them in the real game chat.

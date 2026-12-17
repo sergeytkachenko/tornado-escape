@@ -1,102 +1,102 @@
-# Публікація в Roblox
+# Publishing to Roblox
 
-## Де живе гра
+## Where the game lives
 
 | | |
 | --- | --- |
-| Назва | убегайте от тарнада і палучяйте кубкі |
-| Власник | акаунт тата, Bombascter |
-| ID гри (experience) | 10788270022 |
-| ID місця (place) | 120154332613700 |
-| Сторінка | https://www.roblox.com/games/120154332613700 |
-| Жанр | Simulation |
-| Опублікована версія | дивись останній тег `vNN` у git (перша через конвеєр: v18 від 16.12.2026) |
+| Name | `убегайте от тарнада і палучяйте кубкі` |
+| Owner | Dad's account, Bombascter |
+| Game ID (experience) | 10788270022 |
+| Place ID | 120154332613700 |
+| Page | https://www.roblox.com/games/120154332613700 |
+| Genre | Simulation |
+| Published version | see the latest `vNN` tag in git (the first through the pipeline: v18 on 2026-12-16) |
 
-На іншому акаунті лишилась стара копія гри (ID 10787703390). Її ми не оновлюємо й не чіпаємо.
+An old copy of the game is left on another account (ID 10787703390). We do not update it or touch it.
 
-## Два шляхи публікації
+## Two ways to publish
 
-1. **Через git (основний, щойно запрацює фабрика).** Зміна потрапляє в `main`, а GitHub Actions перевіряє її й публікує через Roblox API. Докладно: [FACTORY.md](FACTORY.md). Після першої вдалої публікації цим шляхом зі Studio більше не публікуємо, інакше git і гра розійдуться.
-2. **Через Studio (як було до фабрики).** Описано нижче. Лишається запасним шляхом, якщо конвеєр не працює.
+1. **Through git (the main way since 2026-12-16).** A change lands in `main`, and GitHub Actions checks it and publishes it through the Roblox API. Details: [FACTORY.md](FACTORY.md). Since the first successful publish this way we no longer publish from Studio; otherwise git and the game drift apart.
+2. **Through Studio (as before the factory).** Described below. It stays as a fallback in case the pipeline does not work.
 
-## Хто що робить
+## Who does what
 
-Публікує дорослий власник акаунта. Тільки він:
+The adult account owner publishes. Only they:
 
-- входить в акаунт, вводить пароль і коди;
-- проходить «я не робот», підтвердження віку, двоетапну перевірку;
-- заповнює анкету вмісту й погоджує умови;
-- каже «публікуй».
+- sign in to the account, enter the password and codes;
+- pass "I'm not a robot", age verification, two-step verification;
+- fill in the content questionnaire and accept the terms;
+- say "publish".
 
-Паролі й коди не записуємо ні в репозиторій, ні в чат із помічником.
+Passwords and codes are written neither into the repository nor into the chat with the assistant.
 
-## Перед публікацією
+## Before publishing
 
-- [ ] Автотест пройшов: `fail=0`, помилок у Output немає ([DEVELOPMENT.md](DEVELOPMENT.md)).
-- [ ] Зібрано чисту версію: `python build.py`.
-- [ ] У зібраному файлі немає тестових скриптів (`SelfTest`, `TestCmd`, `TEST BUILD`).
-- [ ] Зміни закомічені.
-- [ ] Власник сказав публікувати й сказав, у яку гру.
+- [ ] The self-test passed: `fail=0`, no errors in Output ([DEVELOPMENT.md](DEVELOPMENT.md)).
+- [ ] The clean version is built: `python build.py`.
+- [ ] The built file has no test scripts (`SelfTest`, `TestCmd`, `TEST BUILD`).
+- [ ] The changes are committed.
+- [ ] The owner said to publish, and said to which game.
 
-## Як публікуємо через Studio
+## How we publish through Studio
 
-Гра в Roblox це хмарне місце. Ми не замінюємо його файлом, а оновлюємо в ньому скрипти, тому налаштування гри лишаються як були.
+The game in Roblox is a cloud place. We do not replace it with a file; we update the scripts inside it, so the game settings stay as they were.
 
-1. Відкрий у Studio хмарне місце: File → Open from Roblox або File → Recent, гра «убегайте от тарнада і палучяйте кубкі».
-2. Для кожного зміненого файла з `src/` відкрий однойменний скрипт (Ctrl+P, назва, Enter), виділи все (Ctrl+A) і встав новий текст. Скрипти в Studio називаються як файли без розширення: `Config`, `GameManager`, `Admin`, `HUD`, `TornadoFX`, `Shop`, `TreadmillFX`, `ShiftLock`, `Fly`.
-3. Якщо додався новий файл, створи скрипт у тому самому місці дерева, що й у `build.py`.
-4. Перевір вставку: останній рядок у редакторі має збігатися з кількістю рядків файла, а перший рядок бути його заголовком.
-5. Пробний запуск: Test → Start Test Session → Test, півтори хвилини гри. У Output не має бути помилок скриптів. Попередження про DataStore від `GameManager` очікуване: у Studio збереження для цього місця вимкнене.
-6. Зупини тест і натисни File → Publish (Alt+P).
-7. В Output має з'явитись «Place published. Eligible players can now play this place in Roblox.» і номер версії.
+1. Open the cloud place in Studio: File → Open from Roblox or File → Recent, the game `убегайте от тарнада і палучяйте кубкі`.
+2. For each changed file in `src/`, open the script with the same name (Ctrl+P, the name, Enter), select all (Ctrl+A) and paste the new text. Scripts in Studio are named like the files without the extension: `Config`, `GameManager`, `Admin`, `HUD`, `TornadoFX`, `Shop`, `TreadmillFX`, `ShiftLock`, `Fly`.
+3. If a new file was added, create a script in the same place in the tree as in `build.py`.
+4. Check the paste: the last line number in the editor must match the file's line count, and the first line must be its header.
+5. Trial run: Test → Start Test Session → Test, a minute and a half of play. Output must show no script errors. The DataStore warning from `GameManager` is expected: in Studio saving is disabled for this place.
+6. Stop the test and press File → Publish (Alt+P).
+7. Output must show "Place published. Eligible players can now play this place in Roblox." and the version number.
 
-## Після публікації
+## After publishing
 
-1. Перевір, що оновлення дійшло. Відкрий у браузері:
+1. Check that the update arrived. Open in a browser:
 
    ```
    https://games.roblox.com/v1/games?universeIds=10788270022
    ```
 
-   Поле `updated` має показувати щойний час (за UTC).
-2. Постав тег у git з номером версії, який показала Studio:
+   The `updated` field must show the time just now (in UTC).
+2. Tag git with the version number Studio showed:
 
    ```bash
-   git tag -a v18 -m "Опубліковано в Roblox як v18"
+   git tag -a vNN -m "Published to Roblox as vNN"
    ```
-3. Допиши версію в `CHANGELOG.md`.
-4. Зайди в гру зі звичайного акаунта й подивись очима на те, чого не бачить автотест.
+3. Add the version to `CHANGELOG.md`.
+4. Join the game from a regular account and look with your own eyes at what the self-test does not see.
 
-Номери версій дає Roblox, і вони йдуть із пропусками: після v15 була v17. Схоже, він рахує і проміжні збереження.
+Roblox assigns the version numbers, and they come with gaps: after v15 came v17. It seems to count intermediate saves too.
 
-## Якщо щось пішло не так
+## If something went wrong
 
-Стару версію можна повернути двома шляхами:
+An old version can be brought back in two ways:
 
-- Roblox зберігає історію версій місця, і попередню можна відновити в Creator Hub. Ми цим шляхом ще не користувались.
-- Або зібрати стару версію з git і вставити її скрипти так само, як нові:
+- Roblox keeps the place's version history, and an earlier version can be restored in Creator Hub. We have not used this yet.
+- Or build an old version from git and paste its scripts the same way as new ones:
 
   ```bash
-  git checkout v15
+  git checkout v18
   python build.py
   git checkout main
   ```
 
-Відкат коду не чіпає швидкість, кубки й покупки гравців. Але стара версія не знає нових полів і при наступному збереженні їх не запише. Наприклад, після відкату з v17 зникне прогрес завдань дня.
+A code rollback does not touch players' speed, cups or purchases. But the old version does not know the new fields and will not write them on the next save. For example, rolling back to a version before v17 loses the daily quest progress.
 
-## Сторінка гри
+## Game page
 
-- Іконка й мініатюра лежать в `art/out/`. Вони завантажуються в Creator Hub у налаштуваннях гри.
-- Опис на сторінці зараз згадує лише сліди. Улюбленців, світи, завдання й бонуси туди ще не дописано.
+- The icon and thumbnail are in `art/out/`. They are uploaded in Creator Hub in the game settings.
+- The description on the page mentions only trails so far. Pets, worlds, quests and pickups are not in it yet.
 
-## Щоб у гру могли зайти діти
+## So that children can join the game
 
-Гра зроблена для дітей 5–8 років, але вікову позначку ставить Roblox за анкетою вмісту. На дитячому акаунті ми бачили гру закритою.
+The game is made for children aged 5–8, but Roblox sets the age rating from the content questionnaire. On a child's account we saw the game as closed.
 
-Що лишилось зробити власникові в Creator Hub (станом на 16.12.2026 не зроблено):
+What the owner still has to do in Creator Hub (not done as of 2026-12-16):
 
-- [ ] Заповнити анкету вмісту для цієї гри. Відповідати треба за тим, що в грі є насправді: крові, зброї, азартних ігор і покупок за справжні гроші немає, а є торнадо, яке підкидає персонажа, блискавки й каміння, що сповільнюють.
-- [ ] Якщо Roblox попросить, підтвердити вік і ввімкнути двоетапну перевірку.
-- [ ] На дитячому акаунті перевірити батьківський контроль: чи дозволена гра з такою позначкою.
+- [ ] Fill in the content questionnaire for this game. Answer by what the game really has: no blood, no weapons, no gambling and no purchases with real money; there is a tornado that tosses the character, and lightning and rocks that slow you down.
+- [ ] If Roblox asks, verify age and turn on two-step verification.
+- [ ] On the child's account, check parental controls: whether a game with this rating is allowed.
 
-Правила Roblox щодо віку змінюються, тож перед заповненням варто перечитати довідку Creator Hub.
+Roblox age rules change, so reread the Creator Hub help before filling it in.

@@ -1,8 +1,8 @@
-# Фабрика
+# Factory
 
-- `PROMPT.md`: правила нічного агента.
-- `roblox.json`: ID гри й місця в Roblox.
-- `reports/`: звіти за кожну ніч.
-- `PAUSED`: якщо цей файл є, фабрика стоїть. Нічний агент нічого не робить, публікація пропускається.
+- `PROMPT.md`: night agent rules.
+- `roblox.json`: game and place IDs in Roblox.
+- `reports/`: a report for every night.
+- `PAUSED`: if this file exists, the factory stands still. The night agent does nothing and publishing is skipped.
 
-Як усе працює: [docs/FACTORY.md](../docs/FACTORY.md).
+How it all works: [docs/FACTORY.md](../docs/FACTORY.md).

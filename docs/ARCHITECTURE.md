@@ -1,133 +1,133 @@
-# Як влаштований код
+# How the code works
 
-## Файли
+## Files
 
-| Файл | Де працює | Що робить |
+| File | Runs on | What it does |
 | --- | --- | --- |
-| `src/Config.luau` | ReplicatedStorage, модуль | Увесь баланс: числа, товари магазину, події, звуки, завдання, формули |
-| `src/GameManager.server.luau` | Сервер | Будує карту, веде раунди й торнадо, рахує швидкість і кубки, магазин, збереження, підказку новачку, ритм, бонуси, завдання, таблицю найкращих |
-| `src/Admin.server.luau` | Сервер | Команди адміна в чаті |
-| `src/HUD.client.luau` | Клієнт | Статус раунду, швидкість, відстань до торнадо, повідомлення, підказка новачку, смужка забігу, відлік, віджет ритму, панель завдань |
-| `src/TornadoFX.client.luau` | Клієнт | Малює воронку торнадо, небо, блискавки. Унизу файла всі звуки гри й кнопка вимкнення звуку |
-| `src/Shop.client.luau` | Клієнт | Вікно магазину з вкладками |
-| `src/TreadmillFX.client.luau` | Клієнт | Рухає смужки на доріжках і вмикає анімацію бігу |
-| `src/ShiftLock.client.luau` | Клієнт | Власний Shift Lock: клавіша Shift або кнопка на екрані |
-| `src/Fly.client.luau` | Клієнт | Політ для адміна |
+| `src/Config.luau` | ReplicatedStorage, module | All balance: numbers, shop items, events, sounds, quests, formulas |
+| `src/GameManager.server.luau` | Server | Builds the map, runs rounds and the tornado, computes speed and cups, shop, saving, newcomer tutorial, rhythm, pickups, quests, leaderboard |
+| `src/Admin.server.luau` | Server | Admin chat commands |
+| `src/HUD.client.luau` | Client | Round status, speed, distance to the tornado, messages, newcomer tutorial, race progress bar, countdown, rhythm widget, quest panel |
+| `src/TornadoFX.client.luau` | Client | Draws the tornado funnel, sky, lightning. At the bottom of the file: all game sounds and the mute button |
+| `src/Shop.client.luau` | Client | Shop window with tabs |
+| `src/TreadmillFX.client.luau` | Client | Moves the stripes on the treadmills and turns on the running animation |
+| `src/ShiftLock.client.luau` | Client | Custom Shift Lock: the Shift key or an on-screen button |
+| `src/Fly.client.luau` | Client | Flying for admins |
 
-Серверні скрипти лежать у ServerScriptService, клієнтські в StarterPlayerScripts. Дерево описане двічі й має збігатися: у `build.py` і в `default.project.json`.
+Server scripts live in ServerScriptService, client scripts in StarterPlayerScripts. The tree is described twice and the two must match: in `build.py` and in `default.project.json`.
 
-## Хто що вирішує
+## Who decides what
 
-Сервер вирішує все, що впливає на гру. Клієнт малює й надсилає прохання.
+The server decides everything that affects the game. The client draws and sends requests.
 
 ```
-клієнт                         сервер
+client                         server
 ──────                         ──────
-натиснув E      ── TrainHit ──▶  звіряє з годинником сервера, міняє комбо
-натиснув «Купити» ── Shop ────▶  перевіряє кубки, списує, зберігає
-                ◀── Notify ────  текст повідомлення
-                ◀── Sfx ───────  назва звуку
-                ◀── Flung ─────  торнадо підкинуло
-                ◀── Gust ──────  порив вітру
-                ◀── RoundStart ─ забіг почався
-читає атрибути  ◀══════════════  ставить атрибути гравця
+pressed E       ── TrainHit ──▶  checks against the server clock, updates combo
+pressed "Buy"   ── Shop ──────▶  checks cups, deducts, saves
+                ◀── Notify ────  message text
+                ◀── Sfx ───────  sound name
+                ◀── Flung ─────  tossed by the tornado
+                ◀── Gust ──────  wind gust
+                ◀── RoundStart ─ race started
+reads attributes ◀═════════════  sets player attributes
 ```
 
-## Зв'язок сервера й клієнта
+## Server and client communication
 
-Усе лежить у ReplicatedStorage.
+Everything lives in ReplicatedStorage.
 
-**Папка `Remotes`:**
+**`Remotes` folder:**
 
-| Назва | Тип | Напрям | Навіщо |
+| Name | Type | Direction | Purpose |
 | --- | --- | --- | --- |
-| `Notify` | RemoteEvent | сервер → клієнт | Повідомлення на екрані (текст, колір) |
-| `Sfx` | RemoteEvent | сервер → клієнт | Зіграти звук за назвою з `Config.SOUNDS` |
-| `Flung` | RemoteEvent | сервер → клієнт | Торнадо підкинуло гравця |
-| `Gust` | RemoteEvent | сервер → клієнт | Порив вітру зносить убік |
-| `RoundStart` | RemoteEvent | сервер → клієнт | Початок забігу |
-| `TrainHit` | RemoteEvent | клієнт → сервер | Натискання в ритм |
-| `Shop` | RemoteFunction | клієнт → сервер | Купити, одягнути, зняти, переродитись. Повертає стан магазину |
+| `Notify` | RemoteEvent | server → client | On-screen message (text, color) |
+| `Sfx` | RemoteEvent | server → client | Play a sound by its name in `Config.SOUNDS` |
+| `Flung` | RemoteEvent | server → client | The tornado tossed the player |
+| `Gust` | RemoteEvent | server → client | A wind gust pushes sideways |
+| `RoundStart` | RemoteEvent | server → client | Race start |
+| `TrainHit` | RemoteEvent | client → server | A rhythm press |
+| `Shop` | RemoteFunction | client → server | Buy, equip, unequip, rebirth. Returns the shop state |
 
-**Значення:**
+**Values:**
 
-| Назва | Що в ньому |
+| Name | Contents |
 | --- | --- |
-| `Status` | Рядок стану раунду для HUD |
-| `Level` | Рівень торнадо |
-| `RoundInfo` | Тема й подія поточного забігу |
-| атрибут `RoundEvent` | Код події поточного забігу або `none` |
-| атрибути `ForceEvent`, `ForceTheme` | Подія й тема, які задав адмін |
+| `Status` | Round status line for the HUD |
+| `Level` | Tornado level |
+| `RoundInfo` | Theme and event of the current race |
+| attribute `RoundEvent` | Event code of the current race, or `none` |
+| attributes `ForceEvent`, `ForceTheme` | Event and theme set by an admin |
 
-**Атрибути гравця** (ставить сервер, читає клієнт):
+**Player attributes** (set by the server, read by the client):
 
-| Атрибут | Що означає |
+| Attribute | Meaning |
 | --- | --- |
-| `TrailBoost` | Буст швидкості від одягненого сліду |
-| `GainMult` | Множник приросту швидкості |
-| `OnTreadmill` | Стоїть на доріжці: клієнт вмикає анімацію бігу |
-| `Training` | Тренується: клієнт показує смужку ритму |
-| `Combo` | Рівень комбо від 0 до 5 |
-| `Quests` | Завдання дня у форматі JSON |
-| `Shield` | Є щит із траси |
-| `Boosted` | Діє прискорювач |
-| `TutorialStep` | Крок підказки: 1 іди на доріжку, 2 тренуйся, 3 тікай, 4 магазин, 0 пройдено |
-| `TutorialProgress` | Смужка другого кроку, від 0 до 1 |
-| `AdminFly` | Адмін увімкнув політ |
+| `TrailBoost` | Speed boost from the equipped trail |
+| `GainMult` | Speed gain multiplier |
+| `OnTreadmill` | Standing on a treadmill: the client turns on the running animation |
+| `Training` | Training: the client shows the rhythm bar |
+| `Combo` | Combo level from 0 to 5 |
+| `Quests` | Daily quests as JSON |
+| `Shield` | Has a shield from the track |
+| `Boosted` | A speed boost is active |
+| `TutorialStep` | Tutorial step: 1 go to the treadmill, 2 train, 3 escape, 4 shop, 0 done |
+| `TutorialProgress` | Progress bar of step two, from 0 to 1 |
+| `AdminFly` | The admin turned on flying |
 
-Швидкість і кубки видно всім у `leaderstats` («Швидкість», «Кубки»). Окремо в гравця лежать `TotalCups` і `Rebirths`.
+Speed and cups are visible to everyone in `leaderstats` (`Швидкість` "Speed", `Кубки` "Cups"). The player also holds `TotalCups` and `Rebirths` separately.
 
-## Раунд
+## Round
 
-1. Перерва `Config.INTERMISSION` секунд. Рядок стану рахує час до забігу.
-2. Сервер бере всіх живих гравців, які не стоять на доріжці. Якщо таких немає, забігу не буде.
-3. Обирає тему й подію (або бере задані адміном), будує декорації й бонуси.
-4. Переносить бігунів на старт, відлік, ворота відчиняються.
-5. Щокадру рухає ядро торнадо, зносить декорації, перевіряє, кого наздогнало, хто на фініші, хто зібрав бонус.
-6. Забіг кінчається, коли всі фінішували чи спіймані або минуло `ROUND_MAX_TIME`.
-7. Рівень торнадо росте чи падає, торнадо ще 5 секунд іде далі й зникає.
+1. Intermission of `Config.INTERMISSION` seconds. The status line counts down to the race.
+2. The server takes every living player who is not standing on a treadmill. If there are none, there is no race.
+3. It picks a theme and an event (or takes the ones an admin set), builds scenery and pickups.
+4. It moves the runners to the start, counts down, the gates open.
+5. Every frame it moves the tornado core, knocks down scenery, and checks who was caught, who finished and who collected a pickup.
+6. The race ends when everyone has finished or been caught, or after `ROUND_MAX_TIME`.
+7. The tornado level goes up or down, the tornado keeps going for 5 more seconds and disappears.
 
-## Карта
+## Map
 
-Карту будує `GameManager` під час запуску в папці `Workspace.Map`: лобі, дорогу, бар'єри, позначки відстані, ворота, фініш із великим кубком, бігові доріжки, таблицю найкращих.
+`GameManager` builds the map at startup in the `Workspace.Map` folder: lobby, road, barriers, distance markers, gates, a finish with a big cup, treadmills, leaderboard.
 
-- Дорога й земля складені із сегментів, бо деталь у Roblox не буває довшою за 2048 студів.
-- Декорації теми (`Map.Scenery`) і бонуси з небезпеками (`Map.Hazards`) створюються заново перед кожним забігом.
-- `StreamingEnabled` вимкнено, тож клієнт отримує всю карту одразу. Клієнтські скрипти розраховують на це, коли шукають доріжки й ядро торнадо.
+- The road and the ground are made of segments, because a part in Roblox cannot be longer than 2048 studs.
+- Theme scenery (`Map.Scenery`) and pickups with hazards (`Map.Hazards`) are rebuilt before every race.
+- `StreamingEnabled` is off, so the client gets the whole map at once. Client scripts rely on this when they look for treadmills and the tornado core.
 
-## Збереження
+## Saving
 
-DataStore `TornadoEscape_v1`, ключ `u_<UserId>`. Для таблиці найкращих є OrderedDataStore `TornadoTop_v1` з кількістю зароблених кубків.
+DataStore `TornadoEscape_v1`, key `u_<UserId>`. The leaderboard uses the OrderedDataStore `TornadoTop_v1` with the number of cups earned.
 
-Що зберігається:
+What is saved:
 
 ```
 speed, cups, totalCups, rebirths
-owned, equipped            сліди
-pets, petEquipped          улюбленці
-worlds                     куплені світи
-dailyDay, dailyStreak      щоденна нагорода
-tutorialDone               підказку пройдено
-questDay, questProgress, questDone   завдання дня
+owned, equipped            trails
+pets, petEquipped          pets
+worlds                     bought worlds
+dailyDay, dailyStreak      daily reward
+tutorialDone               tutorial finished
+questDay, questProgress, questDone   daily quests
 ```
 
-Правила:
+Rules:
 
-- Якщо дані не прочиталися, `canSave` лишається `false` і цей гравець у цій сесії не зберігається. Так помилка читання не затре справжній запис.
-- Зберігається раз на `AUTOSAVE_INTERVAL` секунд, після покупки, коли гравець виходить і коли сервер закривається.
-- У Studio для хмарного місця збереження вимкнене, тож у Output буде попередження від `GameManager`. Це очікувано.
-- Нове поле додаємо так, щоб старий запис без нього читався.
-- Якщо формат змінюється несумісно, міняємо назву сховища в `Config.DATASTORE_NAME`. Тоді всі гравці почнуть з нуля, тож робимо це лише свідомо.
+- If the data could not be read, `canSave` stays `false` and this player is not saved in this session. That way a read error cannot overwrite the real record.
+- Saving happens every `AUTOSAVE_INTERVAL` seconds, after a purchase, when the player leaves and when the server shuts down.
+- In Studio, saving is disabled for the cloud place, so `GameManager` prints a warning in Output. That is expected.
+- A new field is added so that an old record without it still reads.
+- If the format changes incompatibly, we change the store name in `Config.DATASTORE_NAME`. Then every player starts from zero, so we only do it deliberately.
 
-## Адмін-команди
+## Admin commands
 
-`Admin.server.luau` реєструє кожну команду як `TextChatCommand` (`/speed`) і слухає повідомлення, що починаються з `;` (`;speed`). Перш ніж щось виконати, перевіряє, чи UserId гравця є в списку `EXTRA_ADMINS`. Докладніше в [ADMIN.md](ADMIN.md).
+`Admin.server.luau` registers every command as a `TextChatCommand` (`/speed`) and listens for messages that start with `;` (`;speed`). Before running anything, it checks that the player's UserId is in the `EXTRA_ADMINS` list. More in [ADMIN.md](ADMIN.md).
 
-## Як додати щось нове
+## How to add something new
 
-1. Числа й назви клади в `Config.luau`.
-2. Логіку пиши на сервері в `GameManager`. Стан для екрана віддавай атрибутом гравця.
-3. Екран малюй у `HUD` або в окремому клієнтському файлі. Якщо файл новий, додай його в `build.py`, `build_test.py` і `default.project.json`.
-4. Якщо треба зберігати, додай поле в `saveData` і читання в `onPlayerAdded`.
-5. Допиши перевірки в `test/SelfTestClient.client.luau`.
-6. Онови `docs/GAME_DESIGN.md` і `CHANGELOG.md`.
+1. Put numbers and names in `Config.luau`.
+2. Write the logic on the server in `GameManager`. Hand state to the screen through a player attribute.
+3. Draw the screen in `HUD` or in a separate client file. If the file is new, add it to `build.py`, `build_test.py` and `default.project.json`.
+4. If it has to be saved, add a field to `saveData` and reading it to `onPlayerAdded`.
+5. Add checks to `test/SelfTestClient.client.luau`.
+6. Update `docs/GAME_DESIGN.md` and `CHANGELOG.md`.

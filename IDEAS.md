@@ -1,33 +1,33 @@
-# Ідеї для гри
+# Game ideas
 
-Сюди пишемо, що хочеться додати чи виправити. Щоночі фабрика бере одну ідею згори розділу «Наші ідеї». Якщо він порожній, вона обирає щось мале сама.
+This is where we write what we want to add or fix. Every night the factory takes one idea from the top of the "Our ideas" section. If it is empty, the factory picks something small by itself.
 
-Писати можна як завгодно, своїми словами. Одна ідея, один рядок. Можна попросити Claude в чаті: «додай ідею: ...».
+Write however you like, in your own words. One idea, one line. You can also ask Claude in chat: "add an idea: ...".
 
-## Наші ідеї
+## Our ideas
 
-Пишіть сюди. Що вище, то раніше зробиться.
+Write here. The higher up, the sooner it gets done.
 
-- [ ] Дописати на сторінці гри опис: улюбленці, світи, завдання, бонуси на трасі. (Це робить власник у Creator Hub, фабрика лише підготує текст у `docs/`.)
+- [ ] Finish the description on the game page: pets, worlds, quests, track pickups. (The owner does this in Creator Hub; the factory only prepares the text in `docs/`.)
 
-## Великі ідеї
+## Big ideas
 
-Їх фабрика сама не публікує. Вона може підготувати pull request, а зливає його власник.
+The factory does not publish these by itself. It can prepare a pull request, and the owner merges it.
 
-- [ ] Розвилки й трампліни на трасі
-- [ ] Забіги з босом
-- [ ] Спостереження за забігом для тих, кого спіймало торнадо
-- [ ] Таблиця підсумків після забігу
-- [ ] Винести правила гри з `GameManager` в окремі модулі, щоб їх можна було перевіряти в хмарі без Studio
+- [ ] Forks and ramps on the track
+- [ ] Boss races
+- [ ] Watching the race for those the tornado caught
+- [ ] Results table after the race
+- [ ] Move the game rules out of `GameManager` into separate modules, so they can be tested in the cloud without Studio
 
-## Ідеї фабрики
+## Factory ideas
 
-Малі ідеї, які фабрика помітила сама й ще не зробила.
+Small ideas the factory noticed by itself and has not done yet.
 
-- [ ] Улюбленець між дракончиком і єдинорогом: стрибок ціни зі 100 до 250 завеликий
+- [ ] A pet between the dragon and the unicorn: the price jump from 100 to 250 is too big
 
-## Зроблено
+## Done
 
-Тут фабрика записує, що вже в грі, з датою.
+Here the factory records what is already in the game, with the date.
 
-- [x] 17.12.2026: Зоряний слід за 35 кубків (+30), дорожчий за золотий, щоб було на що збирати кубки після 20
+- [x] 2026-12-17: Star trail for 35 cups (+30), pricier than the gold one, so there is something to save cups for after 20

@@ -1,102 +1,102 @@
-# Розробка й перевірка
+# Development and testing
 
-## Що потрібно
+## Requirements
 
-- **Python 3** для збірки. Додаткові пакети не потрібні.
-- **Roblox Studio** для запуску й публікації.
-- За бажанням **Rojo**: `default.project.json` описує те саме дерево, що й `build.py`.
-- Для картинок: `pip install cairocffi`.
+- **Python 3** for building. No extra packages needed.
+- **Roblox Studio** for running and publishing.
+- Optionally **Rojo**: `default.project.json` describes the same tree as `build.py`.
+- For images: `pip install cairocffi`.
 
-## Збірка
-
-```bash
-python build.py          # TornadoEscape.rbxlx: чиста гра
-python build_test.py     # TornadoEscape-test.rbxlx: гра з автотестом
-```
-
-`build.py` бере файли з `src/` і складає з них XML-файл місця. Зібрані файли в git не потрапляють (див. `.gitignore`).
-
-Ці файли для Studio. Хмара Roblox їх не приймає, тому для публікації конвеєр збирає місце Rojo: `rojo build default.project.json --output TornadoEscape.rbxl`. Дерево в `build.py` і в `default.project.json` має збігатися, це стежить `tools/check.py`.
-
-Luau поза Studio ми не компілюємо, тож синтаксичну помилку покаже лише запуск у Studio. Тому кожну зміну треба запустити.
-
-## Перевірки без Studio
+## Building
 
 ```bash
-python tools/check.py                 # збірка, заборонене, збереження; із luau ще синтаксис і баланс
-python tools/policy.py origin/main    # мала чи велика зміна порівняно з main
+python build.py          # TornadoEscape.rbxlx: the clean game
+python build_test.py     # TornadoEscape-test.rbxlx: the game with the self-test
 ```
 
-`tools/check.py` робить усе, що можна перевірити без запуску гри. Якщо на машині є `luau` і `luau-compile` (архів `luau-ubuntu.zip` чи його аналог зі сторінки релізів luau-lang/luau), він ще компілює кожен файл і проганяє правила балансу з `tests/unit/balance_spec.luau`. У GitHub Actions це обов'язково (`--strict`).
+`build.py` takes the files from `src/` and assembles an XML place file from them. Built files do not go into git (see `.gitignore`).
 
-Правила балансу це межі для чисел у `Config.luau`. Щоб вийти за межу, треба змінити й сам файл правил, а така зміна вважається великою.
+These files are for Studio. The Roblox cloud does not accept them, so for publishing the pipeline builds the place with Rojo: `rojo build default.project.json --output TornadoEscape.rbxl`. The tree in `build.py` and in `default.project.json` must match; `tools/check.py` watches that.
 
-Як із цього складається нічна фабрика: [FACTORY.md](FACTORY.md).
+Without `luau-compile` on your machine nothing compiles the Luau locally, so a syntax error shows up only in Studio or in the GitHub Actions checks on the pull request. That is why every change has to be run.
 
-## Автотест у Studio
+## Checks without Studio
 
-Тестова збірка додає два скрипти з `test/`:
+```bash
+python tools/check.py                 # build, forbidden code, saving; with luau also syntax and balance
+python tools/policy.py origin/main    # small or large change compared with main
+```
 
-- `SelfTest.server.luau` скорочує перерву між забігами до 5 секунд і дає тесту гачок `TestCmd` (поставити швидкість, задати подію й тему).
-- `SelfTestClient.client.luau` сам грає в гру: проходить підказку новачку, купує й одягає сліди та улюбленців, відкриває світи, перероджується, тренується в ритм, виконує завдання, перевіряє екран і звуки, біжить вісім забігів з усіма подіями й темами, збирає бонуси, дає себе спіймати, виконує адмін-команди.
+`tools/check.py` does everything that can be checked without running the game. If the machine has `luau` and `luau-compile` (the `luau-ubuntu.zip` archive or its equivalent from the luau-lang/luau releases page), it also compiles every file and runs the balance rules from `tests/unit/balance_spec.luau`. In GitHub Actions this is mandatory (`--strict`).
 
-Ще `build_test.py` змінює `Admin` у тестовій збірці: у Studio адміном стає кожен, і з'являється гачок `TestAdmin`, бо чату в Studio немає.
+The balance rules are limits for the numbers in `Config.luau`. To go past a limit, you have to change the rules file too, and such a change counts as large.
 
-### Як запустити
+How the nightly factory is built from these: [FACTORY.md](FACTORY.md).
+
+## Self-test in Studio
+
+The test build adds two scripts from `test/`:
+
+- `SelfTest.server.luau` shortens the break between races to 5 seconds and gives the test a `TestCmd` hook (set speed, force an event and a theme).
+- `SelfTestClient.client.luau` plays the game by itself: goes through the newcomer tutorial, buys and equips trails and pets, unlocks worlds, rebirths, trains on the beat, completes quests, checks the screen and sounds, runs eight races with every event and theme, collects pickups, lets itself get caught, runs admin commands.
+
+`build_test.py` also changes `Admin` in the test build: in Studio everyone becomes an admin, and a `TestAdmin` hook appears, because Studio has no chat.
+
+### How to run it
 
 1. `python build_test.py`
-2. Відкрий `TornadoEscape-test.rbxlx` у Studio.
+2. Open `TornadoEscape-test.rbxlx` in Studio.
 3. Test → Start Test Session → Test.
-4. Зачекай кілька хвилин і подивись у вікно Output.
+4. Wait a few minutes and look at the Output window.
 
-### Як читати результат
+### How to read the result
 
-Тест друкує рядки з міткою `[T]`:
+The test prints lines tagged `[T]`:
 
 ```
-[T] ok <назва перевірки> | <подробиці>
-[T] FAIL <назва перевірки> | <подробиці>
-[T] info <довідкові дані>
+[T] ok <check name> | <details>
+[T] FAIL <check name> | <details>
+[T] info <reference data>
 [T] DONE pass=248 fail=0 failed:
 ```
 
-У полі фільтра Output набери `DONE`, щоб побачити підсумок, або `FAIL`, щоб побачити лише провали. У списку типів повідомлень перевір, що помилок (Error) нуль.
+Type `DONE` in the Output filter field to see the summary, or `FAIL` to see only the failures. In the message type list, check that there are zero errors (Error).
 
-Останній прогін перед версією `v17`: 248 перевірок пройшли, помилок і попереджень немає.
+The last run before version `v17`: 248 checks passed, no errors or warnings.
 
-### Чого автотест не бачить
+### What the self-test does not see
 
-- Як усе виглядає і звучить.
-- Справжнє збереження й таблицю найкращих: у локальному файлі DataStore немає.
-- Гру кількох гравців: місця на фініші й бонус першому.
-- Справжній чат.
-- Зміну завдань наступного дня.
-- Телефони й планшети.
+- How everything looks and sounds.
+- Real saving and the leaderboard: a local file has no DataStore.
+- Multiplayer: finish places and the first-place bonus.
+- Real chat.
+- Quests changing the next day.
+- Phones and tablets.
 
-Це перевіряє людина в опублікованій грі.
+A person checks these in the published game.
 
-### Правило тестової збірки
+### Test build rule
 
-`TornadoEscape-test.rbxlx` **не можна публікувати й зберігати в хмарне місце**. Перед публікацією переконайся, що у файлі чи місці немає тестових скриптів:
+`TornadoEscape-test.rbxlx` **must never be published or saved to the cloud place**. Before publishing, make sure the file or place contains no test scripts:
 
 ```bash
-grep -c "SelfTest\|TestCmd\|TEST BUILD" TornadoEscape.rbxlx    # має бути 0
+grep -c "SelfTest\|TestCmd\|TEST BUILD" TornadoEscape.rbxlx    # must be 0
 ```
 
-У PowerShell те саме (команда нічого не має вивести):
+The same in PowerShell (the command must print nothing):
 
 ```powershell
 Select-String -Path TornadoEscape.rbxlx -Pattern "SelfTest|TestCmd|TEST BUILD"
 ```
 
-## Зміни в коді
+## Code changes
 
-- Відступи табуляцією, як у решті коду.
-- Перший рядок файла каже, що цей файл робить. Тримай його правдивим.
-- Числа балансу тільки в `Config.luau`.
-- Тексти для гравця короткі, українською.
+- Indent with tabs, like the rest of the code.
+- The first line of a file says what the file does. Keep it true.
+- Balance numbers only in `Config.luau`.
+- Player-facing texts short and in Ukrainian.
 
-`tools/patchlib.py` допомагає робити точні заміни у великих файлах зі скрипта: шукає фрагмент, перевіряє, що він у файлі один, і замінює. Якщо фрагмента немає або їх кілька, зупиняється з помилкою.
+`tools/patchlib.py` helps make exact replacements in large files from a script: it finds a fragment, checks that it occurs in the file exactly once, and replaces it. If the fragment is missing or occurs several times, it stops with an error.
 
 ```python
 from tools.patchlib import Doc
@@ -105,30 +105,30 @@ d.rep("TREADMILL_GAIN = 20,", "TREADMILL_GAIN = 25,")
 d.save()
 ```
 
-## Картинки
+## Images
 
 ```bash
 python art/draw.py art/out
 ```
 
-Малює `tornado-icon.png` (512×512) і `tornado-thumbnail.png` (1920×1080).
+Draws `tornado-icon.png` (512×512) and `tornado-thumbnail.png` (1920×1080).
 
-## Порядок роботи над оновленням
+## Workflow for an update
 
-1. Запиши ідею й звір її з [принципами](PRINCIPLES.md).
-2. Зміни код, допиши перевірки в автотест.
-3. `python tools/check.py`. Для великої зміни ще `python build_test.py` і прогін у Studio: `fail=0` і нуль помилок.
+1. Write the idea down and check it against the [principles](PRINCIPLES.md).
+2. Change the code, add checks to the self-test.
+3. `python tools/check.py`. For a large change, also `python build_test.py` and a run in Studio: `fail=0` and zero errors.
 4. `python build.py`.
-5. Онови `docs/GAME_DESIGN.md` і `CHANGELOG.md`.
-6. Коміт.
-7. Pull request у `main`. Після злиття конвеєр сам публікує й ставить тег ([FACTORY.md](FACTORY.md)). Поки фабрика не ввімкнена, публікація йде за [PUBLISHING.md](PUBLISHING.md).
+5. Update `docs/GAME_DESIGN.md` and `CHANGELOG.md`.
+6. Commit.
+7. Pull request into `main`. After the merge the pipeline publishes and tags by itself ([FACTORY.md](FACTORY.md)). If the pipeline is down, the fallback is publishing from Studio by [PUBLISHING.md](PUBLISHING.md).
 
-## Якщо Studio керує ШІ-помічник
+## When an AI assistant controls Studio
 
-У новому Roblox Studio помічник на знімках екрана не бачить 3D-вікно, стрічку, Explorer і діалоги самої Studio. Видно меню (File, Edit, View, Plugins, Test, Window, Help), вікно Output, Properties, редактор скриптів і системні діалоги файлів. Тому робота йде «наосліп», через автотест і Output:
+In the new Roblox Studio the assistant's screenshots do not show the 3D viewport, the ribbon, Explorer or Studio's own dialogs. Visible are the menus (File, Edit, View, Plugins, Test, Window, Help), the Output window, Properties, the script editor and the system file dialogs. So the work goes "blind", through the self-test and Output:
 
-- Відкрити файл: Ctrl+O і повний шлях.
-- Запустити: меню Test → Start Test Session → Test. Зупинити: Test → Stop.
-- Результат читати через фільтр Output.
-- Відкрити скрипт: Ctrl+P, назва, Enter. Перейти до рядка: Ctrl+G.
-- Командний рядок Studio не використовуємо: вставка коду відкриває діалог довіри, який помічник не підтверджує.
+- Open a file: Ctrl+O and the full path.
+- Run: Test menu → Start Test Session → Test. Stop: Test → Stop.
+- Read the result through the Output filter.
+- Open a script: Ctrl+P, the name, Enter. Go to a line: Ctrl+G.
+- We do not use the Studio command bar: pasting code there opens a trust dialog the assistant does not confirm.
