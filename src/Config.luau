@@ -114,6 +114,7 @@ Config.PETS = {
 	{ id = "cat", name = "Kitty", price = 15, mult = 2, kind = "cat", color = Color3.fromRGB(240, 160, 60), accent = Color3.fromRGB(255, 240, 220) },
 	{ id = "bunny", name = "Bunny", price = 40, mult = 3, kind = "bunny", color = Color3.fromRGB(245, 245, 250), accent = Color3.fromRGB(255, 160, 190) },
 	{ id = "dragon", name = "Baby dragon", price = 100, mult = 5, kind = "dragon", color = Color3.fromRGB(70, 190, 90), accent = Color3.fromRGB(255, 120, 40) },
+	{ id = "icedragon", name = "Ice dragon", price = 160, mult = 6, kind = "dragon", color = Color3.fromRGB(120, 200, 255), accent = Color3.fromRGB(240, 250, 255) },
 	{ id = "unicorn", name = "Unicorn", price = 250, mult = 8, kind = "unicorn", color = Color3.fromRGB(250, 240, 255), accent = Color3.fromRGB(255, 120, 220) },
 }
 

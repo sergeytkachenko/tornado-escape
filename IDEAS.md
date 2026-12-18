@@ -22,12 +22,11 @@ The factory does not publish these by itself. It can prepare a pull request, and
 
 Small ideas the factory noticed by itself and has not done yet.
 
-- [ ] A pet between the dragon and the unicorn: the price jump from 100 to 250 is too big
-
 ## Done
 
 Here the factory records what is already in the game, with the date.
 
+- [x] 2026-12-18: Ice dragon pet for 160 cups (×6), between the Baby dragon (100) and the Unicorn (250), so the price jump is no longer that big
 - [x] 2026-12-18: English title and description for the game page, with Ukrainian versions, in `docs/STORE_PAGE.md`; the owner pastes them in Creator Hub
 - [x] 2026-12-18: the game speaks English; Ukrainian stays for players whose Roblox language is Ukrainian (`src/Language.luau`)
 - [x] 2026-12-17: Star trail for 35 cups (+30), pricier than the gold one, so there is something to save cups for after 20
