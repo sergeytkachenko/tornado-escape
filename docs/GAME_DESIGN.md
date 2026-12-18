@@ -121,6 +121,7 @@ Opens with the shop button or the **B** key. Everything is bought with cups.
 | Kitty | 15 | ×2 |
 | Bunny | 40 | ×3 |
 | Baby dragon | 100 | ×5 |
+| Ice dragon | 160 | ×6 |
 | Unicorn | 250 | ×8 |
 
 **Worlds** unlock stronger treadmills in the lobby and their own track theme:
