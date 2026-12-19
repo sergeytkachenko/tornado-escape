@@ -12,6 +12,7 @@ The factory adds one line here for every change: the date and what changed for t
 - 2026-12-17 (v19): the shop has a new Star trail for 35 cups; it adds +30 to running speed.
 - 2026-12-18: the game speaks English; players whose Roblox language is Ukrainian still see Ukrainian. Pets are now called Puppy, Kitty, Bunny, Baby dragon and Unicorn.
 - 2026-12-18: the shop has a new pet, the Ice dragon, for 160 cups; with it speed grows 6 times faster. It sits between the Baby dragon (100) and the Unicorn (250).
+- 2026-12-19: a runner who already holds a shield no longer uses up the next shield on the track for nothing. It stays there for the friends running behind.
 
 ## v17 — 2026-12-16
 
