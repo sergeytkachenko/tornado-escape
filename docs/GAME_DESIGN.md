@@ -73,7 +73,7 @@ The level is shared by the whole server. It goes up by 1 when at least half the 
 | Pickup | Where | What it gives |
 | --- | --- | --- |
 | Speed boost | 22 of them, every 170 studs on one of three lanes | Running ×1.6 for 2.5 seconds. Each player takes each one once |
-| Shield | 7 of them | Saves you from one hit by lightning, a rock or a twister. Goes to whoever gets there first |
+| Shield | 7 of them | Saves you from one hit by lightning, a rock or a twister. Goes to whoever gets there first. A runner who already holds a shield does not take another one: it stays for those behind |
 | Cup | 3 at the edges of the track | +1 cup. Goes to whoever gets there first |
 
 An unused shield disappears after the race.

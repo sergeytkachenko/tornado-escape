@@ -2177,6 +2177,8 @@ local function collectPickups(list, p, root, fromZ)
 			and item.z >= fromZ - 5
 			and item.z <= pos.Z + 5
 			and math.abs(pos.X - item.x) < 7
+			-- Хто вже має щит, другого не бере: він лишається тим, хто біжить позаду
+			and not (item.kind == "shield" and shielded[p])
 		then
 			if item.kind == "boost" then
 				item.used[p] = true
