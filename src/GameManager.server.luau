@@ -1762,9 +1762,11 @@ task.spawn(function()
 		for p, s in stats do
 			local hum = getHumanoid(p)
 			local root = getRoot(p)
-			if hum and root and hum.Health > 0 and participants[p] ~= "dead" then
+			local tm = root and findTreadmill(root.Position)
+			-- Кого торнадо спіймало, той після повернення в лобі тренується на доріжці одразу,
+			-- а не чекає, доки добіжать інші
+			if hum and root and hum.Health > 0 and (participants[p] ~= "dead" or tm) then
 				local v = root.AssemblyLinearVelocity
-				local tm = findTreadmill(root.Position)
 				local training = false
 				if tm then
 					-- Іти не треба: стрічка лише намальована рухомою і гравця не зносить
