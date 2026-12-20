@@ -50,7 +50,7 @@ Press off the beat, step off the treadmill or miss several beats, and the combo 
 
 - The track is 4000 studs long and 90 wide. Every 150 studs there is a barrier to jump over.
 - The tornado appears 120 studs behind and speeds up over 10 seconds.
-- Whoever gets into the tornado is tossed and returns to the lobby.
+- Whoever gets into the tornado is tossed and returns to the lobby. There they can train on a treadmill right away, while the others are still running.
 - Whoever was standing on a treadmill when the countdown ended skips the race.
 
 ### Tornado
