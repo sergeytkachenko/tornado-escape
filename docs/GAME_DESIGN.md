@@ -29,7 +29,7 @@ Where points come from:
 | Standing on a treadmill | 20 every half second |
 | Just running | 1 every half second |
 | Being caught by the tornado | 1 for every 20 studs you managed to run |
-| Reaching the finish | 80 × tornado level |
+| Reaching the finish | 80 × tornado level, plus 200 for the meters of the whole track |
 | Daily reward | 300 × days in a row (up to 7) |
 
 All of this is multiplied by the **gain multiplier**:
@@ -66,7 +66,7 @@ The level is shared by the whole server. It goes up by 1 when at least half the 
 
 - Cups: as many as the tornado level. Twice as many in a golden race.
 - First place gets one and a half times as many cups, if at least two ran.
-- Speed: 80 × tornado level.
+- Speed: 80 × tornado level, plus 1 for every 20 studs of the track (200 for the whole track), the same rate a caught runner gets. So escaping never gives less speed than being caught.
 
 ### Track pickups
 
