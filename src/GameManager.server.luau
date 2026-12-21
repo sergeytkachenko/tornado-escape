@@ -2249,7 +2249,10 @@ local function finishPlayer(p)
 		s.cups.Value += cupsGain
 		s.totalCups.Value += cupsGain
 	end
-	local bonus = addSpeed(p, Config.FINISH_BONUS * levelValue.Value)
+	-- Хто втік, той пробіг усю трасу: метри рахуються йому так само, як спійманому, і ще бонус за фініш.
+	-- Інакше на перших рівнях за втечу давали менше швидкості, ніж тому, кого торнадо спіймало біля фінішу.
+	local trackBonus = math.floor(Config.TRACK_LENGTH / Config.DISTANCE_PER_BONUS)
+	local bonus = addSpeed(p, Config.FINISH_BONUS * levelValue.Value + trackBonus)
 	sfxEvent:FireClient(p, "win")
 	local note = if medal
 		then ("%s 🏆 You escaped the tornado! +%d 🏆, +%d ⚡"):format(medal, cupsGain, bonus)
