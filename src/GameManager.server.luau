@@ -819,6 +819,16 @@ local stunnedUntil = {} -- [player] = час, до якого гравець с�
 local boostUntil = setmetatable({}, { __mode = "k" }) -- [player] = час, до якого діє прискорювач із траси
 local shielded = setmetatable({}, { __mode = "k" }) -- [player] = true, поки щит із траси не витрачено
 
+-- Невитрачений щит із собою в лобі не забирають: він зникає, щойно забіг для гравця скінчився
+local function dropShield(p)
+	if shielded[p] then
+		shielded[p] = nil
+		if p.Parent then
+			p:SetAttribute("Shield", false)
+		end
+	end
+end
+
 local function applyWalkSpeed(p)
 	local hum = getHumanoid(p)
 	local s = stats[p]
@@ -2217,6 +2227,7 @@ end
 
 local function catchPlayer(p, hum, root)
 	participants[p] = "dead"
+	dropShield(p)
 	local dist = math.max(0, math.floor(root.Position.Z - START_Z))
 	local bonus = addSpeed(p, math.floor(dist / Config.DISTANCE_PER_BONUS))
 	flungEvent:FireClient(p, Vector3.new(math.random(-70, 70), 170, math.random(-30, 60)))
@@ -2233,6 +2244,7 @@ end
 
 local function finishPlayer(p)
 	participants[p] = "finished"
+	dropShield(p)
 	-- Кубки за втечу від торнадо: що сильніше торнадо, то більше кубків. У золотому забігу вдвічі більше.
 	local s = stats[p]
 	local cupsGain = levelValue.Value * Config.CUPS_PER_LEVEL * (goldenRound and 2 or 1)
@@ -2377,6 +2389,7 @@ local function runRound()
 				local root = getRoot(p)
 				if not p.Parent or not hum or not root or hum.Health <= 0 or root.Position.Y < -40 then
 					participants[p] = "dead"
+					dropShield(p)
 				elseif root.Position.Z >= FINISH_Z then
 					finishPlayer(p)
 				elseif root.Position.Z < tz + Config.TORNADO_RADIUS then
@@ -2466,13 +2479,7 @@ local function runRound()
 	goldenRound = false
 	roundEvent = "none"
 	for p in participants do
-		-- Невитрачений щит із собою в лобі не забирають
-		if shielded[p] then
-			shielded[p] = nil
-			if p.Parent then
-				p:SetAttribute("Shield", false)
-			end
-		end
+		dropShield(p) -- на випадок, коли забіг скінчився за часом або гравець загинув не від торнадо
 	end
 	roundInfo.Value = ""
 	ReplicatedStorage:SetAttribute("RoundEvent", "none")
