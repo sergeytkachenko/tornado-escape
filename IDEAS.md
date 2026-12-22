@@ -22,10 +22,14 @@ The factory does not publish these by itself. It can prepare a pull request, and
 
 Small ideas the factory noticed by itself and has not done yet.
 
+- [ ] A seventh daily quest ("Run in 3 races"), so the three quests of the day stop alternating between the same two sets. Needs the owner: `tests/unit/balance_spec.luau` requires exactly six quests
+- [ ] Decide whether a cup picked up on the track in a golden race should count double. The event says "cups ×2", but only the finish reward is doubled; a track cup still gives +1. A balance decision for the owner
+
 ## Done
 
 Here the factory records what is already in the game, with the date.
 
+- [x] 2026-12-22: (factory's own find, a bug) an unused shield is dropped the moment the player's own race ends (finish or caught), so the 🛡️ mark no longer stays on the screen in the lobby while friends are still running
 - [x] 2026-12-21: (factory's own idea, evening out rewards) a runner who escapes also gets speed for the meters of the whole track, like a caught runner does, plus the finish bonus; before, on tornado levels 1 and 2 escaping gave less speed than being caught near the finish
 - [x] 2026-12-20: (factory's own find, a bug) a player the tornado caught can train on a treadmill right after returning to the lobby; before, the treadmill gave nothing until the race was over for everyone
 - [x] 2026-12-19: (factory's own find, a bug) a runner who already holds a shield no longer takes a second one from the track; before, it vanished for nothing and nobody else could get it

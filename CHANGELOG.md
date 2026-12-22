@@ -15,6 +15,7 @@ The factory adds one line here for every change: the date and what changed for t
 - 2026-12-19: a runner who already holds a shield no longer uses up the next shield on the track for nothing. It stays there for the friends running behind.
 - 2026-12-20: a player the tornado caught can train on a treadmill as soon as they are back in the lobby. Before, the treadmill gave them nothing until everyone else had finished the race.
 - 2026-12-21: escaping the tornado now also gives speed for the meters you ran (+200 ⚡ for the whole track) on top of the finish bonus. Before, on tornado levels 1 and 2, a runner caught near the finish got more speed than one who escaped.
+- 2026-12-22: the shield mark 🛡️ at the top of the screen goes away as soon as your own race is over. Before, when friends were still running, it stayed on in the lobby until the whole race ended, although the shield did nothing there.
 
 ## v17 — 2026-12-16
 
