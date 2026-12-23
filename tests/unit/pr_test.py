@@ -8,7 +8,7 @@ SPEC = importlib.util.spec_from_file_location("pr", Path(__file__).resolve().par
 pr = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(pr)
 
-CI = Path(__file__).resolve().parents[2] / ".github" / "workflows" / "ci.yml"
+WORKFLOWS = Path(__file__).resolve().parents[2] / ".github" / "workflows"
 GREEN = {name: {"status": "completed", "conclusion": "success"} for name in pr.CHECKS}
 
 
@@ -27,7 +27,8 @@ class Merge(unittest.TestCase):
             return gh.called
 
     def test_every_ci_job_is_awaited(self):
-        jobs = set(re.findall(r"^    name: (.+)$", CI.read_text(encoding="utf-8"), re.MULTILINE))
+        text = "".join((WORKFLOWS / name).read_text(encoding="utf-8") for name in ("ci.yml", "secrets.yml"))
+        jobs = set(re.findall(r"^    name: (.+)$", text, re.MULTILINE))
         self.assertEqual(jobs, set(pr.CHECKS))
 
     def test_own_branch_is_merged(self):
