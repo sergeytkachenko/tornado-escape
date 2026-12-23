@@ -59,7 +59,7 @@ This is a rule for the agent, not a lock: the agent writes to the repository on 
 | Saving | `tools/check.py` | Store names and old save fields are in place |
 | Luau syntax | GitHub Actions | The code compiles |
 | Luau types | GitHub Actions, `luau-lsp` | Misspelled names, missing fields and arguments of the wrong type |
-| Secrets | GitHub Actions, `gitleaks` | No keys or passwords anywhere in the git history |
+| Secrets | GitHub Actions, `gitleaks`, on every push to every branch | No keys, passwords or `.env` files anywhere in the git history, including Roblox and ElevenLabs keys |
 | Workflow safety | GitHub Actions, `actionlint` and `zizmor` | The pipeline files are valid and safe for a public repository |
 | Foreign pull requests | `tools/pr.py` | The factory does not merge a pull request from a fork |
 | Balance rules | `tests/unit/balance_spec.luau` | Numbers are within reasonable limits, prices go up, a newcomer can escape the first tornado after a short training |
@@ -162,6 +162,7 @@ A code rollback does not touch saved player data. But the old version does not k
 | `tests/unit/balance_spec.luau` | Balance rules |
 | `tests/cloud/smoke.luau` | Cloud test |
 | `.github/workflows/ci.yml` | Checks on pull requests |
+| `.github/workflows/secrets.yml`, `.gitleaks.toml` | Secret scan on every push, and its rules |
 | `.github/workflows/deploy.yml` | Publishing after a merge into `main` |
 | `.github/workflows/rollback.yml` | Emergency rollback |
 | `factory/roblox.json` | Game and place IDs |
