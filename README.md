@@ -1,5 +1,14 @@
 # Tornado Escape
 
+[![Play on Roblox](https://img.shields.io/badge/play_on-Roblox-black?logo=roblox)](https://www.roblox.com/games/120154332613700)
+[![Version](https://img.shields.io/github/v/tag/sergeytkachenko/tornado-escape?label=version&color=blue)](https://github.com/sergeytkachenko/tornado-escape/tags)
+[![Visits](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fgames.roblox.com%2Fv1%2Fgames%3FuniverseIds%3D10788270022&query=%24.data%5B0%5D.visits&label=visits&color=blue)](https://www.roblox.com/games/120154332613700)
+[![Playing now](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fgames.roblox.com%2Fv1%2Fgames%3FuniverseIds%3D10788270022&query=%24.data%5B0%5D.playing&label=playing%20now&color=brightgreen)](https://www.roblox.com/games/120154332613700)
+[![Favorites](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fgames.roblox.com%2Fv1%2Fgames%3FuniverseIds%3D10788270022&query=%24.data%5B0%5D.favoritedCount&label=favorites&color=orange)](https://www.roblox.com/games/120154332613700)
+[![Likes](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fgames.roblox.com%2Fv1%2Fgames%2Fvotes%3FuniverseIds%3D10788270022&query=%24.data%5B0%5D.upVotes&label=likes&color=orange)](https://www.roblox.com/games/120154332613700)
+[![Build](https://img.shields.io/github/actions/workflow/status/sergeytkachenko/tornado-escape/deploy.yml?branch=main&label=build)](https://github.com/sergeytkachenko/tornado-escape/actions/workflows/deploy.yml)
+[![Secret scan](https://img.shields.io/github/actions/workflow/status/sergeytkachenko/tornado-escape/secrets.yml?branch=main&label=secret%20scan)](https://github.com/sergeytkachenko/tornado-escape/actions/workflows/secrets.yml)
+
 A Roblox game: train your speed on a treadmill and run from the tornado. Whoever reaches the finish gets cups, and cups buy trails, pets and new worlds. The tornado gets stronger with every win.
 
 In Roblox the game is called `убегайте от тарнада і палучяйте кубкі` ("run from the tornado and get cups", in the son's own spelling). The game speaks English; a player whose Roblox language is Ukrainian sees it in Ukrainian. The English title and description for the game page are in [docs/STORE_PAGE.md](docs/STORE_PAGE.md).
