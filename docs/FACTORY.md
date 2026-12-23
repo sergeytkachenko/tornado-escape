@@ -58,8 +58,16 @@ This is a rule for the agent, not a lock: the agent writes to the repository on 
 | Forbidden code | `tools/check.py` | Robux purchases, internet requests, third-party code, chat outside the admin commands, kicking players |
 | Saving | `tools/check.py` | Store names and old save fields are in place |
 | Luau syntax | GitHub Actions | The code compiles |
+| Luau types | GitHub Actions, `luau-lsp` | Misspelled names, missing fields and arguments of the wrong type |
+| Secrets | GitHub Actions, `gitleaks` | No keys or passwords anywhere in the git history |
+| Workflow safety | GitHub Actions, `actionlint` and `zizmor` | The pipeline files are valid and safe for a public repository |
+| Foreign pull requests | `tools/pr.py` | The factory does not merge a pull request from a fork |
 | Balance rules | `tests/unit/balance_spec.luau` | Numbers are within reasonable limits, prices go up, a newcomer can escape the first tornado after a short training |
 | Cloud test | `tests/cloud/smoke.luau` | In real Roblox: the game tree, Config, the server starts without errors, builds the map and runs the countdown |
+
+Both builds, the clean one and the one with the self-test, can be downloaded from the `Перевірки` run of every pull request and opened in Studio. The self-test build must never be published.
+
+Every three hours the `Статистика гри` workflow (`stats.yml`) adds visits, players online, favorites, likes and dislikes to `stats.csv` in the `stats` branch.
 
 ## What automation does not see
 
@@ -68,7 +76,7 @@ This is the main limitation, and it is an honest one:
 - **A race with players.** The cloud test has neither players nor physics. It does not check rounds, the tornado, pickups or the shop in action.
 - **Looks and sound.** Nobody looks at the screen.
 - **Client scripts.** Only their syntax is checked.
-- **Whether players are better off.** The factory has no game statistics apart from the visit count.
+- **Whether players are better off.** The factory sees only the public numbers in the `stats` branch, not retention or session time.
 
 That is why small changes are deliberately limited to numbers, texts and server logic. The full game self-test (`test/`) works only in Studio: it is worth running for large changes and from time to time for `main`. Ask Claude in chat while the computer is on.
 

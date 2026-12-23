@@ -7,7 +7,8 @@
     python tools/pr.py deploy                       # чекати на публікацію останнього коміта main
 
 Працює через REST API (`gh api`): у сесіях Claude команди `gh pr ...` недоступні.
-`merge` відмовляє, якщо на PR мітка needs-ok, немає мітки small або хоч одна перевірка не зелена.
+`merge` відмовляє, якщо PR прийшов із форку, на ньому мітка needs-ok, немає мітки small
+або хоч одна перевірка не зелена.
 """
 import json
 import subprocess
@@ -17,7 +18,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 REPO = "sergeytkachenko/tornado-escape"
-CHECKS = {"Збірка, синтаксис, правила балансу", "Мала чи велика зміна"}
+CHECKS = {
+    "Збірка, синтаксис, правила балансу",
+    "Типи Luau",
+    "Безпека workflow",
+    "Секрети в історії",
+    "Мала чи велика зміна",
+}
 
 
 def die(message):
@@ -83,6 +90,8 @@ def cmd_merge(number):
         die(f"PR #{number} не відкритий ({pr['state']})")
     if pr["base"]["ref"] != "main":
         die("PR має йти в main")
+    if (pr["head"]["repo"] or {}).get("full_name") != REPO:
+        die("PR прийшов із чужого форку: такий зливає лише власник")
     if "needs-ok" in labels:
         die("на PR мітка needs-ok: велику зміну зливає власник, а не фабрика")
     if "small" not in labels:

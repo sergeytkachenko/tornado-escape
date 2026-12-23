@@ -15,3 +15,8 @@ Thumbs.db
 
 # Робочі файли перевірок
 policy.txt
+.review/
+.env
+.env.*
+*.key
+*.pem
