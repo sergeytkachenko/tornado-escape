@@ -120,6 +120,7 @@ Opens with the shop button or the **B** key. Everything is bought with cups.
 | Puppy | 5 | ×1.5 |
 | Kitty | 15 | ×2 |
 | Bunny | 40 | ×3 |
+| Husky | 65 | ×4 |
 | Baby dragon | 100 | ×5 |
 | Ice dragon | 160 | ×6 |
 | Unicorn | 250 | ×8 |

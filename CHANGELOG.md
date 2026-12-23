@@ -16,6 +16,7 @@ The factory adds one line here for every change: the date and what changed for t
 - 2026-12-20: a player the tornado caught can train on a treadmill as soon as they are back in the lobby. Before, the treadmill gave them nothing until everyone else had finished the race.
 - 2026-12-21: escaping the tornado now also gives speed for the meters you ran (+200 ⚡ for the whole track) on top of the finish bonus. Before, on tornado levels 1 and 2, a runner caught near the finish got more speed than one who escaped.
 - 2026-12-22: the shield mark 🛡️ at the top of the screen goes away as soon as your own race is over. Before, when friends were still running, it stayed on in the lobby until the whole race ended, although the shield did nothing there.
+- 2026-12-23: the shop has a new pet, the Husky, for 65 cups; with it speed grows 4 times faster. It sits between the Bunny (40) and the Baby dragon (100), so the next pet after the Bunny is closer.
 
 ## v17 — 2026-12-16
 
