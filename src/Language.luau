@@ -13,6 +13,7 @@ Language.UKRAINIAN = {
 	{ "Puppy", "Песик" },
 	{ "Kitty", "Котик" },
 	{ "Bunny", "Зайчик" },
+	{ "Husky", "Хаскі" },
 	{ "Baby dragon", "Дракончик" },
 	{ "Ice dragon", "Крижаний дракон" },
 	{ "Unicorn", "Єдиноріг" },
