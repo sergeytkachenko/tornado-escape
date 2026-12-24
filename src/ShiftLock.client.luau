@@ -83,12 +83,14 @@ RunService:BindToRenderStep("CustomShiftLock", Enum.RenderPriority.Camera.Value 
 	if not locked then
 		return
 	end
-	-- Поки відкритий магазин, миша вільна, щоб можна було натискати кнопки
-	local shopGui = player.PlayerGui:FindFirstChild("ShopGui")
-	local shopPanel = shopGui and shopGui:FindFirstChild("Panel")
-	if shopPanel and shopPanel.Visible then
-		UserInputService.MouseBehavior = Enum.MouseBehavior.Default
-		return
+	-- Поки відкритий магазин чи альбом, миша вільна, щоб можна було натискати кнопки
+	for _, name in { "ShopGui", "StickersGui" } do
+		local window = player.PlayerGui:FindFirstChild(name)
+		local windowPanel = window and window:FindFirstChild("Panel")
+		if windowPanel and windowPanel.Visible then
+			UserInputService.MouseBehavior = Enum.MouseBehavior.Default
+			return
+		end
 	end
 	if UserInputService.MouseEnabled then
 		UserInputService.MouseBehavior = Enum.MouseBehavior.LockCenter

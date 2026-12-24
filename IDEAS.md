@@ -12,7 +12,6 @@ Write here. The higher up, the sooner it gets done.
 
 The factory does not publish these by itself. It can prepare a pull request, and the owner merges it.
 
-- [ ] Sticker album: about 20 emoji stickers earned by playing (block a rock with a shield, escape in Winter, reach a x3 combo, beat tornado level 5), with a small reward for a full row. Needs a new screen and new save fields. Roblox badges give much of the same for less work and show on the child's profile, but need images from the owner
 - [ ] Ghost of your best run: a see-through figure runs at the pace of your best escape; passing it is a new record. Overlaps with the bots: one bot could later run at your best pace. Needs a save field
 - [ ] Something to save cups for after the Unicorn, as a trophy plaza: statues in the lobby for 300, 600 and 1200 cups. Only reaches players who are already at the end of the shop
 - [ ] Tornado hats: the tornado wears sunglasses at level 3, a pirate hat at level 5, a crown at level 10, and escaping it unlocks the same hat for the player. Makes the tornado a funny rival, not a scary one. All looks, so someone has to see it
@@ -64,6 +63,7 @@ Ideas from the 2026-12-24 brainstorm (Claude and Gemini) that we do not plan, wi
 
 Here the factory records what is already in the game, with the date.
 
+- [x] 2026-12-24: sticker album: 20 stickers earned by playing, 5 cups for a full row of four
 - [x] 2026-12-24: (from the phone audit) sound button away from the joystick, a big rhythm button for the thumb, bigger shop buttons, long shop descriptions on two lines
 - [x] 2026-12-24: (asked by the owner) on a phone nothing covers the middle of the screen during a race: race info next to the Roblox icons, buttons hidden, quest list closes by itself
 - [x] 2026-12-24: (seen by the owner on a phone) messages and panels no longer cover the middle of a phone screen, and the shop window fits it

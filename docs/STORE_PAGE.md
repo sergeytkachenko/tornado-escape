@@ -30,6 +30,7 @@ IN THE GAME
 • Race events: lightning, wind, falling rocks, twisters, fog, golden race
 • Shields, speed boosts and cups on the track
 • Daily reward and 3 daily quests
+• An album of 20 stickers to collect
 • Rebirth for even faster growth
 
 Made for kids 5–8. Simple controls, nothing scary, no Robux purchases.
@@ -63,6 +64,7 @@ Made for kids 5–8. Simple controls, nothing scary, no Robux purchases.
 • Події забігу: гроза, вітер, каміння, смерчі, туман, золотий забіг
 • Щити, прискорювачі й кубки на трасі
 • Щоденна нагорода й 3 завдання дня
+• Альбом із 20 наліпок
 • Переродження, щоб рости ще швидше
 
 Для дітей 5–8 років. Просте керування, нічого страшного, жодних покупок за Robux.

@@ -103,6 +103,10 @@ onLayout(function(small)
 		place(dangerLabel, 60, 36)
 	end
 	place(infoLabel, infoY, if small then 22 else 30)
+	if small then -- ліворуч на телефоні стоять кнопки магазину, завдань і альбому
+		infoLabel.Position = UDim2.new(0.5, 0, 0, infoY)
+		infoLabel.Size = UDim2.new(0.36, 0, 0, 22)
+	end
 	toast.Position = if small then UDim2.new(0.5, 0, 0, infoY + 24) else UDim2.new(0.5, 0, 0.32, 0)
 	toast.Size = UDim2.new(if small then 0.6 else 0.5, 0, 0, if small then 28 else 50)
 	speedLabel.Position = UDim2.new(0.5, 0, 1, if small then -34 else -70)
