@@ -228,6 +228,18 @@ do
 	end
 end
 
+-- Подарунки за гру: небагато, щоб дитина не сиділа в грі заради них ---------
+between("GIFT_MINUTES", Config.GIFT_MINUTES, 3, 15)
+check("усі подарунки дня займають не більше пів години", #Config.GIFTS >= 1 and #Config.GIFTS * Config.GIFT_MINUTES <= 30)
+do
+	local sum = 0
+	for i, cups in Config.GIFTS do
+		check(("GIFTS[%d] кубки"):format(i), cups % 1 == 0 and cups >= (Config.GIFTS[i - 1] or 1))
+		sum += cups
+	end
+	between("кубків у подарунках за день", sum, 1, 10)
+end
+
 -- Капелюхи --------------------------------------------------------------
 do
 	local seen, prev = {}, 1

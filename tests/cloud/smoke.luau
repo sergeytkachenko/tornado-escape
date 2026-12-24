@@ -32,6 +32,7 @@ local starterScripts = StarterPlayer:FindFirstChild("StarterPlayerScripts")
 local expected = {
 	{ ReplicatedStorage, "Config", "ModuleScript" },
 	{ ReplicatedStorage, "Hats", "ModuleScript" },
+	{ ReplicatedStorage, "Ui", "ModuleScript" },
 	{ ServerScriptService, "GameManager", "Script" },
 	{ ServerScriptService, "Admin", "Script" },
 	{ starterScripts, "HUD", "LocalScript" },
@@ -41,6 +42,7 @@ local expected = {
 	{ starterScripts, "Trampoline", "LocalScript" },
 	{ starterScripts, "Stickers", "LocalScript" },
 	{ starterScripts, "Ghost", "LocalScript" },
+	{ starterScripts, "Gifts", "LocalScript" },
 	{ starterScripts, "ShiftLock", "LocalScript" },
 	{ starterScripts, "Fly", "LocalScript" },
 }

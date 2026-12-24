@@ -1291,6 +1291,42 @@ local function questAdd(p, id, amount)
 	end
 end
 
+----------------------------------------------------------------------
+-- Подарунки за гру: час рахує сервер, а клієнт (Gifts) показує відлік за атрибутами GiftAt і Gifts
+----------------------------------------------------------------------
+local function nextGift(p, s)
+	if s.giftDay ~= questDay() then
+		s.giftDay = questDay()
+		s.gifts = 0
+	end
+	-- Коли відкриється наступний, за спільним часом сервера. 0 — на сьогодні все.
+	s.giftAt = if s.gifts < #Config.GIFTS then workspace:GetServerTimeNow() + Config.GIFT_MINUTES * 60 else 0
+	p:SetAttribute("Gifts", s.gifts)
+	p:SetAttribute("GiftAt", s.giftAt)
+end
+
+local function openGift(p, s)
+	if s.giftAt == 0 then
+		return false, "That is all for today. New gifts tomorrow!"
+	elseif workspace:GetServerTimeNow() < s.giftAt then
+		return false, "The gift is not ready yet"
+	end
+	-- Поки відлік ішов, могла початися нова доба: тоді це вже перший подарунок нового дня
+	if s.giftDay ~= questDay() then
+		s.giftDay = questDay()
+		s.gifts = 0
+	end
+	s.gifts += 1
+	local cupsGain = Config.GIFTS[s.gifts]
+	s.cups.Value += cupsGain
+	s.totalCups.Value += cupsGain
+	nextGift(p, s)
+	local text = ("🎁 A gift: +%d 🏆!"):format(cupsGain)
+	sfxEvent:FireClient(p, "chime")
+	notifyEvent:FireClient(p, text, Color3.fromRGB(120, 255, 170))
+	return true, text
+end
+
 local function teleport(p, pos)
 	local c = p.Character
 	if c then
@@ -1345,6 +1381,8 @@ local function saveData(p)
 			trophies = listOf(s.trophies),
 			hats = listOf(s.hats),
 			hatEquipped = s.hatEquipped,
+			giftDay = s.giftDay,
+			gifts = s.gifts,
 			rebirths = s.rebirths.Value,
 			dailyDay = s.dailyDay,
 			dailyStreak = s.dailyStreak,
@@ -1672,7 +1710,10 @@ shopRemote.OnServerInvoke = function(p, action, id)
 		id = ""
 	end
 
-	if action == "buy" then
+	if action == "gift" then
+		local ok, text = openGift(p, s)
+		return shopState(s, ok, text)
+	elseif action == "buy" then
 		local ok, text = tryBuy(p, s, trailById[id], s.owned)
 		if ok then
 			s.equipped = id
@@ -1870,6 +1911,9 @@ local function onPlayerAdded(p)
 		trophies = trophies,
 		hats = hats,
 		hatEquipped = hatEquipped,
+		giftDay = 0,
+		gifts = 0,
+		giftAt = 0,
 		stickers = stickers,
 		bestTime = bestTime,
 		dailyDay = dailyDay,
@@ -1882,7 +1926,12 @@ local function onPlayerAdded(p)
 		comboBeat = 0,
 	}
 	initQuests(s, data)
+	if type(data) == "table" then
+		s.giftDay = tonumber(data.giftDay) or 0
+		s.gifts = math.clamp(tonumber(data.gifts) or 0, 0, #Config.GIFTS)
+	end
 	stats[p] = s
+	nextGift(p, s)
 	refreshPlaza()
 	pushStickers(p, s)
 	p:SetAttribute("BestTime", bestTime) -- клієнт малює привида з цим часом (Ghost)
@@ -1929,6 +1978,7 @@ local function onPlayerAdded(p)
 			end
 		end)
 	end
+	p:SetAttribute("DailyStreak", s.dailyStreak) -- календар показує, який сьогодні день поспіль
 	if store and not loaded and not RunService:IsStudio() then
 		task.delay(10, function()
 			if p.Parent then
@@ -1987,7 +2037,10 @@ end)
 task.spawn(function()
 	while true do
 		task.wait(Config.AUTOSAVE_INTERVAL)
-		for p in stats do
+		for p, s in stats do
+			if s.giftAt == 0 and s.giftDay ~= questDay() then
+				nextGift(p, s) -- настала нова доба, а гравець ще тут
+			end
 			task.spawn(saveData, p)
 		end
 	end
