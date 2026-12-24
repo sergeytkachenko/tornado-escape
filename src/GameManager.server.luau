@@ -570,21 +570,6 @@ part({
 	Transparency = 1,
 })
 
--- Бар'єри, через які треба перестрибувати
-do
-	local barZ = START_Z + 150
-	while barZ < FINISH_Z - 60 do
-		part({
-			Name = "JumpBar",
-			Size = Vector3.new(W, 2.5, 2),
-			CFrame = CFrame.new(0, 1.25, barZ),
-			Color = Color3.fromRGB(255, 140, 0),
-			Material = Enum.Material.Neon,
-		})
-		barZ += Config.JUMP_BAR_STEP
-	end
-end
-
 -- Позначки відстані
 for d = 500, Config.TRACK_LENGTH - 250, 500 do
 	billboard(("%d m"):format(d), Vector3.new(0, 26, START_Z + d), Vector2.new(22, 7))
@@ -2883,14 +2868,9 @@ local function makeBot(def, x, z)
 	return model, body
 end
 
--- Що бот перестрибує на своїй смузі: бар'єри впоперек дороги й перешкоди, які стоять на його шляху
+-- Що бот перестрибує на своїй смузі: перешкоди, які стоять на його шляху
 local function botHurdles(x)
 	local list = {}
-	local barZ = START_Z + 150
-	while barZ < FINISH_Z - 60 do
-		table.insert(list, { z = barZ, height = 4.5 })
-		barZ += Config.JUMP_BAR_STEP
-	end
 	for _, obstacle in roadObstacles do
 		if math.abs(obstacle.x - x) < 10.5 then -- половина машини, половина бота й те, як він хитається
 			table.insert(list, { z = obstacle.z, height = 10 })
@@ -2970,7 +2950,7 @@ local function updateBots(dt, tz)
 			moving = true
 		end
 
-		-- Стрибок: дуга над найближчими бар'єрами й перешкодами
+		-- Стрибок: дуга над найближчими перешкодами
 		local reach = math.clamp(bot.speed * 0.22, 9, 22)
 		local hurdles = bot.hurdles
 		while bot.nextHurdle <= #hurdles and hurdles[bot.nextHurdle].z < bot.z - reach do

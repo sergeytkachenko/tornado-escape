@@ -290,7 +290,6 @@ end)
 -- 3 — тікай у забігу, 4 — магазин, 0 — пройдено). Тут лише картка з текстом і стрілка до доріжки.
 ----------------------------------------------------------------------
 do
-	local UserInputService = game:GetService("UserInputService")
 
 	local card = Instance.new("Frame")
 	card.Name = "Tutorial"
@@ -451,10 +450,7 @@ do
 		marker.Parent = player:WaitForChild("PlayerGui")
 	end
 
-	local keyboard = UserInputService.KeyboardEnabled and not UserInputService.TouchEnabled
-	local RUN_HINT = if keyboard
-		then "🏃 Run forward and escape the tornado! Space jumps over barriers"
-		else "🏃 Run forward and escape the tornado! Jump over barriers"
+	local RUN_HINT = "🏃 Run forward and escape the tornado! Smash the crates!"
 
 	task.spawn(function()
 		while true do

@@ -48,7 +48,7 @@ Press off the beat, step off the treadmill or miss several beats, and the combo 
 
 ## Race
 
-- The track is 4000 studs long and 90 wide. Every 150 studs there is a barrier to jump over.
+- The track is 4000 studs long and 90 wide. Every 150 studs there are two obstacles: smash them, jump over them or run around.
 - The tornado appears 120 studs behind and speeds up over 10 seconds.
 - Whoever gets into the tornado is tossed and returns to the lobby. There they can train on a treadmill right away, while the others are still running.
 - Whoever was standing on a treadmill when the countdown ended skips the race.
@@ -56,7 +56,7 @@ Press off the beat, step off the treadmill or miss several beats, and the combo 
 
 ### Hitting obstacles
 
-Crates, rocks, ice blocks and cars on the road are not walls. A runner who hits one sends it flying, does a funny somersault with stars over the head and runs on after 0.6 seconds. For one more second the next obstacle does not knock them down. Jumping over works as before, and a shield saves from the fall. Barriers still have to be jumped over.
+Crates, rocks, ice blocks and cars on the road are not walls. A runner who hits one sends it flying, does a funny somersault with stars over the head and runs on after 0.6 seconds. For one more second the next obstacle does not knock them down. Jumping over works as before, and a shield saves from the fall.
 
 Flying obstacles push nobody: they are drawn by each device and do not take part in the physics.
 
@@ -70,7 +70,7 @@ A gem changes what happens to obstacles. So far there is one.
 
 When fewer than 4 players run, the race is filled up to 4 with bot runners: simple figures with a 🦊, 🐸 or 🤖 above the head. A child alone on a server has someone to beat.
 
-- A bot runs at a share of the average running speed of the players in this race: 🦊 0.94, 🐸 0.82, 🤖 1.06. It jumps over barriers and obstacles by itself.
+- A bot runs at a share of the average running speed of the players in this race: 🦊 0.94, 🐸 0.82, 🤖 1.06. It jumps over obstacles by itself.
 - Bots take nothing from players: no pickups, no cups, and they do not change the tornado level.
 - The tornado tosses a bot it catches, like the trees and houses.
 - Bots take places at the finish, so a player who beats them sees a place and a medal. The extra cups for first place still need at least two players.
@@ -79,7 +79,7 @@ When fewer than 4 players run, the race is filled up to 4 with bot runners: simp
 
 After the first escape a see-through light blue figure runs next to the player in every race, exactly as fast as their fastest escape on average. The sign above it shows that time. Only the player sees their own ghost.
 
-- It runs through barriers and takes nothing. Beating it gives a "New record" message and a faster ghost next time, but no cups: a growing child beats it often, so cups would add up too fast.
+- It runs through everything and takes nothing. Beating it gives a "New record" message and a faster ghost next time, but no cups: a growing child beats it often, so cups would add up too fast.
 - A rebirth clears the record, because speed starts from zero.
 
 ### Tornado
