@@ -62,6 +62,7 @@ Ideas from the 2026-12-24 brainstorm (Claude and Gemini) that we do not plan, wi
 
 Here the factory records what is already in the game, with the date.
 
+- [x] 2026-12-24: (seen by the owner on a phone) messages and panels no longer cover the middle of a phone screen, and the shop window fits it
 - [x] 2026-12-24: lobby landmarks: a race arch, a shop stand that opens the shop, three trampolines and a lookout tower
 - [x] 2026-12-24: friendly bot runners 🦊 🐸 🤖 fill a race up to 4 runners; beating them gives a place and a medal, but no extra cups, and they do not change the tornado level
 - [x] 2026-12-24: close-call burst: once per race, when the tornado is about to catch a runner, a short speed burst (×1.25 for 2 seconds) and a "💨" message

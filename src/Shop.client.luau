@@ -84,6 +84,13 @@ panel.BackgroundTransparency = 0.08
 panel.Visible = false
 round(panel, 14)
 panel.Parent = gui
+-- На телефоні екран нижчий за вікно: зменшуємо висоту, а список товарів гортається
+local function fitPanel()
+	local height = gui.AbsoluteSize.Y
+	panel.Size = UDim2.fromOffset(480, if height > 0 then math.min(460, height - 12) else 460)
+end
+gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitPanel)
+fitPanel()
 
 text(panel, {
 	Position = UDim2.fromOffset(16, 10),
