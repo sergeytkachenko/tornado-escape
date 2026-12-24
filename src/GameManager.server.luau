@@ -64,45 +64,56 @@ ReplicatedStorage:SetAttribute("RoundEvent", "none")
 -- Освітлення: сонячний мультяшний день. Під час забігу небо трохи хмарніє (це робить TornadoFX на клієнті).
 -- Якість тіней і хмар Roblox сам знижує на слабких телефонах.
 ----------------------------------------------------------------------
-Lighting.LightingStyle = Enum.LightingStyle.Soft
 Lighting.ClockTime = 14.5
 Lighting.Brightness = 2.6
-Lighting.Ambient = Color3.fromRGB(96, 100, 118)
 Lighting.OutdoorAmbient = Color3.fromRGB(146, 152, 172)
-Lighting.ColorShift_Top = Color3.fromRGB(38, 30, 12) -- освітлене сонцем трохи тепліше
-Lighting.GlobalShadows = true
-Lighting.ShadowSoftness = 0.35
 local atmosphere = Instance.new("Atmosphere")
 atmosphere.Density = 0.27
 atmosphere.Haze = 1
-atmosphere.Glare = 0.2
 atmosphere.Color = Color3.fromRGB(190, 215, 240)
 atmosphere.Decay = Color3.fromRGB(110, 145, 190)
 atmosphere.Parent = Lighting
 do
-	local clouds = Instance.new("Clouds")
-	clouds.Cover = 0.52
-	clouds.Density = 0.5
-	clouds.Color = Color3.fromRGB(255, 255, 255)
-	clouds.Parent = workspace.Terrain -- хмари видно лише тут
+	-- Прикраси світла. Кожна окремо в pcall: частину властивостей справжній сервер скрипту не дозволяє,
+	-- хоч хмарний тест і дозволяє. Помилка тут не сміє зупинити побудову карти, бо гравці впадуть у порожнечу.
+	-- Lighting.LightingStyle не чіпати: саме на світлі v43 сервер зупинився.
+	local function decorate(what, build)
+		local ok, err = pcall(build)
+		if not ok then
+			warn("[light]", what, err)
+		end
+	end
+	local function effect(class, props)
+		local e = Instance.new(class)
+		for k, v in props do
+			e[k] = v
+		end
+		e.Parent = if class == "Clouds" then workspace.Terrain else Lighting -- хмари видно лише в Terrain
+	end
 
+	decorate("warmLight", function()
+		Lighting.Ambient = Color3.fromRGB(96, 100, 118)
+		Lighting.ColorShift_Top = Color3.fromRGB(38, 30, 12) -- освітлене сонцем трохи тепліше
+		atmosphere.Glare = 0.2
+	end)
+	decorate("shadows", function()
+		Lighting.GlobalShadows = true
+		Lighting.ShadowSoftness = 0.35
+	end)
+	decorate("clouds", function()
+		effect("Clouds", { Cover = 0.52, Density = 0.5, Color = Color3.fromRGB(255, 255, 255) })
+	end)
 	-- Сяйво навколо яскравого (кубки, прискорювачі, фініш) і промені сонця. Слабкі, щоб не сліпило.
-	local bloom = Instance.new("BloomEffect")
-	bloom.Intensity = 0.25
-	bloom.Size = 18
-	bloom.Threshold = 1.6
-	bloom.Parent = Lighting
-	local rays = Instance.new("SunRaysEffect")
-	rays.Intensity = 0.07
-	rays.Spread = 0.6
-	rays.Parent = Lighting
+	decorate("bloom", function()
+		effect("BloomEffect", { Intensity = 0.25, Size = 18, Threshold = 1.6 })
+	end)
+	decorate("sunRays", function()
+		effect("SunRaysEffect", { Intensity = 0.07, Spread = 0.6 })
+	end)
 	-- Соковитіші кольори. Затемнення бурі — окремий ефект StormTint на клієнті.
-	local colors = Instance.new("ColorCorrectionEffect")
-	colors.Name = "Daylight"
-	colors.Saturation = 0.16
-	colors.Contrast = 0.06
-	colors.TintColor = Color3.fromRGB(255, 252, 244)
-	colors.Parent = Lighting
+	decorate("colours", function()
+		effect("ColorCorrectionEffect", { Name = "Daylight", Saturation = 0.16, Contrast = 0.06, TintColor = Color3.fromRGB(255, 252, 244) })
+	end)
 end
 
 ----------------------------------------------------------------------
