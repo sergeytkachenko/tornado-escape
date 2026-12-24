@@ -2175,7 +2175,7 @@ local function dropRock(x, z)
 		local p = Players:GetPlayerFromCharacter(other.Parent)
 		if p and not bruised[p] and participants[p] == "running" and rock.AssemblyLinearVelocity.Y < -25 then
 			bruised[p] = true
-			stun(p, 1.2, "🪨 A rock hit you!")
+			stun(p, 1.2, "☄️ A rock hit you!")
 		end
 	end)
 	Debris:AddItem(rock, 10)
