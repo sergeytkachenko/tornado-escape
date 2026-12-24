@@ -12,7 +12,6 @@ Write here. The higher up, the sooner it gets done.
 
 The factory does not publish these by itself. It can prepare a pull request, and the owner merges it.
 
-- [ ] Show the tutorial again to a child who left before finishing it. The daily reward gives 1 cup on the very first visit, and on the next visit "has cups" counts as "already played", so the tutorial never comes back. Decide by the saved "tutorial finished" flag, not by cups. The code is short, but it sits inside `onPlayerAdded` (player join and saved data), so it needs the owner's approval
 - [ ] Friendly bot runners: when few players are in a race, the server adds two or three simple part-built runners with emoji faces, one a bit slower than the child, one about as fast, one a bit faster. A child alone on a server then has someone to beat. Simplest version: figures the server moves down the track at set speeds, no pathfinding. For the owner to decide: do bots count for medals and for the tornado level. Bots never take shields or cups from a child
 - [ ] Sticker album: about 20 emoji stickers earned by playing (block a rock with a shield, escape in Winter, reach a x3 combo, beat tornado level 5), with a small reward for a full row. Needs a new screen and new save fields. Roblox badges give much of the same for less work and show on the child's profile, but need images from the owner
 - [ ] Ghost of your best run: a see-through figure runs at the pace of your best escape; passing it is a new record. Overlaps with the bots: one bot could later run at your best pace. Needs a save field
@@ -64,6 +63,7 @@ Ideas from the 2026-12-24 brainstorm (Claude and Gemini) that we do not plan, wi
 
 Here the factory records what is already in the game, with the date.
 
+- [x] 2026-12-24: a newcomer who left before finishing the tutorial sees it again on the next visit; the game decides by the saved "tutorial finished" mark, not by cups
 - [x] 2026-12-24: (factory's own find, a text mistake) the Ukrainian pet line in the shop no longer says "в 5 рази", "в 6 рази", "в 8 рази" for the Baby dragon, the Ice dragon and the Unicorn; it now reads "швидкість росте ×N швидше" for every pet
 - [x] 2026-12-23: (factory's own idea) Husky pet for 65 cups (×4), between the Bunny (40) and the Baby dragon (100), so the longest wait between two pets is shorter
 - [x] 2026-12-22: (factory's own find, a bug) an unused shield is dropped the moment the player's own race ends (finish or caught), so the 🛡️ mark no longer stays on the screen in the lobby while friends are still running

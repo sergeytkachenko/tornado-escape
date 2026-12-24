@@ -1408,9 +1408,10 @@ local function onPlayerAdded(p)
 	if not p.Parent then
 		return
 	end
-	-- Новачок бачить підказку. Хто вже грав (є кубки, швидкість чи переродження), тому вона не потрібна.
+	-- Новачок бачить підказку. Хто її вже пройшов, тому вона не потрібна. Хто вийшов посеред навчання,
+	-- бачить її знову з першого кроку (правило в Config.tutorialFinished).
 	local tutorialDone = type(data) == "table"
-		and (data.tutorialDone == true or totalCups.Value > 0 or speed.Value >= 1000 or rebirths.Value > 0)
+		and Config.tutorialFinished(data.tutorialDone, totalCups.Value, speed.Value, rebirths.Value)
 
 	local s = {
 		speed = speed,
