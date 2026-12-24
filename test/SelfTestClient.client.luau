@@ -561,6 +561,11 @@ local function main()
 		-- Тест грає сам, тож забіг доповнюють боти-бігуни
 		local botsWanted = math.max(0, math.min(#Config.BOTS, Config.BOT_FILL_TO - 1))
 		check(label .. " bot runners join", d("BotRunner") == botsWanted, ("%d expected %d"):format(d("BotRunner"), botsWanted))
+		-- Привид найкращого забігу біжить лише в того, хто вже втікав
+		local best0 = player:GetAttribute("BestTime") or 0
+		task.wait(0.2)
+		local ghost = workspace:FindFirstChild("BestGhost")
+		check(label .. " ghost of the best run", (ghost ~= nil) == (best0 > 0), best0)
 		if event == "lightning" then
 			local bot = workspace.Map.Hazards:FindFirstChild("BotRunner")
 			local z0 = bot and bot.PrimaryPart and bot.PrimaryPart.Position.Z
@@ -679,6 +684,8 @@ local function main()
 			return player:GetAttribute("Shield") ~= true
 		end, 8), "")
 		check(label .. " win sfx", ds("win") >= 1, ds("win"))
+		local best1 = player:GetAttribute("BestTime") or 0
+		check(label .. " best time saved", best1 > 0 and (best0 == 0 or best1 <= best0), ("%.1f -> %.1f"):format(best0, best1))
 		local album = "," .. (player:GetAttribute("Stickers") or "") .. ","
 		check(label .. " theme sticker", string.find(album, ",theme_" .. theme .. ",", 1, true) ~= nil, album)
 		if event == "lightning" then

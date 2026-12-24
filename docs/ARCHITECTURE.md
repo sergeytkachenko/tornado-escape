@@ -13,6 +13,7 @@
 | `src/Shop.client.luau` | Client | Shop window with tabs |
 | `src/TreadmillFX.client.luau` | Client | Moves the stripes on the treadmills and turns on the running animation |
 | `src/Stickers.client.luau` | Client | Sticker album window |
+| `src/Ghost.client.luau` | Client | The ghost of the player's best run |
 | `src/Trampoline.client.luau` | Client | Throws the player up on the lobby trampolines |
 | `src/ShiftLock.client.luau` | Client | Custom Shift Lock: the Shift key or an on-screen button |
 | `src/Fly.client.luau` | Client | Flying for admins |
@@ -74,6 +75,7 @@ Everything lives in ReplicatedStorage.
 | `Combo` | Combo level from 0 to 5 |
 | `Quests` | Daily quests as JSON |
 | `Stickers` | Ids of the stickers the player has, separated by commas |
+| `BestTime` | The fastest escape in seconds, 0 if there is none yet |
 | `Shield` | Has a shield from the track |
 | `Boosted` | A speed boost is active |
 | `TutorialStep` | Tutorial step: 1 go to the treadmill, 2 train, 3 escape, 4 shop, 0 done |

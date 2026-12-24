@@ -15,6 +15,7 @@
       "TreadmillFX": { "$path": "src/TreadmillFX.client.luau" },
       "Trampoline": { "$path": "src/Trampoline.client.luau" },
       "Stickers": { "$path": "src/Stickers.client.luau" },
+      "Ghost": { "$path": "src/Ghost.client.luau" },
       "Shop": { "$path": "src/Shop.client.luau" },
       "Fly": { "$path": "src/Fly.client.luau" },
       "HUD": { "$path": "src/HUD.client.luau" },
