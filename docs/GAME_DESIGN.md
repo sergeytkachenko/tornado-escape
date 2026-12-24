@@ -216,6 +216,10 @@ A newcomer is someone who has not finished the tutorial. A child who leaves in t
 
 The cross button hides the tutorial until the end of this visit.
 
+## Look
+
+A bright cartoon: a sunny day, saturated colours, soft shadows, white clouds. Each track theme has its own ground, road and air colours. While the tornado is on the map the sky clouds over and the colours cool down a little, but it never gets dark or scary. New objects should follow this look.
+
 ## Lobby
 
 Something to do and look at while waiting for the race. None of it gives speed or cups, so training stays the way to grow.

@@ -61,17 +61,49 @@ roundInfo.Parent = ReplicatedStorage
 ReplicatedStorage:SetAttribute("RoundEvent", "none")
 
 ----------------------------------------------------------------------
--- Освітлення: похмуре небо
+-- Освітлення: сонячний мультяшний день. Під час забігу небо трохи хмарніє (це робить TornadoFX на клієнті).
+-- Якість тіней і хмар Roblox сам знижує на слабких телефонах.
 ----------------------------------------------------------------------
-Lighting.ClockTime = 16.5
-Lighting.Brightness = 1.5
-Lighting.OutdoorAmbient = Color3.fromRGB(110, 110, 120)
+Lighting.LightingStyle = Enum.LightingStyle.Soft
+Lighting.ClockTime = 14.5
+Lighting.Brightness = 2.6
+Lighting.Ambient = Color3.fromRGB(96, 100, 118)
+Lighting.OutdoorAmbient = Color3.fromRGB(146, 152, 172)
+Lighting.ColorShift_Top = Color3.fromRGB(38, 30, 12) -- освітлене сонцем трохи тепліше
+Lighting.GlobalShadows = true
+Lighting.ShadowSoftness = 0.35
 local atmosphere = Instance.new("Atmosphere")
-atmosphere.Density = 0.3
-atmosphere.Haze = 2
-atmosphere.Color = Color3.fromRGB(150, 150, 160)
-atmosphere.Decay = Color3.fromRGB(90, 90, 100)
+atmosphere.Density = 0.27
+atmosphere.Haze = 1
+atmosphere.Glare = 0.2
+atmosphere.Color = Color3.fromRGB(190, 215, 240)
+atmosphere.Decay = Color3.fromRGB(110, 145, 190)
 atmosphere.Parent = Lighting
+do
+	local clouds = Instance.new("Clouds")
+	clouds.Cover = 0.52
+	clouds.Density = 0.5
+	clouds.Color = Color3.fromRGB(255, 255, 255)
+	clouds.Parent = workspace.Terrain -- хмари видно лише тут
+
+	-- Сяйво навколо яскравого (кубки, прискорювачі, фініш) і промені сонця. Слабкі, щоб не сліпило.
+	local bloom = Instance.new("BloomEffect")
+	bloom.Intensity = 0.25
+	bloom.Size = 18
+	bloom.Threshold = 1.6
+	bloom.Parent = Lighting
+	local rays = Instance.new("SunRaysEffect")
+	rays.Intensity = 0.07
+	rays.Spread = 0.6
+	rays.Parent = Lighting
+	-- Соковитіші кольори. Затемнення бурі — окремий ефект StormTint на клієнті.
+	local colors = Instance.new("ColorCorrectionEffect")
+	colors.Name = "Daylight"
+	colors.Saturation = 0.16
+	colors.Contrast = 0.06
+	colors.TintColor = Color3.fromRGB(255, 252, 244)
+	colors.Parent = Lighting
+end
 
 ----------------------------------------------------------------------
 -- Карта
@@ -120,9 +152,9 @@ end
 
 local TRUNK_COLOR = Color3.fromRGB(92, 64, 40)
 local LEAF_COLORS = {
-	Color3.fromRGB(58, 125, 52),
-	Color3.fromRGB(72, 140, 60),
-	Color3.fromRGB(46, 105, 48),
+	Color3.fromRGB(76, 168, 66),
+	Color3.fromRGB(104, 190, 78),
+	Color3.fromRGB(58, 146, 72),
 }
 
 local function makeTree(x, z, rng, parent)
@@ -239,23 +271,23 @@ local THEMES = {
 	meadow = {
 		name = "Meadow",
 		icon = "🌳",
-		ground = Color3.fromRGB(96, 142, 70),
+		ground = Color3.fromRGB(104, 176, 78),
 		groundMat = Enum.Material.Grass,
-		road = Color3.fromRGB(108, 108, 114),
+		road = Color3.fromRGB(122, 124, 136),
 		roadMat = Enum.Material.Concrete,
-		air = Color3.fromRGB(150, 150, 160),
-		decay = Color3.fromRGB(90, 90, 100),
+		air = Color3.fromRGB(190, 215, 240),
+		decay = Color3.fromRGB(110, 145, 190),
 		prop = makeTree,
 	},
 	desert = {
 		name = "Desert",
 		icon = "🏜️",
-		ground = Color3.fromRGB(214, 186, 120),
+		ground = Color3.fromRGB(240, 206, 128),
 		groundMat = Enum.Material.Sand,
-		road = Color3.fromRGB(156, 128, 96),
+		road = Color3.fromRGB(190, 146, 100),
 		roadMat = Enum.Material.Sandstone,
-		air = Color3.fromRGB(200, 176, 136),
-		decay = Color3.fromRGB(140, 112, 80),
+		air = Color3.fromRGB(248, 222, 178),
+		decay = Color3.fromRGB(214, 160, 106),
 		prop = makeCactus,
 	},
 	winter = {
@@ -263,21 +295,21 @@ local THEMES = {
 		icon = "❄️",
 		ground = Color3.fromRGB(236, 241, 248),
 		groundMat = Enum.Material.Snow,
-		road = Color3.fromRGB(176, 196, 214),
+		road = Color3.fromRGB(172, 204, 232),
 		roadMat = Enum.Material.Concrete,
-		air = Color3.fromRGB(196, 208, 224),
-		decay = Color3.fromRGB(120, 135, 155),
+		air = Color3.fromRGB(216, 232, 250),
+		decay = Color3.fromRGB(146, 176, 218),
 		prop = makePine,
 	},
 	city = {
 		name = "City",
 		icon = "🏙️",
-		ground = Color3.fromRGB(78, 82, 90),
+		ground = Color3.fromRGB(104, 112, 130),
 		groundMat = Enum.Material.Asphalt,
-		road = Color3.fromRGB(54, 54, 60),
+		road = Color3.fromRGB(68, 72, 86),
 		roadMat = Enum.Material.Asphalt,
-		air = Color3.fromRGB(140, 144, 158),
-		decay = Color3.fromRGB(84, 86, 98),
+		air = Color3.fromRGB(186, 198, 226),
+		decay = Color3.fromRGB(120, 130, 172),
 		prop = makeLamp,
 	},
 }
@@ -287,7 +319,7 @@ part({
 	Name = "Lobby",
 	Size = Vector3.new(LOBBY, 4, LOBBY),
 	CFrame = CFrame.new(0, -2, 0),
-	Color = Color3.fromRGB(86, 160, 72),
+	Color = Color3.fromRGB(104, 186, 82),
 	Material = Enum.Material.Grass,
 })
 
@@ -485,7 +517,7 @@ do
 				Name = "Ground",
 				Size = Vector3.new(GROUND_W, 4, len),
 				CFrame = CFrame.new(0, -2.2, z + len / 2),
-				Color = Color3.fromRGB(96, 142, 70),
+				Color = Color3.fromRGB(104, 176, 78),
 				Material = Enum.Material.Grass,
 			})
 		)
@@ -501,7 +533,7 @@ do
 				Name = "Road",
 				Size = Vector3.new(W, 4, len),
 				CFrame = CFrame.new(0, -2, z + len / 2),
-				Color = Color3.fromRGB(108, 108, 114),
+				Color = Color3.fromRGB(122, 124, 136),
 				Material = Enum.Material.Concrete,
 			})
 		)
