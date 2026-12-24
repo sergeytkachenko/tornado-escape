@@ -17,8 +17,14 @@ gui.Name = "TornadoHUD"
 gui.ResetOnSpawn = false
 gui.Parent = player:WaitForChild("PlayerGui")
 
+-- Смуга вгорі поруч зі значками Roblox. На телефоні туди переїжджають статус, відстань і смуга забігу.
+local topGui = Instance.new("ScreenGui")
+topGui.Name = "TornadoTopbar"
+topGui.ResetOnSpawn = false
+topGui.ScreenInsets = Enum.ScreenInsets.TopbarSafeInsets
+topGui.Parent = gui.Parent
+
 -- На телефоні екран низький, тому панелі там тонші й притиснуті до країв, щоб середина лишалась вільною
-local PHONE_HEIGHT = 500 -- нижчий за це екран вважаємо телефоном
 local phone = false
 local layouts = {}
 local function onLayout(apply)
@@ -27,13 +33,25 @@ local function onLayout(apply)
 end
 local function refreshLayout()
 	local height = gui.AbsoluteSize.Y
-	phone = height > 0 and height < PHONE_HEIGHT
+	phone = height > 0 and height < Config.PHONE_HEIGHT
 	for _, apply in layouts do
 		apply(phone)
 	end
 end
 gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(refreshLayout)
+topGui:GetPropertyChangedSignal("AbsoluteSize"):Connect(refreshLayout)
 refreshLayout()
+
+-- Ставить панель у верхню смугу. Якщо вільного місця там мало, панель лишається під смугою.
+local function placeOnTop(item, y, height)
+	local free = topGui.AbsoluteSize.X - 12
+	local fits = free >= 200
+	local width = if fits then math.min(free, 400) else gui.AbsoluteSize.X * 0.42
+	item.Parent = if fits then topGui else gui
+	item.Position = UDim2.fromOffset(if fits then 6 + width / 2 else gui.AbsoluteSize.X * 0.4, y)
+	item.Size = UDim2.fromOffset(width, height)
+	return fits
+end
 
 local function makeLabel(name, position, size)
 	local l = Instance.new("TextLabel")
@@ -71,14 +89,21 @@ toast.BackgroundTransparency = 1
 toast.TextStrokeTransparency = 0
 toast.Visible = false
 onLayout(function(small)
-	local function place(label, x, y, width, height)
-		label.Position = UDim2.new(x, 0, 0, y)
-		label.Size = UDim2.new(width, 0, 0, height)
+	local function place(label, y, height)
+		label.Parent = gui
+		label.Position = UDim2.new(0.4, 0, 0, y)
+		label.Size = UDim2.new(0.42, 0, 0, height)
 	end
-	place(statusLabel, 0.4, if small then 4 else 10, 0.42, if small then 26 else 44)
-	place(dangerLabel, 0.4, if small then 4 else 60, 0.42, if small then 26 else 36)
-	place(infoLabel, 0.4, if small then 52 else 102, 0.42, if small then 22 else 30)
-	toast.Position = if small then UDim2.new(0.5, 0, 0, 76) else UDim2.new(0.5, 0, 0.32, 0)
+	local infoY = 102
+	if small then
+		placeOnTop(statusLabel, 2, 38)
+		infoY = if placeOnTop(dangerLabel, 2, 24) then 8 else 56
+	else
+		place(statusLabel, 10, 44)
+		place(dangerLabel, 60, 36)
+	end
+	place(infoLabel, infoY, if small then 22 else 30)
+	toast.Position = if small then UDim2.new(0.5, 0, 0, infoY + 24) else UDim2.new(0.5, 0, 0.32, 0)
 	toast.Size = UDim2.new(if small then 0.6 else 0.5, 0, 0, if small then 28 else 50)
 	speedLabel.Position = UDim2.new(0.5, 0, 1, if small then -34 else -70)
 	speedLabel.Size = UDim2.new(if small then 0.36 else 0.42, 0, 0, if small then 30 else 50)
@@ -248,7 +273,12 @@ RunService:BindToRenderStep("TornadoHUD", Enum.RenderPriority.Camera.Value + 1, 
 		dangerLabel.Visible = false
 	end
 	-- На телефоні під час забігу відстань до торнадо стоїть на місці статусу
-	statusLabel.Visible = not (phone and dangerLabel.Visible)
+	local racing = phone and dangerLabel.Visible
+	statusLabel.Visible = not racing
+	-- Магазин і завдання за цим атрибутом ховають свої кнопки, щоб на телефоні було видно дорогу
+	if (player:GetAttribute("PhoneRace") == true) ~= racing then
+		player:SetAttribute("PhoneRace", racing)
+	end
 end)
 
 ----------------------------------------------------------------------
@@ -488,8 +518,13 @@ do
 	bar.Visible = false
 	bar.Parent = gui
 	onLayout(function(small)
-		bar.Position = UDim2.new(0.4, 0, 0, if small then 39 else 150)
-		bar.Size = UDim2.new(0.38, 0, 0, if small then 6 else 10)
+		if small then
+			placeOnTop(bar, 36, 6)
+		else
+			bar.Parent = gui
+			bar.Position = UDim2.new(0.4, 0, 0, 150)
+			bar.Size = UDim2.new(0.38, 0, 0, 10)
+		end
 	end)
 	local barCorner = Instance.new("UICorner")
 	barCorner.CornerRadius = UDim.new(1, 0)
@@ -810,12 +845,40 @@ do
 				row.fill.Size = UDim2.fromScale(math.clamp(q.progress / q.goal, 0, 1), 1)
 			end
 		end
-		button.Text = ("📋 Quests %d/%d"):format(done, #rows)
+		button.Text = (if phone then "📋 %d/%d" else "📋 Quests %d/%d"):format(done, #rows)
 	end
 	player:GetAttributeChangedSignal("Quests"):Connect(render)
-	render()
 
+	-- На телефоні кнопка маленька й стоїть угорі, а список менший і відкривається під нею
+	local shrink = Instance.new("UIScale")
+	shrink.Parent = panel
+	onLayout(function(small)
+		local anchor = Vector2.new(0, if small then 0 else 0.5)
+		button.AnchorPoint = anchor
+		button.Position = if small then UDim2.fromOffset(66, 6) else UDim2.new(0, 12, 0.5, 46)
+		button.Size = if small then UDim2.fromOffset(70, 40) else UDim2.fromOffset(150, 40)
+		panel.AnchorPoint = anchor
+		panel.Position = if small then UDim2.fromOffset(12, 52) else UDim2.new(0, 172, 0.5, 46)
+		shrink.Scale = if small then 0.8 else 1
+		render()
+	end)
+
+	local opened = 0
 	button.Activated:Connect(function()
 		panel.Visible = not panel.Visible
+		opened += 1
+		local my = opened
+		task.delay(6, function()
+			if phone and my == opened then
+				panel.Visible = false -- на телефоні список закривається сам
+			end
+		end)
+	end)
+	player:GetAttributeChangedSignal("PhoneRace"):Connect(function()
+		local racing = player:GetAttribute("PhoneRace") == true
+		button.Visible = not racing
+		if racing then
+			panel.Visible = false
+		end
 	end)
 end

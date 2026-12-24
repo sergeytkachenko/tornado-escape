@@ -3,6 +3,7 @@
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
+local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Config"))
 
 local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
@@ -27,6 +28,14 @@ local corner = Instance.new("UICorner")
 corner.CornerRadius = UDim.new(0, 10)
 corner.Parent = button
 button.Parent = gui
+
+-- На телефоні кнопка лише займала б місце: Shift Lock потрібен для мишки
+local function hideOnPhone()
+	local height = gui.AbsoluteSize.Y
+	button.Visible = not (height > 0 and height < Config.PHONE_HEIGHT)
+end
+gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(hideOnPhone)
+hideOnPhone()
 
 local locked = false
 

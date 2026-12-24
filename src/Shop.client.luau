@@ -88,6 +88,11 @@ panel.Parent = gui
 local function fitPanel()
 	local height = gui.AbsoluteSize.Y
 	panel.Size = UDim2.fromOffset(480, if height > 0 then math.min(460, height - 12) else 460)
+	local phone = height > 0 and height < Config.PHONE_HEIGHT
+	openButton.AnchorPoint = Vector2.new(0, if phone then 0 else 0.5)
+	openButton.Position = if phone then UDim2.fromOffset(12, 6) else UDim2.new(0, 12, 0.5, 0)
+	openButton.Size = UDim2.fromOffset(if phone then 48 else 128, 40)
+	openButton.Text = if phone then "🛒" else "🛒 Shop"
 end
 gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitPanel)
 fitPanel()
@@ -447,6 +452,15 @@ openButton.Activated:Connect(function()
 end)
 closeButton.Activated:Connect(function()
 	setOpen(false)
+end)
+
+-- Під час забігу на телефоні магазин не закриває дорогу (атрибут ставить HUD)
+player:GetAttributeChangedSignal("PhoneRace"):Connect(function()
+	local racing = player:GetAttribute("PhoneRace") == true
+	openButton.Visible = not racing
+	if racing then
+		setOpen(false)
+	end
 end)
 
 UserInputService.InputBegan:Connect(function(input, gameProcessed)

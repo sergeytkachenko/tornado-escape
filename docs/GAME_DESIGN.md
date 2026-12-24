@@ -96,7 +96,7 @@ A race may get one event:
 | --- | --- |
 | ⚡ Lightning: stay out of the red circles | Lightning strikes the red circles. If it hits you, you slow down |
 | 💨 Side wind | Gusts push you sideways |
-| 🪨 Rocks falling from the sky | Rocks fall around you |
+| ☄️ Rocks falling from the sky | Rocks fall around you |
 | 🌪️ Little twisters on the road | They cross the track and slow you down |
 | 🌫️ Thick fog | Hard to see |
 | ✨ Golden race: cups ×2 | Twice as many cups |

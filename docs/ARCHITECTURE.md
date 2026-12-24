@@ -76,6 +76,7 @@ Everything lives in ReplicatedStorage.
 | `Boosted` | A speed boost is active |
 | `TutorialStep` | Tutorial step: 1 go to the treadmill, 2 train, 3 escape, 4 shop, 0 done |
 | `TutorialProgress` | Progress bar of step two, from 0 to 1 |
+| `PhoneRace` | Set by the HUD on the client, not by the server: a race is on and the screen is a phone, so buttons hide |
 | `AdminFly` | The admin turned on flying |
 
 Speed and cups are visible to everyone in `leaderstats` (`Speed`, `Cups`; before 2026-12-18 they were `Швидкість` and `Кубки`, saves never used these names). The player also holds `TotalCups` and `Rebirths` separately.

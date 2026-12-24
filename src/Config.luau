@@ -53,6 +53,9 @@ local Config = {
 	-- Навчання новачка: у старих збереженнях, зроблених до появи навчання, його не показуємо тим, хто вже грав
 	TUTORIAL_SKIP_SPEED = 1000, -- стільки очок швидкості означає «вже грав»
 
+	-- Екран
+	PHONE_HEIGHT = 500, -- нижчий за це екран вважаємо телефоном: панелі там менші й не закривають дорогу
+
 	-- Збереження
 	DATASTORE_NAME = "TornadoEscape_v1",
 	AUTOSAVE_INTERVAL = 60,
@@ -134,7 +137,7 @@ Config.WORLDS = {
 Config.EVENTS = {
 	lightning = "⚡ Lightning: stay out of the red circles",
 	wind = "💨 Side wind",
-	debris = "🪨 Rocks falling from the sky",
+	debris = "☄️ Rocks falling from the sky",
 	twister = "🌪️ Little twisters on the road",
 	fog = "🌫️ Thick fog",
 	golden = "✨ Golden race: cups ×2",
