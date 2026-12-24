@@ -43,6 +43,7 @@ local expected = {
 	{ starterScripts, "Stickers", "LocalScript" },
 	{ starterScripts, "Ghost", "LocalScript" },
 	{ starterScripts, "Gifts", "LocalScript" },
+	{ starterScripts, "Results", "LocalScript" },
 	{ starterScripts, "ShiftLock", "LocalScript" },
 	{ starterScripts, "Fly", "LocalScript" },
 }

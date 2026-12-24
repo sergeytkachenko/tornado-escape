@@ -19,6 +19,7 @@
       "Stickers": { "$path": "src/Stickers.client.luau" },
       "Ghost": { "$path": "src/Ghost.client.luau" },
       "Gifts": { "$path": "src/Gifts.client.luau" },
+      "Results": { "$path": "src/Results.client.luau" },
       "Shop": { "$path": "src/Shop.client.luau" },
       "Fly": { "$path": "src/Fly.client.luau" },
       "HUD": { "$path": "src/HUD.client.luau" },

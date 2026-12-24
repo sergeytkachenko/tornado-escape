@@ -96,6 +96,10 @@ The stronger the tornado, the sillier it looks. Whoever escapes it gets the same
 - One more cup if a Roblox friend is on the same server, for both of them. They do not have to run in the same race. The reward is for playing together, not for sending an invite.
 - Speed: 80 × tornado level, plus 1 for every 20 studs of the track (200 for the whole track), the same rate a caught runner gets. So escaping never gives less speed than being caught.
 
+### Results table
+
+When the race is over, everyone who ran sees a small table in the lobby for 9 seconds: place, name, time (or the distance for those who did not finish) and cups. Bots are in it too. First come those who finished, then the rest by distance. The player's own row is highlighted, and a new record has a ⭐. If the player is below fifth place, their row is shown last with its real place. On a phone the table stands at the left under the buttons.
+
 ### Track pickups
 
 | Pickup | Where | What it gives |
