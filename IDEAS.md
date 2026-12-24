@@ -20,7 +20,6 @@ The factory does not publish these by itself. It can prepare a pull request, and
 - [ ] Forks and ramps on the track
 - [ ] Boss races
 - [ ] Watching the race for those the tornado caught
-- [ ] Results table after the race
 - [ ] Move the game rules out of `GameManager` into separate modules, so they can be tested in the cloud without Studio
 
 ## Factory ideas
@@ -56,6 +55,7 @@ Ideas from the 2026-12-24 brainstorm (Claude and Gemini) that we do not plan, wi
 
 Here the factory records what is already in the game, with the date.
 
+- [x] 2026-12-24: results table after the race: place, name, time or distance, cups; bots are in it too
 - [x] 2026-12-24: newcomer statistics in Creator Hub → Analytics → Funnel: joined, trained, raced, escaped, and bought something
 - [x] 2026-12-24: one more cup for every escape while a friend is on the same server, and an invite button in the 🎁 window
 - [x] 2026-12-24: gifts for playing (three a day, 5 minutes apart) and a visible seven-day calendar of the daily reward

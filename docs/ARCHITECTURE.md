@@ -14,6 +14,7 @@
 | `src/Shop.client.luau` | Client | Shop window with tabs |
 | `src/TreadmillFX.client.luau` | Client | Moves the stripes on the treadmills and turns on the running animation |
 | `src/Ui.luau` | ReplicatedStorage, module | Shared helpers for on-screen windows; an opened window closes the others |
+| `src/Results.client.luau` | Client | The results table after a race |
 | `src/Gifts.client.luau` | Client | Gifts window: the seven-day calendar and the gifts for playing |
 | `src/Stickers.client.luau` | Client | Sticker album window |
 | `src/Ghost.client.luau` | Client | The ghost of the player's best run |
@@ -65,6 +66,7 @@ Everything lives in ReplicatedStorage.
 | `Level` | Tornado level |
 | `RoundInfo` | Theme and event of the current race |
 | attribute `RoundEvent` | Event code of the current race, or `none` |
+| attribute `Results` | JSON with the results of the last race, best first |
 | attributes `ForceEvent`, `ForceTheme` | Event and theme set by an admin |
 
 **Player attributes** (set by the server, read by the client):

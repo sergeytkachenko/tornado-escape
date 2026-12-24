@@ -703,6 +703,22 @@ local function main()
 			return player:GetAttribute("Shield") ~= true
 		end, 8), "")
 		check(label .. " win sfx", ds("win") >= 1, ds("win"))
+		do
+			local okRows, data = pcall(function()
+				return game:GetService("HttpService"):JSONDecode(RS:GetAttribute("Results"))
+			end)
+			local mine
+			for _, item in (okRows and data.rows or {}) do
+				if item.id == player.UserId then
+					mine = item
+				end
+			end
+			check(label .. " results row", mine ~= nil and mine.order ~= nil and mine.time ~= nil and mine.cups == level0 * Config.CUPS_PER_LEVEL * mult, mine and mine.cups)
+			check(label .. " results has bots", okRows and #data.rows == 1 + botsWanted, okRows and #data.rows)
+			check(label .. " results shown in lobby", waitFor(function()
+				return player.PlayerGui.ResultsGui.Panel.Visible
+			end, 8), "")
+		end
 		local best1 = player:GetAttribute("BestTime") or 0
 		check(label .. " best time saved", best1 > 0 and (best0 == 0 or best1 <= best0), ("%.1f -> %.1f"):format(best0, best1))
 		local album = "," .. (player:GetAttribute("Stickers") or "") .. ","

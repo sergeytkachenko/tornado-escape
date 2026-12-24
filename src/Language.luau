@@ -72,6 +72,7 @@ Language.UKRAINIAN = {
 	{ "{1} {2:translate} track  ·  {3:translate}", "{1} Траса: {2:translate}  ·  {3:translate}" },
 	{ "🌪️ RUN FROM THE TORNADO\nStand on a treadmill to get faster!", "🌪️ ТІКАЙ ВІД ТОРНАДО\nСтань на бігову доріжку, щоб стати швидшим!" },
 	{ "🏁 FINISH", "🏁 ФІНІШ" },
+	{ "🏁 Results", "🏁 Результати" },
 	{ "🏁 RACE TRACK\nThe race starts by itself", "🏁 ТРАСА\nЗабіг почнеться сам" },
 	{ "🤸 Jump!", "🤸 Стрибай!" },
 	{ "👀 Lookout: watch the race", "👀 Вежа: дивись на забіг" },

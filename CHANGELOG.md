@@ -33,6 +33,7 @@ The factory adds one line here for every change: the date and what changed for t
 - 2026-12-24: gifts. Three gifts a day for playing, 5 minutes apart, with 1, 2 and 3 cups. The 🎁 button shows when the next one is ready, and its window has a seven-day calendar of the daily reward.
 - 2026-12-24: play with a friend. When a Roblox friend is on the same server, both get 1 more cup for every escape. The 🎁 window has a button to invite one.
 - 2026-12-24: the owner can now see in Creator Hub how many newcomers train, race, escape and buy something. Nothing changed for the player.
+- 2026-12-24: a results table after every race: place, name, time or distance, and cups. It shows up at the side of the screen in the lobby and goes away by itself.
 
 ## v17 — 2026-12-16
 

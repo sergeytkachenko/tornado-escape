@@ -2487,6 +2487,7 @@ local roundCount = 0 -- скільки гравців стартувало
 local roundPlace = 0 -- скільки вже фінішувало, разом із ботами (для медалі)
 local roundRealPlace = 0 -- скільки фінішувало гравців (для кубків за перше місце)
 local roundBots = {} -- боти-бігуни поточного забігу
+local roundResults = {} -- [player] = рядок таблиці результатів, щойно забіг для гравця скінчився
 local PLACE_MEDALS = { "🥇 1st place!", "🥈 2nd place!", "🥉 3rd place!" }
 
 local function lightningStrike(x, z)
@@ -2871,6 +2872,7 @@ local function spawnBots(runners)
 			x = x,
 			z = z,
 			speed = math.min(Config.MAX_WALKSPEED, pace * def.pace),
+			icon = def.icon,
 			parkZ = FINISH_Z + 24 + i * 8, -- де бот зупиняється за фінішем
 			hurdles = botHurdles(x),
 			nextHurdle = 1,
@@ -2905,6 +2907,7 @@ local function updateBots(dt, tz)
 			elseif bot.z >= FINISH_Z then
 				bot.state = "finished"
 				roundPlace += 1
+				bot.order, bot.time = roundPlace, bot.t
 			end
 		elseif bot.z < bot.parkZ then
 			-- Після фінішу добігає до свого місця біля кубка й стає
@@ -2937,6 +2940,7 @@ local function catchPlayer(p, hum, root)
 	participants[p] = "dead"
 	dropShield(p)
 	local dist = math.max(0, math.floor(root.Position.Z - START_Z))
+	roundResults[p] = { meters = dist }
 	local bonus = addSpeed(p, math.floor(dist / Config.DISTANCE_PER_BONUS))
 	flungEvent:FireClient(p, Vector3.new(math.random(-70, 70), 170, math.random(-30, 60)))
 	sfxEvent:FireClient(p, "caught")
@@ -2960,6 +2964,9 @@ local function recordTime(p, elapsed)
 	local seconds = math.max(0.1, math.floor(elapsed * 10 + 0.5) / 10)
 	if s.bestTime > 0 and seconds >= s.bestTime then
 		return
+	end
+	if roundResults[p] then
+		roundResults[p].record = s.bestTime > 0 -- перша втеча ще не рекорд, бо порівнювати нема з чим
 	end
 	local note = if s.bestTime > 0
 		then ("⭐ New record: %.1f s!"):format(seconds)
@@ -3067,7 +3074,14 @@ local function finishPlayer(p, elapsed)
 		note,
 		Color3.fromRGB(255, 215, 60)
 	)
-	if s and p:GetAttribute("FriendHere") then
+	local withFriend = s ~= nil and p:GetAttribute("FriendHere") == true
+	roundResults[p] = {
+		order = roundPlace,
+		time = elapsed,
+		meters = Config.TRACK_LENGTH,
+		cups = cupsGain + (if withFriend then Config.FRIEND_CUPS else 0),
+	}
+	if s and withFriend then
 		s.cups.Value += Config.FRIEND_CUPS
 		s.totalCups.Value += Config.FRIEND_CUPS
 		notifyEvent:FireClient(p, ("🤝 Playing with a friend: +%d 🏆"):format(Config.FRIEND_CUPS), Color3.fromRGB(140, 230, 140))
@@ -3093,6 +3107,47 @@ local function finishPlayer(p, elapsed)
 			teleport(p, lobbyPos())
 		end
 	end)
+end
+
+-- Таблиця результатів: спершу ті, хто добіг, за місцем, далі решта за відстанню. Клієнт (Results) показує її учасникам.
+local resultsNumber = 0
+local function publishResults(lastZ)
+	local rows = {}
+	local function metersAt(z)
+		return math.clamp(math.floor((z or START_Z) - START_Z), 0, Config.TRACK_LENGTH)
+	end
+	for p in participants do
+		if p.Parent then
+			local result = roundResults[p] or { meters = metersAt(lastZ[p]) }
+			table.insert(rows, {
+				id = p.UserId,
+				name = p.Name,
+				order = result.order,
+				time = result.time and math.floor(result.time * 10 + 0.5) / 10,
+				meters = result.meters,
+				cups = result.cups,
+				record = result.record,
+			})
+		end
+	end
+	for _, bot in roundBots do
+		table.insert(rows, {
+			name = bot.icon,
+			order = bot.order,
+			time = bot.time and math.floor(bot.time * 10 + 0.5) / 10,
+			meters = metersAt(bot.z),
+		})
+	end
+	table.sort(rows, function(a, b)
+		if a.order and b.order then
+			return a.order < b.order
+		elseif a.order or b.order then
+			return a.order ~= nil
+		end
+		return a.meters > b.meters
+	end)
+	resultsNumber += 1 -- щоб два однакові забіги поспіль теж показались
+	ReplicatedStorage:SetAttribute("Results", HttpService:JSONEncode({ number = resultsNumber, rows = rows }))
 end
 
 local function runRound()
@@ -3138,6 +3193,7 @@ local function runRound()
 	local closeCalled = {} -- [player] = true, коли ривок від торнадо в цьому забігу вже був
 
 	participants = {}
+	roundResults = {}
 	local half = math.floor(W / 2) - 8
 	for _, p in runners do
 		participants[p] = "running"
@@ -3290,6 +3346,10 @@ local function runRound()
 		end
 	end
 
+	local shown, problem = pcall(publishResults, lastZ) -- збій таблиці не має зупиняти забіги
+	if not shown then
+		warn("[TornadoEscape] Results table failed:", problem)
+	end
 	status:SetAttribute("Phase", "results")
 	-- Рівень росте, коли втекла хоча б половина, і падає, коли не втік ніхто
 	if winners > 0 and winners * 2 >= count then
