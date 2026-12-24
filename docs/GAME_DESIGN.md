@@ -54,6 +54,18 @@ Press off the beat, step off the treadmill or miss several beats, and the combo 
 - Whoever was standing on a treadmill when the countdown ended skips the race.
 - Once per race, when the tornado is less than 30 studs from catching a runner, the runner gets a speed burst by itself: running ×1.25 for 2 seconds. It is weaker than a speed boost from the track and does not start while a boost or a slowdown is on.
 
+### Hitting obstacles
+
+Crates, rocks, ice blocks and cars on the road are not walls. A runner who hits one sends it flying, does a funny somersault with stars over the head and runs on after 0.6 seconds. For one more second the next obstacle does not knock them down. Jumping over works as before, and a shield saves from the fall. Barriers still have to be jumped over.
+
+Flying obstacles push nobody: they are drawn by each device and do not take part in the physics.
+
+### Gems of power
+
+A gem changes what happens to obstacles. So far there is one.
+
+- **Strength.** Everyone who has escaped the tornado at least once has it, forever. The first 3 obstacles in a race are hit by a huge flaming fist and fly over the horizon, and the runner does not fall. Small red stones circle around the runner, one for each strong hit left. After that the usual hits return.
+
 ### Bot runners
 
 When fewer than 4 players run, the race is filled up to 4 with bot runners: simple figures with a 🦊, 🐸 or 🤖 above the head. A child alone on a server has someone to beat.

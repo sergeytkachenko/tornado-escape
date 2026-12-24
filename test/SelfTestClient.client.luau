@@ -639,6 +639,44 @@ local function main()
 			return
 		end
 
+		-- Камінь Сили й перекид: біжимо в перешкоди, поки заряди не скінчаться, і ще в одну
+		if event == "none" then
+			local CollectionService = game:GetService("CollectionService")
+			check(label .. " gem charges", player:GetAttribute("GemLeft") == Config.GEM_CHARGES, player:GetAttribute("GemLeft"))
+			for i = 1, Config.GEM_CHARGES + 1 do
+				local fromZ, target = getRoot().Position.Z + 40, nil
+				for _, item in CollectionService:GetTagged("Obstacle") do
+					local z = item.Position.Z
+					if item.CanCollide and z > fromZ and (not target or z < target.Position.Z) then
+						target = item
+					end
+				end
+				if not target then
+					check(label .. " obstacle to hit", false, i)
+					break
+				end
+				local hum = getChar():WaitForChild("Humanoid")
+				local at = target.Position
+				tp(at.X, 4, at.Z - 18)
+				hum:MoveTo(Vector3.new(at.X, 3, at.Z + 30))
+				local fell = false
+				local smashed = waitFor(function()
+					fell = fell or hum.PlatformStand
+					return not target.CanCollide
+				end, 4)
+				check(label .. " obstacle smashed " .. i, smashed, target.CanCollide)
+				local strong = i <= Config.GEM_CHARGES
+				task.wait(0.2)
+				fell = fell or hum.PlatformStand
+				check(label .. " tumble only without a gem " .. i, fell ~= strong, fell)
+				check(label .. " charges left " .. i, waitFor(function()
+					return player:GetAttribute("GemLeft") == math.max(0, Config.GEM_CHARGES - i)
+				end, 2), player:GetAttribute("GemLeft"))
+			end
+			task.wait(Config.TUMBLE_TIME + 0.3)
+			check(label .. " back on feet", not getChar():WaitForChild("Humanoid").PlatformStand, "")
+		end
+
 		local maxDensity, minWalk, maxWalk = 0, math.huge, 0
 		local sawShield, sawBoosted = false, false
 		local z = getRoot().Position.Z

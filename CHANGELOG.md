@@ -36,6 +36,7 @@ The factory adds one line here for every change: the date and what changed for t
 - 2026-12-24: a results table after every race: place, name, time or distance, and cups. It shows up at the side of the screen in the lobby and goes away by itself.
 - 2026-12-24: a brighter game. A sunny sky with moving clouds, warmer light, soft shadows, a little glow around cups and boosts, and fresher colours on every track. In a race the sky clouds over, but it is no longer dark grey.
 - 2026-12-24: fixed the lobby and track not appearing after the light update, so players fell and died.
+- 2026-12-24: funny crashes and the first gem of power. Obstacles on the track now fly away when you hit them, and the runner does a somersault and runs on. Whoever has escaped the tornado once gets the Gem of Strength: three times per race a flaming fist sends the obstacle over the horizon and the runner does not fall.
 
 ## v17 — 2026-12-16
 

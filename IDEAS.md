@@ -29,6 +29,16 @@ Graphics, in the owner's chosen style (bright cartoon), one step at a time:
 - [ ] A smoother tornado with better dust and debris, and a lighter version for phones
 - [ ] One style for all windows and buttons: gradients, outlines, small animations
 
+Gems of power (the owner's idea): a gem changes what happens to an obstacle on impact. Three strong hits per race, then the usual ones. All of them must stay free.
+
+- [x] 2026-12-24: flying obstacles, the somersault and the Gem of Strength (escape once)
+- [ ] Jelly (smash 25 obstacles): the obstacle becomes a trampoline and throws the runner high up
+- [ ] Ice (escape 3 times in a row): the obstacle slides ahead and knocks others down like bowling pins
+- [ ] Weightlessness (escape a level 5 tornado): the obstacle floats up and the runner passes under it
+- [ ] Magic (collect 10 stickers): the obstacle turns into a flock of chickens that run along
+- [ ] Rainbow (collect all five): a random power each time
+- [ ] A window to choose one gem before the race. Needed as soon as there are two
+
 ## Factory ideas
 
 Small ideas the factory noticed by itself and has not done yet.
