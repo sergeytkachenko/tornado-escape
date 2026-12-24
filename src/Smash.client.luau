@@ -599,7 +599,10 @@ local function updateGems(now)
 		local list = gems[p] or {}
 		gems[p] = list
 		while #list > wanted do
-			table.remove(list):Destroy()
+			local spent = table.remove(list)
+			if spent then
+				spent:Destroy()
+			end
 		end
 		while #list < wanted do
 			local stone = newPart(Vector3.new(1, 1, 1), RED, Enum.Material.Neon)
