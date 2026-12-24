@@ -22,6 +22,8 @@ The factory does not publish these by itself. It can prepare a pull request, and
 - [ ] Your best distance, shown before each race, so there is a goal even when the tornado always wins
 - [ ] Funnel analytics: joined, stood on a treadmill, first race, first purchase. Shows where newcomers leave; today we are guessing
 - [ ] Landmarks along the track, two or three for each theme (a windmill on the meadow, a snowman in winter, a billboard in the city), and flags at the finish. More for the tornado to toss. Try it on a phone first: every tossed object costs frame rate
+- [ ] A lighter tornado for weak phones: fewer smoke sources and funnel parts (now 53 smoke sources and more than 100 moving parts). First find out whether the game lags on a phone, because this changes the look
+- [ ] A short phone vibration on a rhythm hit, a pickup and a stun
 - [ ] Forks and ramps on the track
 - [ ] Boss races
 - [ ] Watching the race for those the tornado caught
@@ -62,6 +64,7 @@ Ideas from the 2026-12-24 brainstorm (Claude and Gemini) that we do not plan, wi
 
 Here the factory records what is already in the game, with the date.
 
+- [x] 2026-12-24: (from the phone audit) sound button away from the joystick, a big rhythm button for the thumb, bigger shop buttons, long shop descriptions on two lines
 - [x] 2026-12-24: (asked by the owner) on a phone nothing covers the middle of the screen during a race: race info next to the Roblox icons, buttons hidden, quest list closes by itself
 - [x] 2026-12-24: (seen by the owner on a phone) messages and panels no longer cover the middle of a phone screen, and the shop window fits it
 - [x] 2026-12-24: lobby landmarks: a race arch, a shop stand that opens the shop, three trampolines and a lookout tower

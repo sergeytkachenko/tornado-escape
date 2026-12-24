@@ -25,6 +25,7 @@ The factory adds one line here for every change: the date and what changed for t
 - 2026-12-24: more to do in the lobby: three trampolines, a lookout tower with a view of the track, a shop stand with a button that opens the shop, and an arch that shows where the race track is.
 - 2026-12-24: on a phone the messages no longer cover the middle of the screen. The panels are thinner and sit at the top and bottom edges, the tornado distance takes the place of the status line during a race, and the shop window fits the screen. Nothing changed on a computer or a tablet.
 - 2026-12-24: a clear screen for racing on a phone. The tornado distance and the race bar moved up next to the Roblox icons, the shop and quest buttons hide during a race, and the quest list closes by itself. In the lobby those buttons are small and sit at the top; the Shift Lock button is gone on phones. The falling rocks message shows ☄️, because some phones had an empty square instead of 🪨.
+- 2026-12-24: easier to tap. On a phone the sound button moved from under the joystick to the top right, and the rhythm button is big and sits on the right, under the thumb. In the shop the close, tab and buy buttons are bigger, and long descriptions no longer run under the button. The screen shakes less on a phone when the tornado is close.
 
 ## v17 — 2026-12-16
 
