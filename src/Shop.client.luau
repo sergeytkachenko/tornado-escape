@@ -138,6 +138,7 @@ local TABS = {
 	{ id = "trails", title = "Trails" },
 	{ id = "pets", title = "Pets" },
 	{ id = "worlds", title = "Worlds" },
+	{ id = "trophies", title = "Trophies" },
 	{ id = "rebirth", title = "🔁 Rebirth" },
 }
 local tabButtons = {}
@@ -158,9 +159,16 @@ for index, tab in TABS do
 	local b = button(panel, {
 		Position = UDim2.new((index - 1) / #TABS, index == 1 and 12 or 3, 0, 48),
 		Size = UDim2.new(1 / #TABS, index == 1 and -15 or (index == #TABS and -15 or -6), 0, 42),
-		TextSize = 14,
+		TextScaled = true, -- вкладок п'ять, тож довга назва зменшується, а не обрізається
 		Text = tab.title,
 	})
+	local limit = Instance.new("UITextSizeConstraint")
+	limit.MaxTextSize = 14
+	limit.Parent = b
+	local padding = Instance.new("UIPadding")
+	padding.PaddingLeft = UDim.new(0, 4)
+	padding.PaddingRight = UDim.new(0, 4)
+	padding.Parent = b
 	tabButtons[tab.id] = b
 	b.Activated:Connect(function()
 		showTab(tab.id)
@@ -192,6 +200,7 @@ local state = {
 	pets = {},
 	petEquipped = "",
 	worlds = {},
+	trophies = {},
 	rebirths = 0,
 	speed = 0,
 	rebirthNeed = Config.rebirthNeed(0),
@@ -338,14 +347,10 @@ wearable(
 	"Take along"
 )
 
--- Світи купуються один раз
-for index, def in Config.WORLDS do
-	local b = makeRow(
-		pages.worlds,
-		index,
-		def,
-		("Treadmills ×%d in the lobby and a track in this style"):format(def.mult),
-		function(preview)
+-- Світи й трофеї купуються один раз
+local function oneTime(page, defs, ownedKey, action, subtitle)
+	for index, def in defs do
+		local b = makeRow(page, index, def, subtitle(def), function(preview)
 			preview.BackgroundTransparency = 1
 			preview.Size = UDim2.fromOffset(64, 40)
 			text(preview, {
@@ -354,23 +359,29 @@ for index, def in Config.WORLDS do
 				TextXAlignment = Enum.TextXAlignment.Center,
 				Text = def.icon,
 			})
-		end
-	)
-	table.insert(refreshers, function()
-		if table.find(state.worlds, def.id) then
-			b.Text = "Unlocked ✓"
-			b.BackgroundColor3 = GRAY
-		else
-			b.Text = ("Buy %d 🏆"):format(def.price)
-			b.BackgroundColor3 = state.cups >= def.price and BLUE or GRAY
-		end
-	end)
-	b.Activated:Connect(function()
-		if not table.find(state.worlds, def.id) then
-			request("buyWorld", def.id)
-		end
-	end)
+		end)
+		table.insert(refreshers, function()
+			if table.find(state[ownedKey], def.id) then
+				b.Text = "Unlocked ✓"
+				b.BackgroundColor3 = GRAY
+			else
+				b.Text = ("Buy %d 🏆"):format(def.price)
+				b.BackgroundColor3 = state.cups >= def.price and BLUE or GRAY
+			end
+		end)
+		b.Activated:Connect(function()
+			if not table.find(state[ownedKey], def.id) then
+				request(action, def.id)
+			end
+		end)
+	end
 end
+oneTime(pages.worlds, Config.WORLDS, "worlds", "buyWorld", function(def)
+	return ("Treadmills ×%d in the lobby and a track in this style"):format(def.mult)
+end)
+oneTime(pages.trophies, Config.TROPHIES, "trophies", "buyTrophy", function()
+	return "A golden statue in the lobby with your name"
+end)
 
 -- Переродження
 do

@@ -150,6 +150,14 @@ Opens with the shop button or the **B** key. Everything is bought with cups.
 | Winter | 40 | ×8 |
 | City | 120 | ×20 |
 
+**Trophies** are golden statues in the lobby for players who already have everything. They give no speed and no multiplier, only fame:
+
+| Trophy | Price |
+| --- | --- |
+| Golden cup | 300 |
+| Golden tornado | 600 |
+| Golden crown | 1200 |
+
 **Rebirth** resets speed points but permanently adds +100% to the gain. The first one needs 100,000 points, the second 200,000, and so on. Cups and purchases stay.
 
 ## Every day
@@ -199,6 +207,7 @@ Something to do and look at while waiting for the race. None of it gives speed o
 - **Shop stand.** A button next to the counter opens the shop, the same one as the 🛒 button and the **B** key.
 - **Three trampolines.** They throw the player about 18 studs up.
 - **Lookout tower.** Rainbow steps lead to a platform with a view of the track.
+- **Trophy plaza.** Three statues. While nobody on the server owns a trophy, its statue is grey and see-through and the sign shows the price. When someone does, it turns golden and the sign shows the names of up to three owners who are on the server now.
 
 ## Leaderboard
 
