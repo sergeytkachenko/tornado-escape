@@ -35,6 +35,7 @@ The factory adds one line here for every change: the date and what changed for t
 - 2026-12-24: the owner can now see in Creator Hub how many newcomers train, race, escape and buy something. Nothing changed for the player.
 - 2026-12-24: a results table after every race: place, name, time or distance, and cups. It shows up at the side of the screen in the lobby and goes away by itself.
 - 2026-12-24: a brighter game. A sunny sky with moving clouds, warmer light, soft shadows, a little glow around cups and boosts, and fresher colours on every track. In a race the sky clouds over, but it is no longer dark grey.
+- 2026-12-24: fixed the lobby and track not appearing after the light update, so players fell and died.
 
 ## v17 — 2026-12-16
 
