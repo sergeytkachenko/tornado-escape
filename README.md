@@ -22,7 +22,7 @@ The son came up with the game, and he builds it together with his dad and Claude
 1. Stand on a treadmill in the lobby. No need to walk: your speed grows by itself.
 2. Press **E** (or the on-screen button) on the beat to build a combo. At full combo your speed grows three times faster.
 3. Step off the treadmill before the countdown ends, and you are moved to the start. Run to the finish.
-4. On the track, collect speed boosts, shields and cups, and jump over barriers.
+4. On the track, collect speed boosts, shields and cups, and smash the crates.
 5. Spend cups in the shop (key **B**) on trails, pets and worlds.
 
 Whoever stays on the treadmill skips the race and keeps training.

@@ -116,7 +116,7 @@ The server tells Roblox when a player reaches a step for the first time (`Config
 
 ## Map
 
-`GameManager` builds the map at startup in the `Workspace.Map` folder: lobby, road, barriers, distance markers, gates, a finish with a big cup, treadmills, leaderboard, and lobby landmarks (race arch, shop stand, trampolines, lookout tower) in the `Landmarks` folder, and the trophy statues in the `TrophyPlaza` folder.
+`GameManager` builds the map at startup in the `Workspace.Map` folder: lobby, road, distance markers, gates, a finish with a big cup, treadmills, leaderboard, and lobby landmarks (race arch, shop stand, trampolines, lookout tower) in the `Landmarks` folder, and the trophy statues in the `TrophyPlaza` folder.
 
 - The road and the ground are made of segments, because a part in Roblox cannot be longer than 2048 studs.
 - Theme scenery (`Map.Scenery`) and pickups with hazards (`Map.Hazards`) are rebuilt before every race.
