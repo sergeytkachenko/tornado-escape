@@ -17,6 +17,7 @@ The factory adds one line here for every change: the date and what changed for t
 - 2026-12-21: escaping the tornado now also gives speed for the meters you ran (+200 ⚡ for the whole track) on top of the finish bonus. Before, on tornado levels 1 and 2, a runner caught near the finish got more speed than one who escaped.
 - 2026-12-22: the shield mark 🛡️ at the top of the screen goes away as soon as your own race is over. Before, when friends were still running, it stayed on in the lobby until the whole race ended, although the shield did nothing there.
 - 2026-12-23: the shop has a new pet, the Husky, for 65 cups; with it speed grows 4 times faster. It sits between the Bunny (40) and the Baby dragon (100), so the next pet after the Bunny is closer.
+- 2026-12-24: for players who see the game in Ukrainian, the pet line in the shop now reads correctly for every pet ("швидкість росте ×5 швидше"). Before, the Baby dragon, the Ice dragon and the Unicorn said "в 5 рази", "в 6 рази", "в 8 рази", which is a grammar mistake. Nothing changed in English.
 
 ## v17 — 2026-12-16
 
