@@ -29,6 +29,7 @@ xml = f'''<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="htt
 {script("ModuleScript","Config","Config.luau","RBX3")}
 {script("ModuleScript","Language","Language.luau","RBX15")}
 {script("ModuleScript","Hats","Hats.luau","RBX19")}
+{script("ModuleScript","Ui","Ui.luau","RBX22")}
 </Item>
 <Item class="ServerScriptService" referent="RBX4"><Properties><string name="Name">ServerScriptService</string></Properties>
 {script("Script","GameManager","GameManager.server.luau","RBX5")}
@@ -46,6 +47,7 @@ xml = f'''<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="htt
 {script("LocalScript","Trampoline","Trampoline.client.luau","RBX16")}
 {script("LocalScript","Stickers","Stickers.client.luau","RBX17")}
 {script("LocalScript","Ghost","Ghost.client.luau","RBX18")}
+{script("LocalScript","Gifts","Gifts.client.luau","RBX23")}
 {script("LocalScript","SelfTestClient","SelfTestClient.client.luau","RBX21",test)}
 </Item>
 </Item>

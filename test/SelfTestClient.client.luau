@@ -421,10 +421,25 @@ local function main()
 		for _, id in { "train", "buy", "combo" } do
 			check("sticker " .. id, string.find(owned, "," .. id .. ",", 1, true) ~= nil, owned)
 		end
+		check("daily streak known", (player:GetAttribute("DailyStreak") or 0) >= 1, player:GetAttribute("DailyStreak"))
+		check("gift is on its way", (player:GetAttribute("GiftAt") or 0) > 0, player:GetAttribute("GiftAt"))
+		if (player:GetAttribute("GiftAt") or 0) > workspace:GetServerTimeNow() then
+			local cupsBefore = cups.Value
+			check("gift cannot be opened early", buy("gift").ok == false and cups.Value == cupsBefore, cups.Value - cupsBefore)
+		end
+		local giftsGui = pg:FindFirstChild("GiftsGui")
+		check("gifts window built", giftsGui ~= nil and giftsGui.Panel.Calendar:FindFirstChild("Cell" .. Config.DAILY_MAX_STREAK) ~= nil, "")
 		local album = pg:FindFirstChild("StickersGui")
 		local grid = album and album:FindFirstChild("Panel") and album.Panel:FindFirstChild("Grid")
 		check("sticker album built", grid ~= nil and grid:FindFirstChild(Config.STICKERS[#Config.STICKERS].id) ~= nil, "")
 		check("sticker album closed at first", album ~= nil and album.Panel.Visible == false, "")
+		if album and giftsGui then
+			album.Panel.Visible = true
+			giftsGui.Panel.Visible = true
+			task.wait(0.2)
+			check("windows close each other", album.Panel.Visible == false and giftsGui.Panel.Visible, "")
+			giftsGui.Panel.Visible = false
+		end
 	end
 	local shopGui = pg:FindFirstChild("ShopGui")
 	local panel = shopGui and shopGui:FindFirstChild("Panel")

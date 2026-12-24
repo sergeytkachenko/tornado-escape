@@ -13,6 +13,8 @@
 | `src/TornadoFX.client.luau` | Client | Draws the tornado funnel, sky, lightning. At the bottom of the file: all game sounds and the mute button |
 | `src/Shop.client.luau` | Client | Shop window with tabs |
 | `src/TreadmillFX.client.luau` | Client | Moves the stripes on the treadmills and turns on the running animation |
+| `src/Ui.luau` | ReplicatedStorage, module | Shared helpers for on-screen windows; an opened window closes the others |
+| `src/Gifts.client.luau` | Client | Gifts window: the seven-day calendar and the gifts for playing |
 | `src/Stickers.client.luau` | Client | Sticker album window |
 | `src/Ghost.client.luau` | Client | The ghost of the player's best run |
 | `src/Trampoline.client.luau` | Client | Throws the player up on the lobby trampolines |
@@ -52,7 +54,7 @@ Everything lives in ReplicatedStorage.
 | `Gust` | RemoteEvent | server → client | A wind gust pushes sideways |
 | `RoundStart` | RemoteEvent | server → client | Race start |
 | `TrainHit` | RemoteEvent | client → server | A rhythm press |
-| `Shop` | RemoteFunction | client → server | Buy, equip, unequip, rebirth. Returns the shop state |
+| `Shop` | RemoteFunction | client → server | Buy, equip, unequip, rebirth, open a gift. Returns the shop state |
 
 **Values:**
 
@@ -77,6 +79,8 @@ Everything lives in ReplicatedStorage.
 | `Quests` | Daily quests as JSON |
 | `Stickers` | Ids of the stickers the player has, separated by commas |
 | `BestTime` | The fastest escape in seconds, 0 if there is none yet |
+| `DailyStreak` | Which day in a row it is, 1 to 7 |
+| `Gifts`, `GiftAt` | Gifts for playing opened today; the server time the next one is ready, 0 if there are no more today |
 | `Shield` | Has a shield from the track |
 | `Boosted` | A speed boost is active |
 | `TutorialStep` | Tutorial step: 1 go to the treadmill, 2 train, 3 escape, 4 shop, 0 done |

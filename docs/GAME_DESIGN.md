@@ -173,6 +173,8 @@ Opens with the shop button or the **B** key. Everything is bought with cups.
 ## Every day
 
 - **Daily reward.** For the first visit of the day: cups and speed. The more days in a row, the bigger it is (up to 7 days).
+- **Gifts for playing.** Three a day: after 5 minutes in the game, 5 more and 5 more. They hold 1, 2 and 3 cups. The count of opened gifts is kept until the next day; the timer starts again on every visit. There are only three on purpose: the game should not reward a child for sitting in it for long.
+- **Gifts window.** The 🎁 button shows the time to the next gift and turns gold when it is ready. The window has the seven-day calendar and the three gifts.
 - **Daily quests.** Three of six quests. 2 cups for each, 3 more for all three.
 
 | Quest, as the game shows it | Goal |

@@ -4,6 +4,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
+local Ui = require(ReplicatedStorage:WaitForChild("Ui"))
 local player = Players.LocalPlayer
 
 local DARK = Color3.fromRGB(20, 20, 30)
@@ -23,33 +24,7 @@ local ROW_COLORS = {
 local PER_ROW = Config.STICKERS_PER_ROW
 local ROWS = math.ceil(#Config.STICKERS / PER_ROW)
 
-local function make(class: string, parent, props, radius: number?): any
-	local item: any = Instance.new(class :: any)
-	for key, value in props do
-		item[key] = value
-	end
-	if radius then
-		local corner = Instance.new("UICorner")
-		corner.CornerRadius = UDim.new(0, radius)
-		corner.Parent = item
-	end
-	item.Parent = parent
-	return item
-end
-
-local function makeText(class: string, parent, props, maxSize: number, radius: number?): any
-	local item = make(class, parent, {
-		BackgroundTransparency = 1,
-		Font = Enum.Font.GothamBold,
-		TextColor3 = WHITE,
-		TextScaled = true,
-	}, radius)
-	for key, value in props do
-		item[key] = value
-	end
-	make("UITextSizeConstraint", item, { MaxTextSize = maxSize })
-	return item
-end
+local make, makeText = Ui.make, Ui.makeText
 
 local gui = make("ScreenGui", player:WaitForChild("PlayerGui"), { Name = "StickersGui", ResetOnSpawn = false, DisplayOrder = 5 })
 
@@ -176,31 +151,16 @@ gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
 player:GetAttributeChangedSignal("Stickers"):Connect(refresh)
 layout()
 
-local function shopPanel()
-	local shopGui = gui.Parent and gui.Parent:FindFirstChild("ShopGui")
-	return shopGui and shopGui:FindFirstChild("Panel")
-end
+Ui.window(panel)
 local function setOpen(open)
 	panel.Visible = open
 	hint.Text = HINT
-	local shop = shopPanel()
-	if open and shop then
-		shop.Visible = false -- два вікна одне на одному не тримаємо
-	end
 end
 openButton.Activated:Connect(function()
 	setOpen(not panel.Visible)
 end)
 closeButton.Activated:Connect(function()
 	setOpen(false)
-end)
-task.spawn(function()
-	local shop = gui.Parent:WaitForChild("ShopGui"):WaitForChild("Panel")
-	shop:GetPropertyChangedSignal("Visible"):Connect(function()
-		if shop.Visible then
-			panel.Visible = false
-		end
-	end)
 end)
 
 -- Під час забігу на телефоні альбом не закриває дорогу (атрибут ставить HUD)

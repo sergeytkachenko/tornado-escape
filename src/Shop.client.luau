@@ -7,6 +7,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 require(ReplicatedStorage:WaitForChild("Language")).install()
+local Ui = require(ReplicatedStorage:WaitForChild("Ui"))
 local shopRemote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Shop")
 
 local player = Players.LocalPlayer
@@ -490,6 +491,7 @@ do
 	end)
 end
 
+Ui.window(panel)
 local function setOpen(open)
 	panel.Visible = open
 	if open then

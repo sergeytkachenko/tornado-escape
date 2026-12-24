@@ -4,6 +4,7 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Config"))
+local Ui = require(game:GetService("ReplicatedStorage"):WaitForChild("Ui"))
 
 local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
@@ -83,14 +84,10 @@ RunService:BindToRenderStep("CustomShiftLock", Enum.RenderPriority.Camera.Value 
 	if not locked then
 		return
 	end
-	-- Поки відкритий магазин чи альбом, миша вільна, щоб можна було натискати кнопки
-	for _, name in { "ShopGui", "StickersGui" } do
-		local window = player.PlayerGui:FindFirstChild(name)
-		local windowPanel = window and window:FindFirstChild("Panel")
-		if windowPanel and windowPanel.Visible then
-			UserInputService.MouseBehavior = Enum.MouseBehavior.Default
-			return
-		end
+	-- Поки відкрите якесь вікно, миша вільна, щоб можна було натискати кнопки
+	if Ui.anyOpen() then
+		UserInputService.MouseBehavior = Enum.MouseBehavior.Default
+		return
 	end
 	if UserInputService.MouseEnabled then
 		UserInputService.MouseBehavior = Enum.MouseBehavior.LockCenter
