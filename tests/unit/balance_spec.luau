@@ -210,6 +210,24 @@ do
 	end
 end
 
+-- Трофеї: лише для слави, тому дорожчі за все корисне в магазині ----------
+do
+	local dearest = 0
+	for _, list in { Config.TRAILS, Config.PETS, Config.WORLDS } do
+		for _, item in list do
+			dearest = math.max(dearest, item.price)
+		end
+	end
+	local seen, prev = {}, dearest
+	for i, trophy in Config.TROPHIES do
+		check(("TROPHIES[%d] id, назва, значок"):format(i), isText(trophy.id) and not seen[trophy.id] and isText(trophy.name) and utf8.len(trophy.name) <= 24 and isText(trophy.icon))
+		seen[trophy.id] = true
+		check(("TROPHIES[%d] ціна"):format(i), trophy.price > prev and trophy.price <= 2000 and trophy.price % 1 == 0, trophy.price)
+		prev = trophy.price
+		check(("TROPHIES[%d] не дає переваги"):format(i), trophy.boost == nil and trophy.mult == nil)
+	end
+end
+
 -- Альбом наліпок --------------------------------------------------------
 between("STICKER_ROW_REWARD", Config.STICKER_ROW_REWARD, 1, 10)
 check("наліпок рівно на повні рядки", #Config.STICKERS > 0 and #Config.STICKERS % Config.STICKERS_PER_ROW == 0, #Config.STICKERS)

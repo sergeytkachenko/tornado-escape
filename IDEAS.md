@@ -12,7 +12,6 @@ Write here. The higher up, the sooner it gets done.
 
 The factory does not publish these by itself. It can prepare a pull request, and the owner merges it.
 
-- [ ] Something to save cups for after the Unicorn, as a trophy plaza: statues in the lobby for 300, 600 and 1200 cups. Only reaches players who are already at the end of the shop
 - [ ] Tornado hats: the tornado wears sunglasses at level 3, a pirate hat at level 5, a crown at level 10, and escaping it unlocks the same hat for the player. Makes the tornado a funny rival, not a scary one. All looks, so someone has to see it
 - [ ] Team boost and lobby piñata: runners close together get a small speed boost, and when two or more escape, a piñata in the lobby gives speed to everyone. Needs two players on a server, so it waits until the game has them
 - [ ] Bonus cups when a friend is on the same server, and an invite button. No chat needed
@@ -34,7 +33,6 @@ Small ideas the factory noticed by itself and has not done yet.
 
 - [ ] A seventh daily quest ("Run in 3 races"), so the three quests of the day stop alternating between the same two sets. Needs the owner: `tests/unit/balance_spec.luau` requires exactly six quests
 - [ ] Decide whether a cup picked up on the track in a golden race should count double. The event says "cups ×2", but only the finish reward is doubled; a track cup still gives +1. A balance decision for the owner
-- [ ] Something to save cups for after the Unicorn (250): the shop has nothing pricier, so a player with more cups has no goal left there. A new top pet or trail raises the highest multiplier in the game, so it is a balance decision for the owner
 - [ ] A runner who resets their character in the middle of a race keeps the 🛡️ mark in the lobby until the race ends for everyone: the `Died` handler marks them as out before the race loop can drop the shield. Shows only with two or more players; a small server fix for another night
 - [ ] Lucky cup: one of the three cups at the edge of the track is bigger and golden and gives 2 cups. Easy, adds little; goes together with the golden-race decision above
 
@@ -62,6 +60,7 @@ Ideas from the 2026-12-24 brainstorm (Claude and Gemini) that we do not plan, wi
 
 Here the factory records what is already in the game, with the date.
 
+- [x] 2026-12-24: trophy plaza: golden statues in the lobby for 300, 600 and 1200 cups, so there is something to save for after the Unicorn. They give no speed, so the balance stays the same
 - [x] 2026-12-24: ghost of your best run: a see-through ⭐ figure runs as fast as your fastest escape; a faster escape is a new record
 - [x] 2026-12-24: sticker album: 20 stickers earned by playing, 5 cups for a full row of four
 - [x] 2026-12-24: (from the phone audit) sound button away from the joystick, a big rhythm button for the thumb, bigger shop buttons, long shop descriptions on two lines

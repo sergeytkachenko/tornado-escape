@@ -927,7 +927,7 @@ local function getRoot(p)
 	return c and c:FindFirstChild("HumanoidRootPart")
 end
 
-local trailById, petById, worldById = {}, {}, {}
+local trailById, petById, worldById, trophyById = {}, {}, {}, {}
 for _, def in Config.TRAILS do
 	trailById[def.id] = def
 end
@@ -936,6 +936,9 @@ for _, def in Config.PETS do
 end
 for _, def in Config.WORLDS do
 	worldById[def.id] = def
+end
+for _, def in Config.TROPHIES do
+	trophyById[def.id] = def
 end
 
 local function listOf(set)
@@ -960,6 +963,103 @@ end
 
 local function refreshMult(p)
 	p:SetAttribute("GainMult", multiplier(p)) -- HUD показує множник
+end
+
+----------------------------------------------------------------------
+-- Площа трофеїв: три статуї в лобі. Поки трофея ніхто на сервері не має, статуя прозора й сіра, а на табличці ціна.
+-- Щойно хтось купив, вона золота, з іменами власників, які зараз на сервері.
+----------------------------------------------------------------------
+local refreshPlaza
+do
+	local plaza = Instance.new("Folder")
+	plaza.Name = "TrophyPlaza"
+	plaza.Parent = map
+	local PLAZA_X, STEP, TOP = -108, 30, 3 -- TOP — висота постаменту
+	local GOLD, GRAY = Color3.fromRGB(255, 200, 50), Color3.fromRGB(150, 155, 170)
+	local BALL, CYLINDER = Enum.PartType.Ball, Enum.PartType.Cylinder
+
+	part({
+		Name = "PlazaFloor",
+		Size = Vector3.new(34, 0.3, 94),
+		CFrame = CFrame.new(PLAZA_X, 0.15, 0),
+		Color = Color3.fromRGB(200, 196, 186),
+		Material = Enum.Material.Marble,
+	}, plaza)
+
+	-- Деталі статуй: розмір, зсув від верху постаменту, форма. Колір і прозорість міняє refreshPlaza.
+	local BUILD = {
+		cup = function(add)
+			add(Vector3.new(1, 7, 7), CFrame.new(0, 0.5, 0) * UPRIGHT, CYLINDER)
+			add(Vector3.new(4, 1.8, 1.8), CFrame.new(0, 3, 0) * UPRIGHT, CYLINDER)
+			add(Vector3.new(7, 7, 7), CFrame.new(0, 7, 0), BALL)
+			add(Vector3.new(5, 8, 8), CFrame.new(0, 9.5, 0) * UPRIGHT, CYLINDER)
+			for _, side in { -1, 1 } do
+				add(Vector3.new(1, 1, 2.4), CFrame.new(0, 11, side * 4.8))
+				add(Vector3.new(1, 4, 1), CFrame.new(0, 9.3, side * 5.6))
+				add(Vector3.new(1, 1, 2.4), CFrame.new(0, 7.7, side * 4.8))
+			end
+		end,
+		tornado = function(add)
+			for i = 0, 7 do
+				local width = 2 + i * 1.3
+				add(Vector3.new(1.5, width, width), CFrame.new(math.sin(i * 1.1) * 0.8, 0.8 + i * 1.7, math.cos(i * 1.1) * 0.8) * UPRIGHT, CYLINDER)
+			end
+		end,
+		crown = function(add)
+			add(Vector3.new(3.5, 10, 10), CFrame.new(0, 3, 0) * UPRIGHT, CYLINDER)
+			for i = 0, 7 do
+				local turn = CFrame.Angles(0, i * math.pi / 4, 0)
+				add(Vector3.new(2.2, 5, 1), turn * CFrame.new(0, 6, 4.5))
+				add(Vector3.new(1.8, 1.8, 1.8), turn * CFrame.new(0, 9.2, 4.5), BALL)
+			end
+		end,
+	}
+
+	local statues = {}
+	for i, def in Config.TROPHIES do
+		local base = CFrame.new(PLAZA_X, TOP, (i - (#Config.TROPHIES + 1) / 2) * STEP)
+		part({
+			Name = "TrophyStand",
+			Size = Vector3.new(14, TOP, 14),
+			CFrame = base * CFrame.new(0, -TOP / 2, 0),
+			Color = Color3.fromRGB(60, 60, 70),
+			Material = Enum.Material.Marble,
+		}, plaza)
+		local model = Instance.new("Model")
+		model.Name = def.id
+		model.Parent = plaza
+		BUILD[def.id](function(size, offset, shape)
+			part({ Name = "Statue", Shape = shape or Enum.PartType.Block, Size = size, CFrame = base * offset }, model)
+		end)
+		local sign = billboard("", base.Position + Vector3.new(0, 19, 0), Vector2.new(24, 6))
+		statues[def.id] = { model = model, label = sign:FindFirstChildWhichIsA("TextLabel", true) }
+	end
+
+	function refreshPlaza()
+		for _, def in Config.TROPHIES do
+			local owners = {}
+			for p, s in stats do
+				if s.trophies[def.id] then
+					table.insert(owners, p.Name)
+				end
+			end
+			table.sort(owners)
+			local owned = #owners > 0
+			local statue = statues[def.id]
+			for _, piece in statue.model:GetChildren() do
+				piece.Color = if owned then GOLD else GRAY
+				piece.Material = if owned then Enum.Material.Metal else Enum.Material.SmoothPlastic
+				piece.Transparency = if owned then 0 else 0.7
+			end
+			statue.model:SetAttribute("Owned", owned)
+			if statue.label then
+				statue.label.Text = if owned
+					then ("⭐ %s\n%s"):format(def.name, table.concat(owners, ", ", 1, math.min(3, #owners)))
+					else ("🔒 %s\n%d 🏆 in the shop"):format(def.name, def.price)
+			end
+		end
+	end
+	refreshPlaza()
 end
 
 ----------------------------------------------------------------------
@@ -1238,6 +1338,7 @@ local function saveData(p)
 			pets = listOf(s.pets),
 			petEquipped = s.petEquipped,
 			worlds = listOf(s.worlds),
+			trophies = listOf(s.trophies),
 			rebirths = s.rebirths.Value,
 			dailyDay = s.dailyDay,
 			dailyStreak = s.dailyStreak,
@@ -1465,6 +1566,7 @@ local function shopState(s, ok, message)
 		pets = listOf(s.pets),
 		petEquipped = s.petEquipped,
 		worlds = listOf(s.worlds),
+		trophies = listOf(s.trophies),
 		rebirths = s.rebirths.Value,
 		speed = s.speed.Value,
 		rebirthNeed = Config.rebirthNeed(s.rebirths.Value),
@@ -1499,6 +1601,7 @@ shopRemote.OnServerInvoke = function(p, action, id)
 			pets = {},
 			petEquipped = "",
 			worlds = {},
+			trophies = {},
 			rebirths = 0,
 			speed = 0,
 			rebirthNeed = Config.rebirthNeed(0),
@@ -1550,6 +1653,13 @@ shopRemote.OnServerInvoke = function(p, action, id)
 			text = ("You bought the %s world! Its treadmills are in the lobby"):format(worldById[id].name)
 		end
 		return shopState(s, ok, text)
+	elseif action == "buyTrophy" then
+		local ok, text = tryBuy(p, s, trophyById[id], s.trophies)
+		if ok then
+			text = ("Your statue is in the lobby: %s"):format(trophyById[id].name)
+			refreshPlaza()
+		end
+		return shopState(s, ok, text)
 	elseif action == "rebirth" then
 		local need = Config.rebirthNeed(s.rebirths.Value)
 		if s.speed.Value < need then
@@ -1595,7 +1705,7 @@ local function onPlayerAdded(p)
 	local rebirths = Instance.new("IntValue")
 	rebirths.Name = "Rebirths"
 
-	local owned, pets, worlds, stickers = {}, {}, {}, {}
+	local owned, pets, worlds, trophies, stickers = {}, {}, {}, {}, {}
 	local equipped, petEquipped = "", ""
 	local dailyDay, dailyStreak = 0, 0
 	local bestTime = 0 -- найшвидша втеча в секундах, 0 — ще не втікав
@@ -1613,6 +1723,13 @@ local function onPlayerAdded(p)
 		end
 		if type(data.petEquipped) == "string" and pets[data.petEquipped] then
 			petEquipped = data.petEquipped
+		end
+		if type(data.trophies) == "table" then
+			for _, id in data.trophies do
+				if trophyById[id] then
+					trophies[id] = true
+				end
+			end
 		end
 		if type(data.worlds) == "table" then
 			for _, id in data.worlds do
@@ -1668,6 +1785,7 @@ local function onPlayerAdded(p)
 		pets = pets,
 		petEquipped = petEquipped,
 		worlds = worlds,
+		trophies = trophies,
 		stickers = stickers,
 		bestTime = bestTime,
 		dailyDay = dailyDay,
@@ -1681,6 +1799,7 @@ local function onPlayerAdded(p)
 	}
 	initQuests(s, data)
 	stats[p] = s
+	refreshPlaza()
 	pushStickers(p, s)
 	p:SetAttribute("BestTime", bestTime) -- клієнт малює привида з цим часом (Ghost)
 	p:SetAttribute("TutorialStep", if tutorialDone then 0 else 1)
@@ -1764,6 +1883,7 @@ end
 Players.PlayerRemoving:Connect(function(p)
 	saveData(p)
 	stats[p] = nil
+	refreshPlaza()
 	participants[p] = nil
 	stunnedUntil[p] = nil
 	seen[p] = nil

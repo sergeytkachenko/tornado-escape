@@ -443,6 +443,7 @@ local function main()
 		check("shop rows trails", rows("trails") == #Config.TRAILS, rows("trails"))
 		check("shop rows pets", rows("pets") == #Config.PETS, rows("pets"))
 		check("shop rows worlds", rows("worlds") == #Config.WORLDS, rows("worlds"))
+		check("shop rows trophies", rows("trophies") == #Config.TROPHIES, rows("trophies"))
 		check("shop rebirth card", rows("rebirth") == 1, rows("rebirth"))
 	end
 	check("HUD built", pg:FindFirstChild("TornadoHUD") ~= nil, "")
@@ -799,6 +800,18 @@ local function main()
 	local c0 = cups.Value
 	say("/cups 5")
 	check("/cups 5", cups.Value == c0 + 5, cups.Value - c0)
+	do
+		local trophy = Config.TROPHIES[1]
+		local statue = workspace.Map.TrophyPlaza:FindFirstChild(trophy.id)
+		check("trophy statue locked at first", statue ~= nil and statue:GetAttribute("Owned") == false, "")
+		say("/cups " .. trophy.price)
+		local before, mult0 = cups.Value, player:GetAttribute("GainMult")
+		local r = buy("buyTrophy", trophy.id)
+		check("buy trophy", r.ok and table.find(r.trophies, trophy.id) ~= nil and cups.Value == before - trophy.price, r.message)
+		check("trophy gives no speed", player:GetAttribute("GainMult") == mult0, player:GetAttribute("GainMult"))
+		task.wait(0.3)
+		check("trophy statue is golden", statue:GetAttribute("Owned") == true, "")
+	end
 	say("/level 3")
 	check("/level 3", level.Value == 3, level.Value)
 	say("/fly")

@@ -107,6 +107,8 @@ if map then
 	local trampolines = landmarks and landmarks:FindFirstChild("Trampolines")
 	check("крамничка в лобі стоїть", landmarks ~= nil and landmarks:FindFirstChild("ShopCounter") ~= nil)
 	check("батути в лобі стоять", trampolines ~= nil and #trampolines:GetChildren() == 3)
+	local plaza = map:FindFirstChild("TrophyPlaza")
+	check("площа трофеїв стоїть", plaza ~= nil and plaza:FindFirstChild(Config.TROPHIES[#Config.TROPHIES].id) ~= nil)
 	check("карта не порожня", #map:GetDescendants() > 200, #map:GetDescendants())
 end
 

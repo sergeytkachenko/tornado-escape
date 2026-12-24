@@ -133,6 +133,13 @@ Config.WORLDS = {
 	{ id = "city", name = "City", icon = "🏙️", price = 120, mult = 20 },
 }
 
+-- Трофеї: статуї на площі в лобі для тих, хто вже все купив. Ні швидкості, ні множника не дають, лише славу.
+Config.TROPHIES = {
+	{ id = "cup", name = "Golden cup", icon = "🏆", price = 300 },
+	{ id = "tornado", name = "Golden tornado", icon = "🌪️", price = 600 },
+	{ id = "crown", name = "Golden crown", icon = "👑", price = 1200 },
+}
+
 -- Випадкові події забігу: назва, яку бачать гравці
 Config.EVENTS = {
 	lightning = "⚡ Lightning: stay out of the red circles",
