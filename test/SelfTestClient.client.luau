@@ -416,6 +416,16 @@ local function main()
 	-- F. Інтерфейс, таблиця найкращих, звуки
 	------------------------------------------------------------------
 	local pg = player:WaitForChild("PlayerGui")
+	do
+		local owned = "," .. (player:GetAttribute("Stickers") or "") .. ","
+		for _, id in { "train", "buy", "combo" } do
+			check("sticker " .. id, string.find(owned, "," .. id .. ",", 1, true) ~= nil, owned)
+		end
+		local album = pg:FindFirstChild("StickersGui")
+		local grid = album and album:FindFirstChild("Panel") and album.Panel:FindFirstChild("Grid")
+		check("sticker album built", grid ~= nil and grid:FindFirstChild(Config.STICKERS[#Config.STICKERS].id) ~= nil, "")
+		check("sticker album closed at first", album ~= nil and album.Panel.Visible == false, "")
+	end
 	local shopGui = pg:FindFirstChild("ShopGui")
 	local panel = shopGui and shopGui:FindFirstChild("Panel")
 	check("ShopGui built", panel ~= nil and shopGui:FindFirstChild("OpenShop") ~= nil, "")
@@ -658,6 +668,7 @@ local function main()
 		local extras = countNotes("cup on the track", extra0)
 			+ Config.QUEST_REWARD * countNotes("Quest done", extra0)
 			+ Config.QUEST_ALL_BONUS * countNotes("All of today's quests", extra0)
+			+ Config.STICKER_ROW_REWARD * countNotes("full row of stickers", extra0)
 		local expected = level0 * Config.CUPS_PER_LEVEL * mult + extras
 		-- Проти ботів є місце й медаль, але кубків за перше місце не додають (перевірка кубків нижче)
 		check(label .. " place medal against bots", botsWanted == 0 or sawNote("place!", notes0), notes[#notes])
@@ -668,6 +679,8 @@ local function main()
 			return player:GetAttribute("Shield") ~= true
 		end, 8), "")
 		check(label .. " win sfx", ds("win") >= 1, ds("win"))
+		local album = "," .. (player:GetAttribute("Stickers") or "") .. ","
+		check(label .. " theme sticker", string.find(album, ",theme_" .. theme .. ",", 1, true) ~= nil, album)
 		if event == "lightning" then
 			task.wait(0.5)
 			local card = player.PlayerGui.TornadoHUD:FindFirstChild("Tutorial")

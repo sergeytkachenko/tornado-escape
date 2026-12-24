@@ -962,6 +962,64 @@ local function refreshMult(p)
 	p:SetAttribute("GainMult", multiplier(p)) -- HUD показує множник
 end
 
+----------------------------------------------------------------------
+-- Альбом наліпок: сервер вирішує, кому яка дісталась. Список id іде клієнту в атрибуті Stickers, малює Stickers.
+----------------------------------------------------------------------
+local stickerIndex = {} -- [id] = номер у Config.STICKERS
+for i, def in Config.STICKERS do
+	stickerIndex[def.id] = i
+end
+
+local function pushStickers(p, s)
+	p:SetAttribute("Stickers", table.concat(listOf(s.stickers), ","))
+end
+
+local function stickerRowFull(s, row)
+	for i = row * Config.STICKERS_PER_ROW + 1, (row + 1) * Config.STICKERS_PER_ROW do
+		local def = Config.STICKERS[i]
+		if def and not s.stickers[def.id] then
+			return false
+		end
+	end
+	return true
+end
+
+-- Дає наліпки зі списку, яких гравець ще не має. Невідомі id (наприклад, подія без наліпки) пропускає.
+local function award(p, ids)
+	local s = stats[p]
+	if not s then
+		return
+	end
+	local fresh, fullRows = {}, 0
+	for _, id in ids do
+		local index = stickerIndex[id]
+		if index and not s.stickers[id] then
+			s.stickers[id] = true
+			table.insert(fresh, Config.STICKERS[index])
+			if stickerRowFull(s, (index - 1) // Config.STICKERS_PER_ROW) then
+				fullRows += 1
+			end
+		end
+	end
+	if #fresh == 0 then
+		return
+	end
+	pushStickers(p, s)
+	sfxEvent:FireClient(p, "chime")
+	local gold = Color3.fromRGB(255, 215, 60)
+	if #fresh == 1 then
+		notifyEvent:FireClient(p, ("📒 New sticker: %s!"):format(fresh[1].text), gold)
+	else
+		notifyEvent:FireClient(p, ("📒 New stickers: %d!"):format(#fresh), gold)
+	end
+	if fullRows > 0 then
+		local cupsGain = fullRows * Config.STICKER_ROW_REWARD
+		s.cups.Value += cupsGain
+		s.totalCups.Value += cupsGain
+		notifyEvent:FireClient(p, ("🎉 A full row of stickers! +%d 🏆"):format(cupsGain), gold)
+	end
+end
+
 local stunnedUntil = {} -- [player] = час, до якого гравець сповільнений
 local boostUntil = setmetatable({}, { __mode = "k" }) -- [player] = час, до якого діє прискорювач із траси
 local boostFactor = setmetatable({}, { __mode = "k" }) -- [player] = у скільки разів він додає бігу
@@ -1015,6 +1073,7 @@ local function stun(p, seconds, text)
 		p:SetAttribute("Shield", false)
 		sfxEvent:FireClient(p, "chime")
 		notifyEvent:FireClient(p, "🛡️ Your shield saved you!", Color3.fromRGB(120, 190, 255))
+		award(p, { "block" })
 		return
 	end
 	stunnedUntil[p] = os.clock() + seconds
@@ -1186,6 +1245,7 @@ local function saveData(p)
 			questDay = s.questDay,
 			questProgress = { s.quests[1].progress, s.quests[2].progress, s.quests[3].progress },
 			questDone = { s.quests[1].done, s.quests[2].done, s.quests[3].done },
+			stickers = listOf(s.stickers),
 		})
 		if topStore then
 			topStore:SetAsync(tostring(p.UserId), s.totalCups.Value)
@@ -1421,6 +1481,7 @@ local function tryBuy(p, s, def, set)
 	s.cups.Value -= def.price
 	set[def.id] = true
 	sfxEvent:FireClient(p, "buy")
+	award(p, { "buy" })
 	task.spawn(saveData, p)
 	return true, ("Bought: %s"):format(def.name)
 end
@@ -1497,6 +1558,7 @@ shopRemote.OnServerInvoke = function(p, action, id)
 		s.speed.Value = 0
 		refreshMult(p)
 		sfxEvent:FireClient(p, "chime")
+		award(p, { "rebirth" })
 		task.spawn(saveData, p)
 		return shopState(s, true, ("Rebirth %d! Your speed grows even faster"):format(s.rebirths.Value))
 	end
@@ -1529,7 +1591,7 @@ local function onPlayerAdded(p)
 	local rebirths = Instance.new("IntValue")
 	rebirths.Name = "Rebirths"
 
-	local owned, pets, worlds = {}, {}, {}
+	local owned, pets, worlds, stickers = {}, {}, {}, {}
 	local equipped, petEquipped = "", ""
 	local dailyDay, dailyStreak = 0, 0
 	local data, loaded = loadData(p)
@@ -1567,6 +1629,20 @@ local function onPlayerAdded(p)
 		if type(data.equipped) == "string" and owned[data.equipped] then
 			equipped = data.equipped
 		end
+		if type(data.stickers) == "table" then
+			for _, id in data.stickers do
+				if stickerIndex[id] then
+					stickers[id] = true
+				end
+			end
+		end
+		-- Хто грав до появи альбому, той одразу має наліпки за покупки й переродження
+		if next(owned) or next(pets) or next(worlds) then
+			stickers.buy = true
+		end
+		if rebirths.Value > 0 then
+			stickers.rebirth = true
+		end
 	end
 	if not p.Parent then
 		return
@@ -1586,6 +1662,7 @@ local function onPlayerAdded(p)
 		pets = pets,
 		petEquipped = petEquipped,
 		worlds = worlds,
+		stickers = stickers,
 		dailyDay = dailyDay,
 		dailyStreak = dailyStreak,
 		canSave = loaded,
@@ -1597,6 +1674,7 @@ local function onPlayerAdded(p)
 	}
 	initQuests(s, data)
 	stats[p] = s
+	pushStickers(p, s)
 	p:SetAttribute("TutorialStep", if tutorialDone then 0 else 1)
 	totalCups.Parent = p
 	rebirths.Parent = p
@@ -1920,6 +1998,7 @@ trainEvent.OnServerEvent:Connect(function(p)
 		s.comboBeat = beat
 		if s.combo == Config.COMBO_MAX then
 			questAdd(p, "combo", 1)
+			award(p, { "combo" })
 		end
 	else
 		setCombo(p, s, 0)
@@ -1962,6 +2041,7 @@ task.spawn(function()
 						earned[tm] = addSpeed(p, Config.TREADMILL_GAIN * (world and world.mult or 1) * comboMult)
 						training = true
 						questAdd(p, "train", Config.RUN_TICK)
+						award(p, { "train" })
 					end
 				elseif Vector3.new(v.X, 0, v.Z).Magnitude > 4 then
 					addSpeed(p, Config.RUN_GAIN)
@@ -2361,6 +2441,7 @@ local function collectPickups(list, p, root, fromZ)
 			if item.kind == "boost" then
 				item.used[p] = true
 				giveBoost(p, Config.BOOST_FACTOR, Config.BOOST_TIME)
+				award(p, { "boost" })
 			else
 				item.gone = true
 				item.part:Destroy()
@@ -2368,6 +2449,7 @@ local function collectPickups(list, p, root, fromZ)
 				if item.kind == "shield" then
 					shielded[p] = true
 					p:SetAttribute("Shield", true)
+					award(p, { "shield" })
 				else
 					local s = stats[p]
 					if s then
@@ -2375,6 +2457,7 @@ local function collectPickups(list, p, root, fromZ)
 						s.totalCups.Value += 1
 					end
 					notifyEvent:FireClient(p, "🏆 +1 cup on the track!", Color3.fromRGB(255, 215, 60))
+					award(p, { "trackcup" })
 				end
 			end
 			questAdd(p, "pickups", 1)
@@ -2563,6 +2646,7 @@ local function catchPlayer(p, hum, root)
 	notifyEvent:FireClient(p, ("The tornado caught you! +%d ⚡ for %d m"):format(bonus, dist), Color3.fromRGB(255, 90, 90))
 	tutorialRaced(p)
 	questAdd(p, "meters", dist)
+	award(p, { "race" })
 	task.delay(2, function()
 		if hum.Parent and hum.Health > 0 then
 			hum.Health = 0
@@ -2610,6 +2694,14 @@ local function finishPlayer(p)
 	if roundEvent ~= "none" then
 		questAdd(p, "event", 1)
 	end
+	local earned = { "race", "escape", "event_" .. roundEvent, "theme_" .. lastTheme }
+	if medal and roundPlace == 1 then
+		table.insert(earned, "first")
+	end
+	if levelValue.Value >= 5 then
+		table.insert(earned, "level5")
+	end
+	award(p, earned)
 	task.delay(1.5, function()
 		if p.Parent then
 			teleport(p, lobbyPos())

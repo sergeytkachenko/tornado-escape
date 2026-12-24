@@ -12,6 +12,7 @@
 | `src/TornadoFX.client.luau` | Client | Draws the tornado funnel, sky, lightning. At the bottom of the file: all game sounds and the mute button |
 | `src/Shop.client.luau` | Client | Shop window with tabs |
 | `src/TreadmillFX.client.luau` | Client | Moves the stripes on the treadmills and turns on the running animation |
+| `src/Stickers.client.luau` | Client | Sticker album window |
 | `src/Trampoline.client.luau` | Client | Throws the player up on the lobby trampolines |
 | `src/ShiftLock.client.luau` | Client | Custom Shift Lock: the Shift key or an on-screen button |
 | `src/Fly.client.luau` | Client | Flying for admins |
@@ -72,6 +73,7 @@ Everything lives in ReplicatedStorage.
 | `Training` | Training: the client shows the rhythm bar |
 | `Combo` | Combo level from 0 to 5 |
 | `Quests` | Daily quests as JSON |
+| `Stickers` | Ids of the stickers the player has, separated by commas |
 | `Shield` | Has a shield from the track |
 | `Boosted` | A speed boost is active |
 | `TutorialStep` | Tutorial step: 1 go to the treadmill, 2 train, 3 escape, 4 shop, 0 done |

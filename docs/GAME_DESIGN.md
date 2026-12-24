@@ -159,6 +159,20 @@ Opens with the shop button or the **B** key. Everything is bought with cups.
 | Get a x3 combo on a treadmill | 1 time |
 | Escape in a race with an event | 1 time |
 
+## Sticker album
+
+The 📒 button opens an album of 20 stickers. Each one is earned once and stays forever. A sticker the player does not have yet is pale; a tap shows how to get it. A full row of four gives 5 cups, so the whole album gives 25.
+
+| Row | Stickers |
+| --- | --- |
+| First steps | Train, run in a race, escape, buy something |
+| Track | Speed boost, shield, block a hit with a shield, cup on the track |
+| Events | Escape in lightning, wind, falling rocks, little twisters |
+| Themes | Escape on the Meadow, Desert, Winter, City |
+| Champion | x3 combo, 1st place (bots count as rivals), level 5 tornado, rebirth |
+
+Players from before the album get the shop and rebirth stickers at once, if they have earned them.
+
 ## Newcomer tutorial
 
 A newcomer is someone who has not finished the tutorial. A child who leaves in the middle of it sees it again from the first step on the next visit. Cups do not count as "already played": the daily reward gives one on the very first visit. (Saves made before the tutorial existed have no such mark; there a player with cups, a rebirth or 1,000 speed points is not a newcomer.) Four steps guide them:

@@ -43,7 +43,7 @@ Passwords and codes are written neither into the repository nor into the chat wi
 The game in Roblox is a cloud place. We do not replace it with a file; we update the scripts inside it, so the game settings stay as they were.
 
 1. Open the cloud place in Studio: File → Open from Roblox or File → Recent, the game `убегайте от тарнада і палучяйте кубкі`.
-2. For each changed file in `src/`, open the script with the same name (Ctrl+P, the name, Enter), select all (Ctrl+A) and paste the new text. Scripts in Studio are named like the files without the extension: `Config`, `GameManager`, `Admin`, `HUD`, `TornadoFX`, `Shop`, `TreadmillFX`, `Trampoline`, `ShiftLock`, `Fly`.
+2. For each changed file in `src/`, open the script with the same name (Ctrl+P, the name, Enter), select all (Ctrl+A) and paste the new text. Scripts in Studio are named like the files without the extension: `Config`, `GameManager`, `Admin`, `HUD`, `TornadoFX`, `Shop`, `TreadmillFX`, `Trampoline`, `Stickers`, `ShiftLock`, `Fly`.
 3. If a new file was added, create a script in the same place in the tree as in `build.py`.
 4. Check the paste: the last line number in the editor must match the file's line count, and the first line must be its header.
 5. Trial run: Test → Start Test Session → Test, a minute and a half of play. Output must show no script errors. The DataStore warning from `GameManager` is expected: in Studio saving is disabled for this place.

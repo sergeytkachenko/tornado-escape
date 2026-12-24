@@ -26,6 +26,7 @@ xml = f'''<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="htt
 {script("LocalScript","Shop","Shop.client.luau","RBX12")}
 {script("LocalScript","Fly","Fly.client.luau","RBX14")}
 {script("LocalScript","Trampoline","Trampoline.client.luau","RBX16")}
+{script("LocalScript","Stickers","Stickers.client.luau","RBX17")}
 </Item>
 </Item>
 </roblox>

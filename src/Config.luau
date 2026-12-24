@@ -199,6 +199,33 @@ Config.QUESTS = {
 	{ id = "event", text = "Escape in a race with an event", goal = 1 },
 }
 
+-- Альбом наліпок: кожну отримують один раз і назавжди. Ідуть рядками по STICKERS_PER_ROW, за повний рядок є кубки.
+-- event_* і theme_* — втеча в забігу з такою подією чи на такій трасі. id зберігаються, тому їх не перейменовуємо.
+Config.STICKERS_PER_ROW = 4
+Config.STICKER_ROW_REWARD = 5 -- кубків за повний рядок
+Config.STICKERS = {
+	{ id = "train", icon = "👟", text = "Train on a treadmill" },
+	{ id = "race", icon = "🏃", text = "Run in a race" },
+	{ id = "escape", icon = "🌪️", text = "Escape the tornado" },
+	{ id = "buy", icon = "🛒", text = "Buy something in the shop" },
+	{ id = "boost", icon = "⚡", text = "Step on a speed boost" },
+	{ id = "shield", icon = "🛡️", text = "Pick up a shield" },
+	{ id = "block", icon = "💪", text = "Block a hit with a shield" },
+	{ id = "trackcup", icon = "🏆", text = "Grab a cup during a race" },
+	{ id = "event_lightning", icon = "🌩️", text = "Escape in a lightning storm" },
+	{ id = "event_wind", icon = "💨", text = "Escape in a strong wind" },
+	{ id = "event_debris", icon = "☄️", text = "Escape from falling rocks" },
+	{ id = "event_twister", icon = "🌀", text = "Escape past little twisters" },
+	{ id = "theme_meadow", icon = "🌳", text = "Escape in the Meadow" },
+	{ id = "theme_desert", icon = "🏜️", text = "Escape in the Desert" },
+	{ id = "theme_winter", icon = "❄️", text = "Escape in the Winter" },
+	{ id = "theme_city", icon = "🏙️", text = "Escape in the City" },
+	{ id = "combo", icon = "🎵", text = "Reach a x3 combo" },
+	{ id = "first", icon = "🥇", text = "Finish in 1st place" },
+	{ id = "level5", icon = "🔥", text = "Escape a level 5 tornado" },
+	{ id = "rebirth", icon = "🔁", text = "Do a rebirth" },
+}
+
 -- Швидкість бігу (WalkSpeed) з очок швидкості та бусту від сліду
 function Config.walkSpeedFor(speed, boost)
 	local ws = Config.BASE_WALKSPEED + Config.WALK_CURVE_MULT * math.max(0, speed) ^ Config.WALK_CURVE_POWER

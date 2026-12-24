@@ -26,6 +26,7 @@ The factory adds one line here for every change: the date and what changed for t
 - 2026-12-24: on a phone the messages no longer cover the middle of the screen. The panels are thinner and sit at the top and bottom edges, the tornado distance takes the place of the status line during a race, and the shop window fits the screen. Nothing changed on a computer or a tablet.
 - 2026-12-24: a clear screen for racing on a phone. The tornado distance and the race bar moved up next to the Roblox icons, the shop and quest buttons hide during a race, and the quest list closes by itself. In the lobby those buttons are small and sit at the top; the Shift Lock button is gone on phones. The falling rocks message shows ☄️, because some phones had an empty square instead of 🪨.
 - 2026-12-24: easier to tap. On a phone the sound button moved from under the joystick to the top right, and the rhythm button is big and sits on the right, under the thumb. In the shop the close, tab and buy buttons are bigger, and long descriptions no longer run under the button. The screen shakes less on a phone when the tornado is close.
+- 2026-12-24: a sticker album. 20 stickers for playing: train, escape, block a hit with a shield, run on every track and more. The 📒 button opens the album, a tap on a sticker shows how to get it, and a full row gives 5 cups.
 
 ## v17 — 2026-12-16
 

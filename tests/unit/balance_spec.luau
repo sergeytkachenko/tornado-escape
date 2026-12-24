@@ -210,6 +210,23 @@ do
 	end
 end
 
+-- Альбом наліпок --------------------------------------------------------
+between("STICKER_ROW_REWARD", Config.STICKER_ROW_REWARD, 1, 10)
+check("наліпок рівно на повні рядки", #Config.STICKERS > 0 and #Config.STICKERS % Config.STICKERS_PER_ROW == 0, #Config.STICKERS)
+do
+	local seen = {}
+	for i, sticker in Config.STICKERS do
+		check(("STICKERS[%d] id"):format(i), isText(sticker.id) and not seen[sticker.id] and not string.find(sticker.id, ",", 1, true))
+		seen[sticker.id] = true
+		check(("STICKERS[%d] значок і текст"):format(i), isText(sticker.icon) and isText(sticker.text) and utf8.len(sticker.text) <= 40)
+		local event = string.match(sticker.id, "^event_(.+)$")
+		check(("STICKERS[%d] подія існує"):format(i), event == nil or Config.EVENTS[event] ~= nil, event)
+	end
+	for _, world in Config.WORLDS do
+		check("є наліпка за світ " .. world.id, seen["theme_" .. world.id] == true)
+	end
+end
+
 print(("DONE pass=%d fail=%d"):format(pass, fail))
 if fail > 0 then
 	error("правила балансу порушено")
