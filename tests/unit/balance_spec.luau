@@ -254,6 +254,21 @@ do
 	end
 end
 
+-- Статистика новачків ---------------------------------------------------
+do
+	local known = { join = true }
+	for _, sticker in Config.STICKERS do
+		known[sticker.id] = true
+	end
+	check("лінійок статистики не більше десяти (межа Roblox)", #Config.FUNNELS >= 1 and #Config.FUNNELS <= 10)
+	for _, funnel in Config.FUNNELS do
+		check("статистика " .. funnel.name .. ": починається з входу", funnel.steps[1][1] == "join" and #funnel.steps >= 2)
+		for i, step in funnel.steps do
+			check(("статистика %s, крок %d: така наліпка є"):format(funnel.name, i), known[step[1]] == true and isText(step[2]), step[1])
+		end
+	end
+end
+
 -- Альбом наліпок --------------------------------------------------------
 between("STICKER_ROW_REWARD", Config.STICKER_ROW_REWARD, 1, 10)
 check("наліпок рівно на повні рядки", #Config.STICKERS > 0 and #Config.STICKERS % Config.STICKERS_PER_ROW == 0, #Config.STICKERS)

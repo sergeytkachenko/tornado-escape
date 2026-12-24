@@ -91,6 +91,15 @@ Everything lives in ReplicatedStorage.
 
 Speed and cups are visible to everyone in `leaderstats` (`Speed`, `Cups`; before 2026-12-18 they were `Швидкість` and `Кубки`, saves never used these names). The player also holds `TotalCups` and `Rebirths` separately.
 
+## Newcomer statistics
+
+The server tells Roblox when a player reaches a step for the first time (`Config.FUNNELS`): joined, trained, raced, escaped, and separately joined, bought something. The owner sees the share of players at each step in Creator Hub → Analytics → Funnel. Nothing is sent anywhere else, and players do not see it.
+
+- A step is counted together with its sticker, so once per player.
+- Roblox counts a skipped step as done: whoever races without training is also counted as trained.
+- Purchases are a separate line, because a newcomer can buy something with the daily cup before the first escape.
+- Studio sends nothing. A failure is ignored, so the game never waits for statistics.
+
 ## Round
 
 1. Intermission of `Config.INTERMISSION` seconds. The status line counts down to the race.
