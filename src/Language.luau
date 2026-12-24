@@ -114,7 +114,7 @@ Language.UKRAINIAN = {
 	{ "Buy {1} 🏆", "Купити {1} 🏆" },
 	{ "⚡ +{1} running speed", "⚡ +{1} до швидкості бігу" },
 	{ "Wear", "Одягнути" },
-	{ "⚡ speed grows {1} times faster", "⚡ швидкість росте в {1} рази швидше" },
+	{ "⚡ speed grows {1} times faster", "⚡ швидкість росте ×{1} швидше" },
 	{ "Take along", "Взяти з собою" },
 	{ "Treadmills ×{1} in the lobby and a track in this style", "Бігові доріжки ×{1} у лобі та траса в цьому стилі" },
 	{ "Unlocked ✓", "Відкрито ✓" },
