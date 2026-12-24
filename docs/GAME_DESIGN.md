@@ -52,6 +52,7 @@ Press off the beat, step off the treadmill or miss several beats, and the combo 
 - The tornado appears 120 studs behind and speeds up over 10 seconds.
 - Whoever gets into the tornado is tossed and returns to the lobby. There they can train on a treadmill right away, while the others are still running.
 - Whoever was standing on a treadmill when the countdown ended skips the race.
+- Once per race, when the tornado is less than 30 studs from catching a runner, the runner gets a speed burst by itself: running ×1.25 for 2 seconds. It is weaker than a speed boost from the track and does not start while a boost or a slowdown is on.
 
 ### Tornado
 

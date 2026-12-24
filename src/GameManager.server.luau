@@ -817,6 +817,7 @@ end
 
 local stunnedUntil = {} -- [player] = час, до якого гравець сповільнений
 local boostUntil = setmetatable({}, { __mode = "k" }) -- [player] = час, до якого діє прискорювач із траси
+local boostFactor = setmetatable({}, { __mode = "k" }) -- [player] = у скільки разів він додає бігу
 local shielded = setmetatable({}, { __mode = "k" }) -- [player] = true, поки щит із траси не витрачено
 
 -- Невитрачений щит із собою в лобі не забирають: він зникає, щойно забіг для гравця скінчився
@@ -838,10 +839,25 @@ local function applyWalkSpeed(p)
 		if (stunnedUntil[p] or 0) > os.clock() then
 			ws *= Config.STUN_FACTOR
 		elseif (boostUntil[p] or 0) > os.clock() then
-			ws = math.min(Config.MAX_WALKSPEED, ws * Config.BOOST_FACTOR)
+			ws = math.min(Config.MAX_WALKSPEED, ws * (boostFactor[p] or Config.BOOST_FACTOR))
 		end
 		hum.WalkSpeed = ws
 	end
+end
+
+-- Прискорення на кілька секунд: від прискорювача на трасі або ривок, коли торнадо зовсім близько
+local function giveBoost(p, factor, seconds)
+	boostUntil[p] = os.clock() + seconds
+	boostFactor[p] = factor
+	applyWalkSpeed(p)
+	p:SetAttribute("Boosted", true)
+	sfxEvent:FireClient(p, "gust")
+	task.delay(seconds + 0.05, function()
+		if p.Parent and (boostUntil[p] or 0) <= os.clock() then
+			p:SetAttribute("Boosted", false)
+			applyWalkSpeed(p)
+		end
+	end)
 end
 
 -- Блискавка, смерч чи камінь сповільнюють гравця на кілька секунд
@@ -2194,16 +2210,7 @@ local function collectPickups(list, p, root, fromZ)
 		then
 			if item.kind == "boost" then
 				item.used[p] = true
-				boostUntil[p] = os.clock() + Config.BOOST_TIME
-				applyWalkSpeed(p)
-				p:SetAttribute("Boosted", true)
-				sfxEvent:FireClient(p, "gust")
-				task.delay(Config.BOOST_TIME + 0.05, function()
-					if p.Parent and (boostUntil[p] or 0) <= os.clock() then
-						p:SetAttribute("Boosted", false)
-						applyWalkSpeed(p)
-					end
-				end)
+				giveBoost(p, Config.BOOST_FACTOR, Config.BOOST_TIME)
 			else
 				item.gone = true
 				item.part:Destroy()
@@ -2326,6 +2333,7 @@ local function runRound()
 	hazardFolder.Parent = map
 	local pickups = spawnPickups()
 	local lastZ = {} -- [player] = де гравець був минулого кадру
+	local closeCalled = {} -- [player] = true, коли ривок від торнадо в цьому забігу вже був
 
 	participants = {}
 	local half = math.floor(W / 2) - 8
@@ -2399,6 +2407,19 @@ local function runRound()
 					table.insert(alive, { p = p, hum = hum, root = root })
 					collectPickups(pickups, p, root, lastZ[p] or root.Position.Z)
 					lastZ[p] = root.Position.Z
+					-- Торнадо ось-ось наздожене: раз за забіг бігун сам робить ривок.
+					-- Поки діє прискорювач чи сповільнення, ривок чекає, щоб не згоріти даремно.
+					local now = os.clock()
+					if
+						not closeCalled[p]
+						and root.Position.Z - (tz + Config.TORNADO_RADIUS) < Config.CLOSE_CALL_GAP
+						and (boostUntil[p] or 0) <= now
+						and (stunnedUntil[p] or 0) <= now
+					then
+						closeCalled[p] = true
+						giveBoost(p, Config.CLOSE_CALL_FACTOR, Config.CLOSE_CALL_TIME)
+						notifyEvent:FireClient(p, "💨 The tornado is close! Speed burst!", Color3.fromRGB(120, 230, 255))
+					end
 				end
 			end
 		end
