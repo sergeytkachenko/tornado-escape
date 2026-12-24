@@ -180,9 +180,20 @@ Config.TUMBLE_TIME = 0.6 -- скільки секунд триває перек�
 Config.TUMBLE_SAFE = 1 -- скільки секунд після перекиду наступна перешкода вже не збиває з ніг
 -- Легкі речі на дорозі (коробки, кавуни, сніговики): розсипаються від удару, але з ніг не збивають і заряд каменя не забирають
 Config.LIGHT_STEP = 80 -- через скільки студів стоять легкі речі: то одна, то дві поруч
--- Камінь Сили стоїть на трасі. Пробіг крізь нього — стільки наступних ударів відкидають перешкоду за обрій, без перекиду.
+-- Камені сили стоять на трасі по три різні в ряд. Крізь який пробіг, той і діє: стільки наступних ударів особливі, без перекиду.
 Config.GEM_CHARGES = 3
-Config.GEM_SPOTS = { 120, 1500, 2800 } -- на якій відстані від старту. На першому місці каменів три в ряд, щоб узяв кожен
+Config.GEM_SPOTS = { 120, 1500, 2800 } -- на якій відстані від старту стоять ряди каменів
+Config.GEMS = {
+	{ id = "strength", icon = "💪", color = Color3.fromRGB(255, 59, 48), note = "💎 Gem of Strength! Smash the crates!" },
+	{ id = "jelly", icon = "🐸", color = Color3.fromRGB(53, 224, 106), note = "💎 Jelly Gem! Crates become trampolines!" },
+	{ id = "ice", icon = "❄️", color = Color3.fromRGB(57, 184, 255), note = "💎 Ice Gem! Crates slide and knock others down!" },
+	{ id = "gravity", icon = "🎈", color = Color3.fromRGB(162, 75, 255), note = "💎 Gravity Gem! Crates float away!" },
+	{ id = "magic", icon = "🐔", color = Color3.fromRGB(255, 200, 31), note = "💎 Magic Gem! Crates turn into chickens!" },
+	{ id = "rainbow", icon = "🌈", color = Color3.fromRGB(255, 122, 196), note = "💎 Rainbow Gem! A surprise every time!" },
+}
+Config.JELLY_JUMP = 95 -- з якою швидкістю желе підкидає бігуна вгору (приблизно 23 студи)
+Config.JELLY_TIME = 0.85 -- скільки секунд бігун крутить сальто в повітрі
+Config.ICE_RANGE = 230 -- на скільки студів уперед ковзає крижана брила й збиває все на своєму шляху
 
 -- Тренування в ритм: на біговій доріжці тиснеш у такт і набираєш комбо, яке множить приріст швидкості
 Config.BEAT_PERIOD = 1.5 -- секунд між ударами ритму
@@ -270,6 +281,20 @@ Config.STICKERS = {
 function Config.walkSpeedFor(speed, boost)
 	local ws = Config.BASE_WALKSPEED + Config.WALK_CURVE_MULT * math.max(0, speed) ^ Config.WALK_CURVE_POWER
 	return math.min(Config.MAX_WALKSPEED, ws + (boost or 0))
+end
+
+-- Яка сила спрацює від каменя. Веселковий бере одну з п'яти за місцем перешкоди: так сервер і клієнт
+-- обирають ту саму, не чекаючи одне на одного.
+function Config.gemPower(gem, z)
+	if gem == "rainbow" then
+		return Config.GEMS[math.floor(z) % (#Config.GEMS - 1) + 1].id
+	end
+	return gem
+end
+
+-- Крижана брила завжди ковзає швидше за бігуна
+function Config.iceSpeed(walkSpeed)
+	return math.max(170, walkSpeed + 70)
 end
 
 -- Параметри торнадо для рівня

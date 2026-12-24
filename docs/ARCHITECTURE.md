@@ -18,7 +18,7 @@
 | `src/Gifts.client.luau` | Client | Gifts window: the seven-day calendar and the gifts for playing |
 | `src/Stickers.client.luau` | Client | Sticker album window |
 | `src/Ghost.client.luau` | Client | The ghost of the player's best run |
-| `src/Smash.client.luau` | Client | Hitting track obstacles: the flying crate, the tumble, the Strength gem and its effects |
+| `src/Smash.client.luau` | Client | Hitting track obstacles: the flying crate, the tumble, the gems and their effects |
 | `src/Trampoline.client.luau` | Client | Throws the player up on the lobby trampolines |
 | `src/ShiftLock.client.luau` | Client | Custom Shift Lock: the Shift key or an on-screen button |
 | `src/Fly.client.luau` | Client | Flying for admins |

@@ -74,6 +74,11 @@ for i, trail in Config.TRAILS do
 	local okSeq, seq = pcall(Config.colorSequence, trail.colors)
 	check(("слід %d: кольори складаються"):format(i), okSeq and typeof(seq) == "ColorSequence", not okSeq and seq or nil)
 end
+local powers = {}
+for z = 1, 10 do
+	powers[Config.gemPower("rainbow", z)] = true
+end
+check("веселковий камінь дає всі п'ять сил і не себе", powers.strength and powers.jelly and powers.ice and powers.gravity and powers.magic and not powers.rainbow)
 check("швидкість новачка 16", Config.walkSpeedFor(0, 0) == 16)
 
 -- 3. Сервер стартує ----------------------------------------------------

@@ -64,9 +64,16 @@ Flying obstacles push nobody: they are drawn by each device and do not take part
 
 ### Gems of power
 
-A gem changes what happens to obstacles. So far there is one.
+A gem changes what happens to heavy obstacles. Gems stand on the track in rows of three different ones, 120, 1500 and 2800 studs after the start. Run through one: it works for the next 3 heavy obstacles, and the runner does not fall. Only one gem can be taken from a row, and a new one replaces the old. Small stones of the same color circle around the runner, one for each hit left. The hits last until the end of the race.
 
-- **Strength.** A big red stone with a column of light. Three stand side by side 120 studs after the start, so everyone can take one, and two more wait further on. Run through it, and the next 3 heavy obstacles are hit by a huge flaming fist and fly over the horizon, without a fall. Small red stones circle around the runner, one for each strong hit left. The stone stays for the others. The hits last until the end of the race.
+| Gem | Sign | What the obstacle does |
+| --- | --- | --- |
+| Strength, red | 💪 | A flaming fist sends it over the horizon |
+| Jelly, green | 🐸 | Becomes a jelly trampoline and throws the runner about 23 studs up with a double somersault, without losing speed |
+| Ice, blue | ❄️ | Freezes, slides 230 studs ahead and knocks down everything in its lane |
+| Gravity, purple | 🎈 | Floats up into a tiny space with planets and disappears |
+| Magic, yellow | 🐔 | Turns into five chickens that run along for a while |
+| Rainbow | 🌈 | One of the five powers, a different one each time, under a rainbow |
 
 ### Bot runners
 
