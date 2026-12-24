@@ -6,6 +6,7 @@
 | --- | --- | --- |
 | `src/Config.luau` | ReplicatedStorage, module | All balance: numbers, shop items, events, sounds, quests, formulas |
 | `src/Language.luau` | ReplicatedStorage, module | Ukrainian rows for every player text; installs them on the client as a `LocalizationTable` |
+| `src/Hats.luau` | ReplicatedStorage, module | The shapes of the hats, the same for the tornado and the player |
 | `src/GameManager.server.luau` | Server | Builds the map, runs rounds and the tornado, computes speed and cups, shop, saving, newcomer tutorial, rhythm, pickups, quests, leaderboard |
 | `src/Admin.server.luau` | Server | Admin chat commands |
 | `src/HUD.client.luau` | Client | Round status, speed, distance to the tornado, messages, newcomer tutorial, race progress bar, countdown, rhythm widget, quest panel |

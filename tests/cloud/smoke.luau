@@ -31,6 +31,7 @@ print("[S] stage tree")
 local starterScripts = StarterPlayer:FindFirstChild("StarterPlayerScripts")
 local expected = {
 	{ ReplicatedStorage, "Config", "ModuleScript" },
+	{ ReplicatedStorage, "Hats", "ModuleScript" },
 	{ ServerScriptService, "GameManager", "Script" },
 	{ ServerScriptService, "Admin", "Script" },
 	{ starterScripts, "HUD", "LocalScript" },
@@ -73,6 +74,15 @@ check("швидкість новачка 16", Config.walkSpeedFor(0, 0) == 16)
 
 -- 3. Сервер стартує ----------------------------------------------------
 print("[S] stage server")
+local okHats, Hats = pcall(require, ReplicatedStorage:FindFirstChild("Hats"))
+check("Hats завантажується", okHats, Hats)
+if okHats then
+	for _, def in Config.HATS do
+		local okBuild, pieces = pcall(Hats.build, def.id, 1, nil)
+		check("капелюх будується: " .. def.id, okBuild and #pieces > 0, pieces)
+	end
+end
+
 local function gameManagerMain()
 	--[[GAMEMANAGER_SOURCE]]
 end

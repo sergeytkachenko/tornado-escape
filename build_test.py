@@ -28,6 +28,7 @@ xml = f'''<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="htt
 <Item class="ReplicatedStorage" referent="RBX2"><Properties><string name="Name">ReplicatedStorage</string></Properties>
 {script("ModuleScript","Config","Config.luau","RBX3")}
 {script("ModuleScript","Language","Language.luau","RBX15")}
+{script("ModuleScript","Hats","Hats.luau","RBX19")}
 </Item>
 <Item class="ServerScriptService" referent="RBX4"><Properties><string name="Name">ServerScriptService</string></Properties>
 {script("Script","GameManager","GameManager.server.luau","RBX5")}

@@ -201,6 +201,8 @@ local state = {
 	petEquipped = "",
 	worlds = {},
 	trophies = {},
+	hats = {},
+	hatEquipped = "",
 	rebirths = 0,
 	speed = 0,
 	rebirthNeed = Config.rebirthNeed(0),
@@ -382,6 +384,41 @@ end)
 oneTime(pages.trophies, Config.TROPHIES, "trophies", "buyTrophy", function()
 	return "A golden statue in the lobby with your name"
 end)
+
+-- Капелюхи не купують: їх дістають, утікши від торнадо, яке такий носить
+for index, def in Config.HATS do
+	local b = makeRow(
+		pages.trophies,
+		#Config.TROPHIES + index,
+		def,
+		("Beat the tornado at level %d"):format(def.level),
+		function(preview)
+			preview.BackgroundTransparency = 1
+			preview.Size = UDim2.fromOffset(64, 40)
+			text(preview, {
+				Size = UDim2.fromScale(1, 1),
+				TextSize = 30,
+				TextXAlignment = Enum.TextXAlignment.Center,
+				Text = def.icon,
+			})
+		end
+	)
+	table.insert(refreshers, function()
+		if state.hatEquipped == def.id then
+			b.Text = "Take off"
+			b.BackgroundColor3 = GRAY
+		elseif table.find(state.hats, def.id) then
+			b.Text = "Wear"
+			b.BackgroundColor3 = GREEN
+		else
+			b.Text = "🔒"
+			b.BackgroundColor3 = GRAY
+		end
+	end)
+	b.Activated:Connect(function()
+		request(if state.hatEquipped == def.id then "unequipHat" else "equipHat", def.id)
+	end)
+end
 
 -- Переродження
 do

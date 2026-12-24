@@ -4,7 +4,8 @@
     "$className": "DataModel",
     "ReplicatedStorage": {
       "Config": { "$path": "src/Config.luau" },
-      "Language": { "$path": "src/Language.luau" }
+      "Language": { "$path": "src/Language.luau" },
+      "Hats": { "$path": "src/Hats.luau" }
     },
     "ServerScriptService": {
       "GameManager": { "$path": "src/GameManager.server.luau" },
