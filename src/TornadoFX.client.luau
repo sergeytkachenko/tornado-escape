@@ -6,6 +6,7 @@ local RunService = game:GetService("RunService")
 local Lighting = game:GetService("Lighting")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
+local Hats = require(ReplicatedStorage:WaitForChild("Hats"))
 
 local H = Config.TORNADO_HEIGHT
 local R0 = Config.TORNADO_BASE_RADIUS
@@ -181,6 +182,33 @@ local function bend(h, t)
 	return x, z
 end
 
+-- Капелюхи торнадо: з рівнем воно одягається смішніше. Дивиться на гравців, тобто вздовж траси вперед.
+local HAT_PLACE = { -- на якій висоті «голова» торнадо і яка вона завбільшки
+	face = { height = 75, scale = 36 },
+	head = { height = 65, scale = 46 },
+}
+local hatFolder = Instance.new("Folder")
+hatFolder.Name = "TornadoHats"
+hatFolder.Parent = fx
+local hatPieces = {}
+local function dressTornado(level)
+	hatFolder:ClearAllChildren()
+	hatPieces = {}
+	local best = {}
+	for _, def in Config.HATS do
+		if level >= def.level then
+			best[def.slot] = def -- у Config вони йдуть від молодшого до старшого
+		end
+	end
+	for slot, def in best do
+		local place = HAT_PLACE[slot]
+		for _, piece in Hats.build(def.id, place.scale, hatFolder) do
+			piece.part.CastShadow = false
+			table.insert(hatPieces, { part = piece.part, offset = piece.offset, height = place.height })
+		end
+	end
+end
+
 -- Темне небо під час бурі
 local cc = Instance.new("ColorCorrectionEffect")
 cc.Name = "StormTint"
@@ -205,6 +233,10 @@ RunService.RenderStepped:Connect(function(dt)
 		local target = core.Position
 		if not active or (target - pos).Magnitude > 150 then
 			pos = target
+			if not active then
+				local level = ReplicatedStorage:FindFirstChild("Level")
+				dressTornado(if level then level.Value else 1)
+			end
 			active = true
 			fx.Parent = workspace
 		else
@@ -217,6 +249,13 @@ RunService.RenderStepped:Connect(function(dt)
 			local cf = CFrame.new(pos.X + ox, seg.h, pos.Z + oz) * CFrame.Angles(0, t * 2 + i * 0.4, 0) * UPRIGHT
 			seg.inner.CFrame = cf
 			seg.outer.CFrame = cf
+		end
+
+		for _, piece in hatPieces do
+			local ox, oz = bend(piece.height, t)
+			piece.part.CFrame = CFrame.new(pos.X + ox, piece.height, pos.Z + oz)
+				* CFrame.Angles(0, math.pi + math.sin(t * 0.7) * 0.25, math.sin(t * 1.1) * 0.06)
+				* piece.offset
 		end
 
 		dustBase.CFrame = CFrame.new(pos.X, 3, pos.Z)

@@ -29,6 +29,7 @@ The factory adds one line here for every change: the date and what changed for t
 - 2026-12-24: a sticker album. 20 stickers for playing: train, escape, block a hit with a shield, run on every track and more. The 📒 button opens the album, a tap on a sticker shows how to get it, and a full row gives 5 cups.
 - 2026-12-24: race against yourself. After your first escape a see-through ⭐ figure runs next to you in every race, as fast as your best run. Beat it and you set a new record.
 - 2026-12-24: a trophy plaza in the lobby. The shop has a new tab with three trophies: Golden cup (300), Golden tornado (600) and Golden crown (1200). Buy one and its statue turns golden with your name on the sign.
+- 2026-12-24: the tornado wears hats. Sunglasses from level 3, a pirate hat from level 5, a crown from level 10. Escape it and you get the same hat to wear; put it on or take it off in the Trophies tab of the shop.
 
 ## v17 — 2026-12-16
 

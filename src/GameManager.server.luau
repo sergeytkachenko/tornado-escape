@@ -8,6 +8,7 @@ local Debris = game:GetService("Debris")
 local HttpService = game:GetService("HttpService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
+local Hats = require(ReplicatedStorage:WaitForChild("Hats"))
 
 local START_Z = Config.START_Z
 local FINISH_Z = START_Z + Config.TRACK_LENGTH
@@ -927,7 +928,7 @@ local function getRoot(p)
 	return c and c:FindFirstChild("HumanoidRootPart")
 end
 
-local trailById, petById, worldById, trophyById = {}, {}, {}, {}
+local trailById, petById, worldById, trophyById, hatById = {}, {}, {}, {}, {}
 for _, def in Config.TRAILS do
 	trailById[def.id] = def
 end
@@ -939,6 +940,9 @@ for _, def in Config.WORLDS do
 end
 for _, def in Config.TROPHIES do
 	trophyById[def.id] = def
+end
+for _, def in Config.HATS do
+	hatById[def.id] = def
 end
 
 local function listOf(set)
@@ -1339,6 +1343,8 @@ local function saveData(p)
 			petEquipped = s.petEquipped,
 			worlds = listOf(s.worlds),
 			trophies = listOf(s.trophies),
+			hats = listOf(s.hats),
+			hatEquipped = s.hatEquipped,
 			rebirths = s.rebirths.Value,
 			dailyDay = s.dailyDay,
 			dailyStreak = s.dailyStreak,
@@ -1554,6 +1560,57 @@ local function applyPet(p)
 end
 
 ----------------------------------------------------------------------
+-- Капелюхи: такі самі, як у торнадо. Дістаються за втечу від торнадо потрібного рівня.
+----------------------------------------------------------------------
+local function applyHat(p)
+	local s = stats[p]
+	local char = p.Character
+	local head = char and char:FindFirstChild("Head")
+	if not s or not head then
+		return
+	end
+	local old = char:FindFirstChild("WornHat")
+	if old then
+		old:Destroy()
+	end
+	if not hatById[s.hatEquipped] then
+		return
+	end
+	local model = Instance.new("Model")
+	model.Name = "WornHat"
+	-- Трохи більший за голову, щоб зачіска не стирчала крізь капелюх
+	for _, piece in Hats.build(s.hatEquipped, math.clamp(head.Size.Y * 0.6, 0.5, 1.2), model) do
+		piece.part.CFrame = head.CFrame * piece.offset
+		piece.part.Anchored = false
+		local weld = Instance.new("WeldConstraint")
+		weld.Part0 = head
+		weld.Part1 = piece.part
+		weld.Parent = piece.part
+	end
+	model.Parent = char
+end
+
+-- Втік від торнадо в капелюсі — маєш такий самий. Найновіший одягається одразу.
+local function earnHats(p, level)
+	local s = stats[p]
+	if not s then
+		return
+	end
+	local newest = nil
+	for _, def in Config.HATS do
+		if level >= def.level and not s.hats[def.id] then
+			s.hats[def.id] = true
+			newest = def
+		end
+	end
+	if newest then
+		s.hatEquipped = newest.id
+		applyHat(p)
+		notifyEvent:FireClient(p, ("🎩 New hat: %s!"):format(newest.name), Color3.fromRGB(255, 215, 60))
+	end
+end
+
+----------------------------------------------------------------------
 -- Магазин: сліди, улюбленці, світи й переродження
 ----------------------------------------------------------------------
 local function shopState(s, ok, message)
@@ -1567,6 +1624,8 @@ local function shopState(s, ok, message)
 		petEquipped = s.petEquipped,
 		worlds = listOf(s.worlds),
 		trophies = listOf(s.trophies),
+		hats = listOf(s.hats),
+		hatEquipped = s.hatEquipped,
 		rebirths = s.rebirths.Value,
 		speed = s.speed.Value,
 		rebirthNeed = Config.rebirthNeed(s.rebirths.Value),
@@ -1602,6 +1661,8 @@ shopRemote.OnServerInvoke = function(p, action, id)
 			petEquipped = "",
 			worlds = {},
 			trophies = {},
+			hats = {},
+			hatEquipped = "",
 			rebirths = 0,
 			speed = 0,
 			rebirthNeed = Config.rebirthNeed(0),
@@ -1660,6 +1721,17 @@ shopRemote.OnServerInvoke = function(p, action, id)
 			refreshPlaza()
 		end
 		return shopState(s, ok, text)
+	elseif action == "equipHat" then
+		if not hatById[id] or not s.hats[id] then
+			return shopState(s, false, "Escape a stronger tornado to get this hat")
+		end
+		s.hatEquipped = id
+		applyHat(p)
+		return shopState(s, true, ("Wearing: %s"):format(hatById[id].name))
+	elseif action == "unequipHat" then
+		s.hatEquipped = ""
+		applyHat(p)
+		return shopState(s, true, "Hat taken off")
 	elseif action == "rebirth" then
 		local need = Config.rebirthNeed(s.rebirths.Value)
 		if s.speed.Value < need then
@@ -1705,8 +1777,8 @@ local function onPlayerAdded(p)
 	local rebirths = Instance.new("IntValue")
 	rebirths.Name = "Rebirths"
 
-	local owned, pets, worlds, trophies, stickers = {}, {}, {}, {}, {}
-	local equipped, petEquipped = "", ""
+	local owned, pets, worlds, trophies, hats, stickers = {}, {}, {}, {}, {}, {}
+	local equipped, petEquipped, hatEquipped = "", "", ""
 	local dailyDay, dailyStreak = 0, 0
 	local bestTime = 0 -- найшвидша втеча в секундах, 0 — ще не втікав
 	local data, loaded = loadData(p)
@@ -1730,6 +1802,16 @@ local function onPlayerAdded(p)
 					trophies[id] = true
 				end
 			end
+		end
+		if type(data.hats) == "table" then
+			for _, id in data.hats do
+				if hatById[id] then
+					hats[id] = true
+				end
+			end
+		end
+		if type(data.hatEquipped) == "string" and hats[data.hatEquipped] then
+			hatEquipped = data.hatEquipped
 		end
 		if type(data.worlds) == "table" then
 			for _, id in data.worlds do
@@ -1786,6 +1868,8 @@ local function onPlayerAdded(p)
 		petEquipped = petEquipped,
 		worlds = worlds,
 		trophies = trophies,
+		hats = hats,
+		hatEquipped = hatEquipped,
 		stickers = stickers,
 		bestTime = bestTime,
 		dailyDay = dailyDay,
@@ -1863,6 +1947,8 @@ local function onPlayerAdded(p)
 		char:WaitForChild("HumanoidRootPart")
 		applyTrail(p)
 		applyPet(p)
+		char:WaitForChild("Head", 10)
+		applyHat(p)
 		hum.Died:Connect(function()
 			if participants[p] == "running" then
 				participants[p] = "dead"
@@ -1870,6 +1956,9 @@ local function onPlayerAdded(p)
 		end)
 	end
 	p.CharacterAdded:Connect(onCharacter)
+	p.CharacterAppearanceLoaded:Connect(function()
+		applyHat(p) -- тепер голова має справжній розмір
+	end)
 	if p.Character then
 		task.spawn(onCharacter, p.Character)
 	end
@@ -2849,6 +2938,7 @@ local function finishPlayer(p, elapsed)
 		table.insert(earned, "level5")
 	end
 	award(p, earned)
+	earnHats(p, levelValue.Value)
 	task.delay(1.5, function()
 		if p.Parent then
 			teleport(p, lobbyPos())

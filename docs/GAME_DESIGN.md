@@ -79,6 +79,16 @@ After the first escape a see-through light blue figure runs next to the player i
 
 The level is shared by the whole server. It goes up by 1 when at least half the runners escaped, and down by 1 when nobody did.
 
+### Tornado hats
+
+The stronger the tornado, the sillier it looks. Whoever escapes it gets the same hat for good and wears it at once. The Trophies tab of the shop puts a hat on or takes it off. Hats give no speed.
+
+| Hat | From tornado level |
+| --- | --- |
+| Sunglasses | 3 |
+| Pirate hat (the tornado keeps the sunglasses on) | 5 |
+| Royal crown (the tornado keeps the sunglasses on) | 10 |
+
 ### Finish reward
 
 - Cups: as many as the tornado level. Twice as many in a golden race.

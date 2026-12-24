@@ -443,7 +443,7 @@ local function main()
 		check("shop rows trails", rows("trails") == #Config.TRAILS, rows("trails"))
 		check("shop rows pets", rows("pets") == #Config.PETS, rows("pets"))
 		check("shop rows worlds", rows("worlds") == #Config.WORLDS, rows("worlds"))
-		check("shop rows trophies", rows("trophies") == #Config.TROPHIES, rows("trophies"))
+		check("shop rows trophies", rows("trophies") == #Config.TROPHIES + #Config.HATS, rows("trophies"))
 		check("shop rebirth card", rows("rebirth") == 1, rows("rebirth"))
 	end
 	check("HUD built", pg:FindFirstChild("TornadoHUD") ~= nil, "")
@@ -751,6 +751,19 @@ local function main()
 		end
 	end
 	check("themes repaint the road (4 looks)", distinct == 4, distinct)
+	-- За ці забіги рівень торнадо дійшов до капелюхів
+	do
+		local hat = Config.HATS[1]
+		local r = buy("get")
+		check("hat earned", table.find(r.hats, hat.id) ~= nil and r.hatEquipped ~= "", r.hatEquipped)
+		check("hat worn", getChar():FindFirstChild("WornHat") ~= nil, "")
+		r = buy("unequipHat", hat.id)
+		task.wait(0.3)
+		check("hat taken off", r.hatEquipped == "" and getChar():FindFirstChild("WornHat") == nil, r.hatEquipped)
+		r = buy("equipHat", hat.id)
+		task.wait(0.3)
+		check("hat put on again", r.hatEquipped == hat.id and getChar():FindFirstChild("WornHat") ~= nil, r.hatEquipped)
+	end
 	runRound("none", "meadow", "caught")
 	cmd:InvokeServer("force", nil, nil)
 

@@ -12,7 +12,6 @@ Write here. The higher up, the sooner it gets done.
 
 The factory does not publish these by itself. It can prepare a pull request, and the owner merges it.
 
-- [ ] Tornado hats: the tornado wears sunglasses at level 3, a pirate hat at level 5, a crown at level 10, and escaping it unlocks the same hat for the player. Makes the tornado a funny rival, not a scary one. All looks, so someone has to see it
 - [ ] Team boost and lobby piñata: runners close together get a small speed boost, and when two or more escape, a piñata in the lobby gives speed to everyone. Needs two players on a server, so it waits until the game has them
 - [ ] Bonus cups when a friend is on the same server, and an invite button. No chat needed
 - [ ] A gift for time played (every 5 minutes in a visit) and a visible 7-day reward calendar: the daily reward exists, but it is only a message that flashes by
@@ -60,6 +59,7 @@ Ideas from the 2026-12-24 brainstorm (Claude and Gemini) that we do not plan, wi
 
 Here the factory records what is already in the game, with the date.
 
+- [x] 2026-12-24: tornado hats: sunglasses from level 3, a pirate hat from level 5, a crown from level 10; escaping the tornado gives the player the same hat
 - [x] 2026-12-24: trophy plaza: golden statues in the lobby for 300, 600 and 1200 cups, so there is something to save for after the Unicorn. They give no speed, so the balance stays the same
 - [x] 2026-12-24: ghost of your best run: a see-through ⭐ figure runs as fast as your fastest escape; a faster escape is a new record
 - [x] 2026-12-24: sticker album: 20 stickers earned by playing, 5 cups for a full row of four

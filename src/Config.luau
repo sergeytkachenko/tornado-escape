@@ -140,6 +140,14 @@ Config.TROPHIES = {
 	{ id = "crown", name = "Golden crown", icon = "👑", price = 1200 },
 }
 
+-- Капелюхи: торнадо носить їх, починаючи з рівня level. Хто від нього втік, отримує такий самий назавжди.
+-- slot: face — на обличчі, head — на голові. Торнадо носить по одному найстаршому з кожного. Форму описує Hats.
+Config.HATS = {
+	{ id = "glasses", name = "Sunglasses", icon = "🕶️", level = 3, slot = "face" },
+	{ id = "pirate", name = "Pirate hat", icon = "⚓", level = 5, slot = "head" },
+	{ id = "crown", name = "Royal crown", icon = "👑", level = 10, slot = "head" },
+}
+
 -- Випадкові події забігу: назва, яку бачать гравці
 Config.EVENTS = {
 	lightning = "⚡ Lightning: stay out of the red circles",

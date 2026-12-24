@@ -228,6 +228,19 @@ do
 	end
 end
 
+-- Капелюхи --------------------------------------------------------------
+do
+	local seen, prev = {}, 1
+	for i, hat in Config.HATS do
+		check(("HATS[%d] id, назва, значок"):format(i), isText(hat.id) and not seen[hat.id] and isText(hat.name) and utf8.len(hat.name) <= 24 and isText(hat.icon))
+		seen[hat.id] = true
+		check(("HATS[%d] рівні йдуть угору"):format(i), hat.level > prev and hat.level <= 30, hat.level)
+		prev = hat.level
+		check(("HATS[%d] місце"):format(i), hat.slot == "face" or hat.slot == "head", hat.slot)
+		check(("HATS[%d] не дає переваги"):format(i), hat.boost == nil and hat.mult == nil)
+	end
+end
+
 -- Альбом наліпок --------------------------------------------------------
 between("STICKER_ROW_REWARD", Config.STICKER_ROW_REWARD, 1, 10)
 check("наліпок рівно на повні рядки", #Config.STICKERS > 0 and #Config.STICKERS % Config.STICKERS_PER_ROW == 0, #Config.STICKERS)

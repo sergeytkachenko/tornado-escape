@@ -234,6 +234,7 @@ def display_texts():
         (config, "Config.QUESTS = {", r'\btext = "([^"]*)"'),
         (config, "Config.STICKERS = {", r'\btext = "([^"]*)"'),
         (config, "Config.TROPHIES = {", r'\bname = "([^"]*)"'),
+        (config, "Config.HATS = {", r'\bname = "([^"]*)"'),
         (gm, "local THEMES = {", r'\bname = "([^"]*)"'),
     ]
     texts, problems = [], []
