@@ -21,6 +21,7 @@ The factory does not publish these by itself. It can prepare a pull request, and
 - [ ] A gift for time played (every 5 minutes in a visit) and a visible 7-day reward calendar: the daily reward exists, but it is only a message that flashes by
 - [ ] Your best distance, shown before each race, so there is a goal even when the tornado always wins
 - [ ] Funnel analytics: joined, stood on a treadmill, first race, first purchase. Shows where newcomers leave; today we are guessing
+- [ ] Landmarks along the track, two or three for each theme (a windmill on the meadow, a snowman in winter, a billboard in the city), and flags at the finish. More for the tornado to toss. Try it on a phone first: every tossed object costs frame rate
 - [ ] Forks and ramps on the track
 - [ ] Boss races
 - [ ] Watching the race for those the tornado caught
@@ -61,6 +62,7 @@ Ideas from the 2026-12-24 brainstorm (Claude and Gemini) that we do not plan, wi
 
 Here the factory records what is already in the game, with the date.
 
+- [x] 2026-12-24: lobby landmarks: a race arch, a shop stand that opens the shop, three trampolines and a lookout tower
 - [x] 2026-12-24: friendly bot runners 🦊 🐸 🤖 fill a race up to 4 runners; beating them gives a place and a medal, but no extra cups, and they do not change the tornado level
 - [x] 2026-12-24: close-call burst: once per race, when the tornado is about to catch a runner, a short speed burst (×1.25 for 2 seconds) and a "💨" message
 - [x] 2026-12-24: a newcomer who left before finishing the tutorial sees it again on the next visit; the game decides by the saved "tutorial finished" mark, not by cups

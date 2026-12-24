@@ -13,6 +13,7 @@
     "StarterPlayer": { "$properties": { "EnableMouseLockOption": false }, "StarterPlayerScripts": {
       "ShiftLock": { "$path": "src/ShiftLock.client.luau" },
       "TreadmillFX": { "$path": "src/TreadmillFX.client.luau" },
+      "Trampoline": { "$path": "src/Trampoline.client.luau" },
       "Shop": { "$path": "src/Shop.client.luau" },
       "Fly": { "$path": "src/Fly.client.luau" },
       "HUD": { "$path": "src/HUD.client.luau" },

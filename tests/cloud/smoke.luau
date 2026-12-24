@@ -37,6 +37,7 @@ local expected = {
 	{ starterScripts, "TornadoFX", "LocalScript" },
 	{ starterScripts, "Shop", "LocalScript" },
 	{ starterScripts, "TreadmillFX", "LocalScript" },
+	{ starterScripts, "Trampoline", "LocalScript" },
 	{ starterScripts, "ShiftLock", "LocalScript" },
 	{ starterScripts, "Fly", "LocalScript" },
 }
@@ -100,6 +101,10 @@ if map then
 	local treadmills = map:FindFirstChild("Treadmills")
 	local count = treadmills and #treadmills:GetChildren() or 0
 	check("бігові доріжки стоять", count >= Config.TREADMILL_COUNT, ("%d із %d"):format(count, Config.TREADMILL_COUNT))
+	local landmarks = map:FindFirstChild("Landmarks")
+	local trampolines = landmarks and landmarks:FindFirstChild("Trampolines")
+	check("крамничка в лобі стоїть", landmarks ~= nil and landmarks:FindFirstChild("ShopCounter") ~= nil)
+	check("батути в лобі стоять", trampolines ~= nil and #trampolines:GetChildren() == 3)
 	check("карта не порожня", #map:GetDescendants() > 200, #map:GetDescendants())
 end
 

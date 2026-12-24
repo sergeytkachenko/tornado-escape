@@ -12,6 +12,7 @@
 | `src/TornadoFX.client.luau` | Client | Draws the tornado funnel, sky, lightning. At the bottom of the file: all game sounds and the mute button |
 | `src/Shop.client.luau` | Client | Shop window with tabs |
 | `src/TreadmillFX.client.luau` | Client | Moves the stripes on the treadmills and turns on the running animation |
+| `src/Trampoline.client.luau` | Client | Throws the player up on the lobby trampolines |
 | `src/ShiftLock.client.luau` | Client | Custom Shift Lock: the Shift key or an on-screen button |
 | `src/Fly.client.luau` | Client | Flying for admins |
 
@@ -91,7 +92,7 @@ Speed and cups are visible to everyone in `leaderstats` (`Speed`, `Cups`; before
 
 ## Map
 
-`GameManager` builds the map at startup in the `Workspace.Map` folder: lobby, road, barriers, distance markers, gates, a finish with a big cup, treadmills, leaderboard.
+`GameManager` builds the map at startup in the `Workspace.Map` folder: lobby, road, barriers, distance markers, gates, a finish with a big cup, treadmills, leaderboard, and lobby landmarks (race arch, shop stand, trampolines, lookout tower) in the `Landmarks` folder.
 
 - The road and the ground are made of segments, because a part in Roblox cannot be longer than 2048 studs.
 - Theme scenery (`Map.Scenery`) and pickups with hazards (`Map.Hazards`) are rebuilt before every race.

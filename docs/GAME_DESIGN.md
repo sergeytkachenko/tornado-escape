@@ -170,6 +170,15 @@ A newcomer is someone who has not finished the tutorial. A child who leaves in t
 
 The cross button hides the tutorial until the end of this visit.
 
+## Lobby
+
+Something to do and look at while waiting for the race. None of it gives speed or cups, so training stays the way to grow.
+
+- **Race arch.** Shows where the track is. Nobody has to walk through it: the race takes players to the start by itself, and the sign says so.
+- **Shop stand.** A button next to the counter opens the shop, the same one as the 🛒 button and the **B** key.
+- **Three trampolines.** They throw the player about 18 studs up.
+- **Lookout tower.** Rainbow steps lead to a platform with a view of the track.
+
 ## Leaderboard
 
 The lobby has a board of the players with the most cups earned.

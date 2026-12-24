@@ -448,6 +448,20 @@ UserInputService.InputBegan:Connect(function(input, gameProcessed)
 	end
 end)
 
+-- Біля прилавка крамнички в лобі з'являється кнопка, яка відкриває магазин
+task.spawn(function()
+	local counter = workspace:WaitForChild("Map"):WaitForChild("Landmarks"):WaitForChild("ShopCounter")
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.Name = "OpenShop"
+	prompt.ActionText = "Open the shop"
+	prompt.MaxActivationDistance = 14
+	prompt.RequiresLineOfSight = false
+	prompt.Parent = counter
+	prompt.Triggered:Connect(function()
+		setOpen(true)
+	end)
+end)
+
 -- Баланс оновлюється й тоді, коли кубки приходять за забіг
 task.spawn(function()
 	local cups = player:WaitForChild("leaderstats"):WaitForChild("Cups")
