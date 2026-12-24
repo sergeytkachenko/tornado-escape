@@ -17,6 +17,24 @@ gui.Name = "TornadoHUD"
 gui.ResetOnSpawn = false
 gui.Parent = player:WaitForChild("PlayerGui")
 
+-- На телефоні екран низький, тому панелі там тонші й притиснуті до країв, щоб середина лишалась вільною
+local PHONE_HEIGHT = 500 -- нижчий за це екран вважаємо телефоном
+local phone = false
+local layouts = {}
+local function onLayout(apply)
+	table.insert(layouts, apply)
+	apply(phone)
+end
+local function refreshLayout()
+	local height = gui.AbsoluteSize.Y
+	phone = height > 0 and height < PHONE_HEIGHT
+	for _, apply in layouts do
+		apply(phone)
+	end
+end
+gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(refreshLayout)
+refreshLayout()
+
 local function makeLabel(name, position, size)
 	local l = Instance.new("TextLabel")
 	l.Name = name
@@ -52,6 +70,19 @@ local toast = makeLabel("Toast", UDim2.new(0.5, 0, 0.32, 0), UDim2.new(0.5, 0, 0
 toast.BackgroundTransparency = 1
 toast.TextStrokeTransparency = 0
 toast.Visible = false
+onLayout(function(small)
+	local function place(label, x, y, width, height)
+		label.Position = UDim2.new(x, 0, 0, y)
+		label.Size = UDim2.new(width, 0, 0, height)
+	end
+	place(statusLabel, 0.4, if small then 4 else 10, 0.42, if small then 26 else 44)
+	place(dangerLabel, 0.4, if small then 4 else 60, 0.42, if small then 26 else 36)
+	place(infoLabel, 0.4, if small then 52 else 102, 0.42, if small then 22 else 30)
+	toast.Position = if small then UDim2.new(0.5, 0, 0, 76) else UDim2.new(0.5, 0, 0.32, 0)
+	toast.Size = UDim2.new(if small then 0.6 else 0.5, 0, 0, if small then 28 else 50)
+	speedLabel.Position = UDim2.new(0.5, 0, 1, if small then -34 else -70)
+	speedLabel.Size = UDim2.new(if small then 0.36 else 0.42, 0, 0, if small then 30 else 50)
+end)
 
 -- Статус раунду
 statusLabel.Text = status.Value
@@ -65,6 +96,12 @@ task.spawn(function()
 	local function show()
 		infoLabel.Text = info.Value
 		infoLabel.Visible = info.Value ~= ""
+		local shown = info.Value
+		task.delay(8, function()
+			if phone and info.Value == shown then
+				infoLabel.Visible = false -- на телефоні назву траси й події показуємо лише на початку
+			end
+		end)
 	end
 	info.Changed:Connect(show)
 	show()
@@ -210,6 +247,8 @@ RunService:BindToRenderStep("TornadoHUD", Enum.RenderPriority.Camera.Value + 1, 
 	else
 		dangerLabel.Visible = false
 	end
+	-- На телефоні під час забігу відстань до торнадо стоїть на місці статусу
+	statusLabel.Visible = not (phone and dangerLabel.Visible)
 end)
 
 ----------------------------------------------------------------------
@@ -227,6 +266,10 @@ do
 	card.BackgroundColor3 = Color3.fromRGB(255, 214, 64)
 	card.Visible = false
 	card.Parent = gui
+	onLayout(function(small)
+		card.Position = UDim2.new(0.5, 0, 1, if small then -40 else -82)
+		card.Size = UDim2.new(0.56, 0, 0, if small then 56 else 76)
+	end)
 	local cardCorner = Instance.new("UICorner")
 	cardCorner.CornerRadius = UDim.new(0, 14)
 	cardCorner.Parent = card
@@ -444,6 +487,10 @@ do
 	bar.BorderSizePixel = 0
 	bar.Visible = false
 	bar.Parent = gui
+	onLayout(function(small)
+		bar.Position = UDim2.new(0.4, 0, 0, if small then 39 else 150)
+		bar.Size = UDim2.new(0.38, 0, 0, if small then 6 else 10)
+	end)
 	local barCorner = Instance.new("UICorner")
 	barCorner.CornerRadius = UDim.new(1, 0)
 	barCorner.Parent = bar
@@ -496,6 +543,9 @@ do
 	count.TextScaled = true
 	count.Visible = false
 	count.Parent = gui
+	onLayout(function(small)
+		count.Size = if small then UDim2.fromOffset(260, 76) else UDim2.fromOffset(420, 130)
+	end)
 
 	local token = 0
 	local counting = false
@@ -660,7 +710,8 @@ do
 			return
 		end
 		local tutorial = gui:FindFirstChild("Tutorial")
-		box.Position = UDim2.new(0.5, 0, 1, if tutorial and tutorial.Visible then -166 else -82)
+		local base = if phone then -40 else -82
+		box.Position = UDim2.new(0.5, 0, 1, if tutorial and tutorial.Visible then base - (if phone then 62 else 84) else base)
 		local phase = (workspace:GetServerTimeNow() / PERIOD) % 1 -- 0 саме в мить удару
 		knob.Position = UDim2.fromScale((phase + ZONE_AT) % 1, 0.5)
 	end)

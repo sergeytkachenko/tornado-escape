@@ -23,6 +23,7 @@ The factory adds one line here for every change: the date and what changed for t
 - 2026-12-24: a newcomer who left before finishing the tutorial sees it again on the next visit, from the first step. Before, the cup from the daily reward made the game think they had already played, and the tutorial never came back.
 - 2026-12-24: bot runners. When fewer than 4 players run, the race is filled up with 🦊, 🐸 and 🤖: simple figures that run and jump next to you. Beat them and you get a place and a medal. They take no pickups and no cups, and the tornado tosses them too.
 - 2026-12-24: more to do in the lobby: three trampolines, a lookout tower with a view of the track, a shop stand with a button that opens the shop, and an arch that shows where the race track is.
+- 2026-12-24: on a phone the messages no longer cover the middle of the screen. The panels are thinner and sit at the top and bottom edges, the tornado distance takes the place of the status line during a race, and the shop window fits the screen. Nothing changed on a computer or a tablet.
 
 ## v17 — 2026-12-16
 
