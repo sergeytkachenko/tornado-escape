@@ -747,6 +747,25 @@ local function main()
 		return n ~= nil and n > 100
 	end, 20)
 	check("rounds paused for admin tests", paused, status.Value)
+	-- Цікаві місця в лобі: батут підкидає, біля крамнички є кнопка, на вежі можна стояти
+	do
+		local landmarks = workspace.Map:FindFirstChild("Landmarks")
+		check("lobby landmarks", landmarks ~= nil, "")
+		local pad = landmarks.Trampolines:GetChildren()[1]
+		tp(pad.Position.X, 6, pad.Position.Z)
+		local highest = 0
+		waitFor(function()
+			highest = math.max(highest, getRoot().Position.Y)
+			return highest > 15
+		end, 4)
+		check("trampoline throws the player up", highest > 15, highest)
+		local prompt = landmarks.ShopCounter:FindFirstChild("OpenShop")
+		check("shop stand has a button", prompt ~= nil and prompt:IsA("ProximityPrompt"), "")
+		local deck = landmarks.TowerTop
+		tp(deck.Position.X, deck.Position.Y + 5, deck.Position.Z)
+		task.wait(1)
+		check("can stand on the lookout", getRoot().Position.Y > deck.Position.Y + 1, getRoot().Position.Y)
+	end
 	tp(0, 5, 150) -- у лобі, не на доріжці й не рухаємось
 	task.wait(0.5)
 	check("chat available", say("/admin"), "")

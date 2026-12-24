@@ -325,6 +325,149 @@ billboard(
 	Vector2.new(70, 16)
 )
 
+-- Цікаві місця в лобі: арка в бік траси, крамничка, батути й оглядова вежа.
+-- Стоять осторонь від появи гравця, доріжок і майданчиків світів, щоб нікому не заважати.
+do
+	local landmarks = Instance.new("Folder")
+	landmarks.Name = "Landmarks"
+	landmarks.Parent = map
+	local PLASTIC = Enum.Material.SmoothPlastic
+	local WHITE = Color3.fromRGB(245, 245, 250)
+	local RED = Color3.fromRGB(230, 70, 70)
+	local WOOD = Color3.fromRGB(176, 124, 78)
+
+	-- Арка: показує, у який бік траса. Іти крізь неї не треба, на старт переносить сам забіг.
+	local archZ = HALF_LOBBY - 14
+	for _, side in { -1, 1 } do
+		for i = 0, 3 do
+			part({
+				Name = "ArchPillar",
+				Size = Vector3.new(5, 5, 5),
+				CFrame = CFrame.new(side * 26, 2.5 + i * 5, archZ),
+				Color = if i % 2 == 0 then RED else WHITE,
+				Material = PLASTIC,
+			}, landmarks)
+		end
+	end
+	for i = 0, 11 do -- картата перекладина, як фінішний прапор
+		for row = 0, 1 do
+			part({
+				Name = "ArchBeam",
+				Size = Vector3.new(4.75, 3, 4),
+				CFrame = CFrame.new((i - 5.5) * 4.75, 21.5 + row * 3, archZ),
+				Color = if (i + row) % 2 == 0 then Color3.fromRGB(35, 35, 42) else WHITE,
+				Material = PLASTIC,
+			}, landmarks)
+		end
+	end
+	billboard("🏁 RACE TRACK\nThe race starts by itself", Vector3.new(0, 14, archZ), Vector2.new(38, 9))
+
+	-- Крамничка: біля прилавка з'являється кнопка, яка відкриває магазин (її робить Shop)
+	local shopCF = CFrame.lookAt(Vector3.new(100, 0, 100), Vector3.zero)
+	local function shopPart(name, size, offset, color, material)
+		return part({ Name = name, Size = size, CFrame = shopCF * offset, Color = color, Material = material or PLASTIC }, landmarks)
+	end
+	shopPart("ShopCounter", Vector3.new(20, 3.6, 3), CFrame.new(0, 1.8, -4), WOOD, Enum.Material.WoodPlanks)
+	shopPart("ShopWall", Vector3.new(20, 11, 0.8), CFrame.new(0, 5.5, 5), Color3.fromRGB(90, 150, 220))
+	for _, side in { -1, 1 } do
+		shopPart("ShopPost", Vector3.new(0.8, 10, 0.8), CFrame.new(side * 9.6, 5, -5), WHITE)
+	end
+	for i = 0, 9 do -- смугастий дашок
+		shopPart(
+			"ShopAwning",
+			Vector3.new(2.2, 0.5, 13),
+			CFrame.new((i - 4.5) * 2.2, 11, -0.8) * CFrame.Angles(math.rad(-10), 0, 0),
+			if i % 2 == 0 then RED else WHITE
+		)
+	end
+	for i = 1, math.min(5, #Config.PETS) do -- на прилавку кульки в кольорах улюбленців
+		local ball = shopPart("ShopBall", Vector3.new(2, 2, 2), CFrame.new((i - 3) * 3.6, 4.6, -4), Config.PETS[i].color)
+		ball.Shape = Enum.PartType.Ball
+	end
+	billboard("🛒 Shop", Vector3.new(100, 18, 100), Vector2.new(22, 7))
+
+	-- Батути: підкидає клієнт (Trampoline), бо персонажа рухає пристрій самого гравця
+	local trampolines = Instance.new("Folder")
+	trampolines.Name = "Trampolines"
+	trampolines.Parent = landmarks
+	for _, spot in {
+		{ 95, 0, Color3.fromRGB(255, 120, 190) },
+		{ 122, -17, Color3.fromRGB(90, 200, 255) },
+		{ 122, 17, Color3.fromRGB(255, 210, 70) },
+	} do
+		part({
+			Name = "TrampolineRim",
+			Shape = Enum.PartType.Cylinder,
+			Size = Vector3.new(1, 19, 19),
+			CFrame = CFrame.new(spot[1], 0.5, spot[2]) * UPRIGHT,
+			Color = WHITE,
+			Material = PLASTIC,
+		}, landmarks)
+		part({
+			Name = "Trampoline",
+			Shape = Enum.PartType.Cylinder,
+			Size = Vector3.new(1.3, 16, 16),
+			CFrame = CFrame.new(spot[1], 0.65, spot[2]) * UPRIGHT,
+			Color = spot[3],
+			Material = Enum.Material.Neon,
+		}, trampolines)
+	end
+	billboard("🤸 Jump!", Vector3.new(113, 24, 0), Vector2.new(20, 6))
+
+	-- Оглядова вежа: сходинки кольорів веселки ведуть на майданчик, звідки видно трасу
+	local towerX, towerZ, top = 80, 165, 14
+	local RAINBOW = {
+		Color3.fromRGB(235, 80, 80),
+		Color3.fromRGB(245, 150, 60),
+		Color3.fromRGB(250, 215, 80),
+		Color3.fromRGB(100, 200, 100),
+		Color3.fromRGB(90, 170, 240),
+		Color3.fromRGB(150, 110, 230),
+	}
+	for i = 1, 9 do
+		local h = i * top / 10
+		part({
+			Name = "TowerStep",
+			Size = Vector3.new(3, h, 10),
+			CFrame = CFrame.new(towerX + 8 + (9 - i) * 3 + 1.5, h / 2, towerZ),
+			Color = RAINBOW[(i - 1) % #RAINBOW + 1],
+			Material = PLASTIC,
+		}, landmarks)
+	end
+	part({
+		Name = "TowerTop",
+		Size = Vector3.new(16, 1, 16),
+		CFrame = CFrame.new(towerX, top - 0.5, towerZ),
+		Color = WOOD,
+		Material = Enum.Material.WoodPlanks,
+	}, landmarks)
+	for _, sx in { -1, 1 } do
+		for _, sz in { -1, 1 } do
+			part({
+				Name = "TowerLeg",
+				Size = Vector3.new(1.4, top - 1, 1.4),
+				CFrame = CFrame.new(towerX + sx * 7, (top - 1) / 2, towerZ + sz * 7),
+				Color = Color3.fromRGB(120, 84, 54),
+				Material = Enum.Material.Wood,
+			}, landmarks)
+		end
+	end
+	for _, rail in { -- поруччя з трьох боків, четвертий для сходинок
+		{ Vector3.new(0.6, 3, 16), Vector3.new(-7.7, 1.5, 0) },
+		{ Vector3.new(16, 3, 0.6), Vector3.new(0, 1.5, 7.7) },
+		{ Vector3.new(16, 3, 0.6), Vector3.new(0, 1.5, -7.7) },
+	} do
+		part({
+			Name = "TowerRail",
+			Size = rail[1],
+			CFrame = CFrame.new(Vector3.new(towerX, top, towerZ) + rail[2]),
+			Color = WHITE,
+			Material = PLASTIC,
+		}, landmarks)
+	end
+	billboard("👀 Lookout: watch the race", Vector3.new(towerX, top + 12, towerZ), Vector2.new(30, 5))
+end
+
 -- Земля і дорога (сегментами, бо Part не може бути довшим за 2048 студ)
 local groundParts, roadParts = {}, {} -- їх перефарбовує тема траси
 local trackStart = START_Z - 100
