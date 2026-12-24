@@ -1246,6 +1246,7 @@ local function saveData(p)
 			questProgress = { s.quests[1].progress, s.quests[2].progress, s.quests[3].progress },
 			questDone = { s.quests[1].done, s.quests[2].done, s.quests[3].done },
 			stickers = listOf(s.stickers),
+			bestTime = s.bestTime,
 		})
 		if topStore then
 			topStore:SetAsync(tostring(p.UserId), s.totalCups.Value)
@@ -1556,6 +1557,9 @@ shopRemote.OnServerInvoke = function(p, action, id)
 		end
 		s.rebirths.Value += 1
 		s.speed.Value = 0
+		-- Швидкість почалася з нуля, тож старий рекорд був би недосяжним: привид теж починає спочатку
+		s.bestTime = 0
+		p:SetAttribute("BestTime", 0)
 		refreshMult(p)
 		sfxEvent:FireClient(p, "chime")
 		award(p, { "rebirth" })
@@ -1594,6 +1598,7 @@ local function onPlayerAdded(p)
 	local owned, pets, worlds, stickers = {}, {}, {}, {}
 	local equipped, petEquipped = "", ""
 	local dailyDay, dailyStreak = 0, 0
+	local bestTime = 0 -- найшвидша втеча в секундах, 0 — ще не втікав
 	local data, loaded = loadData(p)
 	if type(data) == "table" then
 		rebirths.Value = tonumber(data.rebirths) or 0
@@ -1629,6 +1634,7 @@ local function onPlayerAdded(p)
 		if type(data.equipped) == "string" and owned[data.equipped] then
 			equipped = data.equipped
 		end
+		bestTime = math.max(0, tonumber(data.bestTime) or 0)
 		if type(data.stickers) == "table" then
 			for _, id in data.stickers do
 				if stickerIndex[id] then
@@ -1663,6 +1669,7 @@ local function onPlayerAdded(p)
 		petEquipped = petEquipped,
 		worlds = worlds,
 		stickers = stickers,
+		bestTime = bestTime,
 		dailyDay = dailyDay,
 		dailyStreak = dailyStreak,
 		canSave = loaded,
@@ -1675,6 +1682,7 @@ local function onPlayerAdded(p)
 	initQuests(s, data)
 	stats[p] = s
 	pushStickers(p, s)
+	p:SetAttribute("BestTime", bestTime) -- клієнт малює привида з цим часом (Ghost)
 	p:SetAttribute("TutorialStep", if tutorialDone then 0 else 1)
 	totalCups.Parent = p
 	rebirths.Parent = p
@@ -2654,7 +2662,25 @@ local function catchPlayer(p, hum, root)
 	end)
 end
 
-local function finishPlayer(p)
+-- Рекорд часу: наступного забігу поруч побіжить привид із цим часом
+local function recordTime(p, elapsed)
+	local s = stats[p]
+	if not s or p:GetAttribute("AdminFly") then
+		return -- політ адміна рекордом не рахується
+	end
+	local seconds = math.max(0.1, math.floor(elapsed * 10 + 0.5) / 10)
+	if s.bestTime > 0 and seconds >= s.bestTime then
+		return
+	end
+	local note = if s.bestTime > 0
+		then ("⭐ New record: %.1f s!"):format(seconds)
+		else ("⭐ Your time: %.1f s. Beat it next time!"):format(seconds)
+	s.bestTime = seconds
+	p:SetAttribute("BestTime", seconds)
+	notifyEvent:FireClient(p, note, Color3.fromRGB(150, 225, 255))
+end
+
+local function finishPlayer(p, elapsed)
 	participants[p] = "finished"
 	dropShield(p)
 	-- Кубки за втечу від торнадо: що сильніше торнадо, то більше кубків. У золотому забігу вдвічі більше.
@@ -2688,6 +2714,7 @@ local function finishPlayer(p)
 		note,
 		Color3.fromRGB(255, 215, 60)
 	)
+	recordTime(p, elapsed)
 	tutorialRaced(p)
 	questAdd(p, "win", 1)
 	questAdd(p, "meters", Config.TRACK_LENGTH)
@@ -2816,7 +2843,7 @@ local function runRound()
 					participants[p] = "dead"
 					dropShield(p)
 				elseif root.Position.Z >= FINISH_Z then
-					finishPlayer(p)
+					finishPlayer(p, elapsed)
 				elseif root.Position.Z < tz + Config.TORNADO_RADIUS then
 					catchPlayer(p, hum, root)
 				else

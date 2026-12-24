@@ -87,6 +87,8 @@ Language.UKRAINIAN = {
 	{ "⚡ Lightning! You are slowed down", "⚡ Блискавка! Ти сповільнений" },
 	{ "☄️ A rock hit you!", "☄️ Тебе зачепило каменем!" },
 	{ "🌪️ A little twister spun you around!", "🌪️ Малий смерч закрутив тебе!" },
+	{ "⭐ New record: {1} s!", "⭐ Новий рекорд: {1} с!" },
+	{ "⭐ Your time: {1} s. Beat it next time!", "⭐ Твій час: {1} с. Наступного разу побий його!" },
 	{ "🏆 +1 cup on the track!", "🏆 +1 кубок на трасі!" },
 	{ "💨 The tornado is close! Speed burst!", "💨 Торнадо зовсім близько! Ривок!" },
 	{ "The tornado caught you! +{1} ⚡ for {2} m", "Торнадо наздогнав! +{1} ⚡ за {2} м" },

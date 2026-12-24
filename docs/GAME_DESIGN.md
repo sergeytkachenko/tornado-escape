@@ -63,6 +63,13 @@ When fewer than 4 players run, the race is filled up to 4 with bot runners: simp
 - The tornado tosses a bot it catches, like the trees and houses.
 - Bots take places at the finish, so a player who beats them sees a place and a medal. The extra cups for first place still need at least two players.
 
+### Ghost of your best run
+
+After the first escape a see-through light blue figure runs next to the player in every race, exactly as fast as their fastest escape on average. The sign above it shows that time. Only the player sees their own ghost.
+
+- It runs through barriers and takes nothing. Beating it gives a "New record" message and a faster ghost next time, but no cups: a growing child beats it often, so cups would add up too fast.
+- A rebirth clears the record, because speed starts from zero.
+
 ### Tornado
 
 | | Formula | Level 1 | Level 5 |

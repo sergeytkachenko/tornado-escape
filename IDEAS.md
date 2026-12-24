@@ -12,7 +12,6 @@ Write here. The higher up, the sooner it gets done.
 
 The factory does not publish these by itself. It can prepare a pull request, and the owner merges it.
 
-- [ ] Ghost of your best run: a see-through figure runs at the pace of your best escape; passing it is a new record. Overlaps with the bots: one bot could later run at your best pace. Needs a save field
 - [ ] Something to save cups for after the Unicorn, as a trophy plaza: statues in the lobby for 300, 600 and 1200 cups. Only reaches players who are already at the end of the shop
 - [ ] Tornado hats: the tornado wears sunglasses at level 3, a pirate hat at level 5, a crown at level 10, and escaping it unlocks the same hat for the player. Makes the tornado a funny rival, not a scary one. All looks, so someone has to see it
 - [ ] Team boost and lobby piñata: runners close together get a small speed boost, and when two or more escape, a piñata in the lobby gives speed to everyone. Needs two players on a server, so it waits until the game has them
@@ -63,6 +62,7 @@ Ideas from the 2026-12-24 brainstorm (Claude and Gemini) that we do not plan, wi
 
 Here the factory records what is already in the game, with the date.
 
+- [x] 2026-12-24: ghost of your best run: a see-through ⭐ figure runs as fast as your fastest escape; a faster escape is a new record
 - [x] 2026-12-24: sticker album: 20 stickers earned by playing, 5 cups for a full row of four
 - [x] 2026-12-24: (from the phone audit) sound button away from the joystick, a big rhythm button for the thumb, bigger shop buttons, long shop descriptions on two lines
 - [x] 2026-12-24: (asked by the owner) on a phone nothing covers the middle of the screen during a race: race info next to the Roblox icons, buttons hidden, quest list closes by itself
