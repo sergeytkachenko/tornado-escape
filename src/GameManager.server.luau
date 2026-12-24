@@ -6,6 +6,7 @@ local Lighting = game:GetService("Lighting")
 local DataStoreService = game:GetService("DataStoreService")
 local Debris = game:GetService("Debris")
 local HttpService = game:GetService("HttpService")
+local AnalyticsService = game:GetService("AnalyticsService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local Hats = require(ReplicatedStorage:WaitForChild("Hats"))
@@ -1088,6 +1089,28 @@ local function stickerRowFull(s, row)
 	return true
 end
 
+-- Повідомляє статистиці Roblox, що гравець уперше дійшов до кроку. Лише в опублікованій грі: зі Studio події не йдуть.
+local function logStep(p, id)
+	if RunService:IsStudio() then
+		return
+	end
+	for _, funnel in Config.FUNNELS do
+		for number, step in funnel.steps do
+			if step[1] == id then
+				-- Збій статистики не має зачепити гру
+				pcall(function()
+					if funnel.name == "Onboarding" then
+						AnalyticsService:LogOnboardingFunnelStepEvent(p, number, step[2])
+					else
+						-- Номер сесії — сам гравець: лінійка в нього одна на все життя
+						AnalyticsService:LogFunnelStepEvent(p, funnel.name, tostring(p.UserId), number, step[2])
+					end
+				end)
+			end
+		end
+	end
+end
+
 -- Дає наліпки зі списку, яких гравець ще не має. Невідомі id (наприклад, подія без наліпки) пропускає.
 local function award(p, ids)
 	local s = stats[p]
@@ -1100,6 +1123,7 @@ local function award(p, ids)
 		if index and not s.stickers[id] then
 			s.stickers[id] = true
 			table.insert(fresh, Config.STICKERS[index])
+			logStep(p, id)
 			if stickerRowFull(s, (index - 1) // Config.STICKERS_PER_ROW) then
 				fullRows += 1
 			end
@@ -1931,6 +1955,9 @@ local function onPlayerAdded(p)
 		s.gifts = math.clamp(tonumber(data.gifts) or 0, 0, #Config.GIFTS)
 	end
 	stats[p] = s
+	if loaded and type(data) ~= "table" then
+		logStep(p, "join") -- збережених даних ще немає, отже, це перший вхід у гру
+	end
 	nextGift(p, s)
 	refreshPlaza()
 	pushStickers(p, s)
