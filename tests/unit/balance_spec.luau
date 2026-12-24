@@ -180,6 +180,7 @@ between("BOOST_FACTOR", Config.BOOST_FACTOR, 1.1, 2.2)
 between("BOOST_TIME", Config.BOOST_TIME, 1, 6)
 between("TRACK_CUPS", Config.TRACK_CUPS, 0, 6)
 between("PLACE_BONUS", Config.PLACE_BONUS, 0, 1)
+between("FRIEND_CUPS", Config.FRIEND_CUPS, 0, 3)
 
 -- Боти-бігуни ------------------------------------------------------------
 between("BOT_FILL_TO", Config.BOT_FILL_TO, 0, 6)

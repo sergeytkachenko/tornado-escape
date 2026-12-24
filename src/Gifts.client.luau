@@ -2,6 +2,7 @@
 -- Щоденну нагороду дає сервер сам, коли гравець заходить. Подарунок за гру відкриває кнопка, а час перевіряє сервер.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local SocialService = game:GetService("SocialService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local Ui = require(ReplicatedStorage:WaitForChild("Ui"))
@@ -47,6 +48,40 @@ local function heading(text, y, size, color)
 	}, size)
 end
 heading("🎁 Gifts", 8, 22, WHITE)
+
+-- Запросити друга: вікно запрошення показує сам Roblox. Кому Roblox запрошувати не дозволяє, той кнопки не бачить.
+local inviteButton = makeText("TextButton", panel, {
+	Name = "Invite",
+	AnchorPoint = Vector2.new(1, 0),
+	Position = UDim2.new(1, -56, 0, 4),
+	Size = UDim2.fromOffset(206, 40),
+	BackgroundTransparency = 0,
+	Visible = false,
+}, 15, 10)
+make("UIPadding", inviteButton, { PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8) })
+local canInvite = false
+local function refreshInvite()
+	local friend = player:GetAttribute("FriendHere") == true
+	inviteButton.Visible = canInvite or friend
+	inviteButton.BackgroundColor3 = if friend then GREEN else Color3.fromRGB(40, 120, 220)
+	inviteButton.Text = (if friend then "🤝 A friend is here: +%d 🏆" else "🤝 Play with a friend: +%d 🏆"):format(Config.FRIEND_CUPS)
+end
+player:GetAttributeChangedSignal("FriendHere"):Connect(refreshInvite)
+refreshInvite()
+task.spawn(function()
+	local ok, can = pcall(function()
+		return SocialService:CanSendGameInviteAsync(player)
+	end)
+	canInvite = ok and can == true
+	refreshInvite()
+end)
+inviteButton.Activated:Connect(function()
+	if canInvite then
+		pcall(function()
+			SocialService:PromptGameInvite(player)
+		end)
+	end
+end)
 heading("Come every day: a bigger gift each time", 46, 16, GOLD)
 heading("Play and open gifts", 166, 16, GOLD)
 
