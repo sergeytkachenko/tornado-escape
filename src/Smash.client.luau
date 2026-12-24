@@ -2,6 +2,7 @@
 -- З каменем Сили перешкоду б'є вогняний кулак, і вона летить за обрій, а гравець біжить далі.
 -- Удар помічає й одразу малює клієнт самого гравця, щоб не було затримки. Сервер перевіряє його,
 -- рахує заряди (атрибут GemLeft) і щит (атрибут Shield) та показує удар іншим гравцям.
+-- Легкі речі (атрибут Light) просто розсипаються на шматки: з ніг не збивають і заряд не забирають.
 -- Уламки рухає формула, а не фізика Roblox: вони нікого не штовхають і не гальмують телефон.
 local CollectionService = game:GetService("CollectionService")
 local Debris = game:GetService("Debris")
@@ -378,7 +379,9 @@ local function playHit(main, hitter, strong)
 	local originals = main:GetChildren()
 	table.insert(originals, main)
 	for _, piece in originals do
-		if piece:IsA("BasePart") then
+		if piece.Name == "Hull" then
+			piece.CanCollide = false -- невидима коробка: летять лише шматки в ній
+		elseif piece:IsA("BasePart") then
 			local copy = newPart(piece.Size, piece.Color, piece.Material)
 			copy.Transparency = if piece.Transparency < 1 then piece.Transparency else 0
 			table.insert(pieces, { part = copy, offset = CFrame.new(-pos) * piece.CFrame })
@@ -404,6 +407,32 @@ local function playHit(main, hitter, strong)
 	local mine = hitter == player
 
 	anchor.CFrame = CFrame.new(pos)
+	if main:GetAttribute("Light") then
+		-- Легкі речі розлітаються на шматки, кожен у свій бік
+		for _, piece in pieces do
+			local at = pos + piece.offset.Position
+			piece.offset = piece.offset.Rotation
+			throw(
+				{ piece },
+				at,
+				dir * (speed * 0.8 + rng:NextNumber(12, 48)) + Vector3.new(rng:NextNumber(-26, 26), rng:NextNumber(24, 62), rng:NextNumber(-8, 8)),
+				randomSpin(13),
+				math.min(piece.part.Size.Y, piece.part.Size.Z) / 2,
+				rng:NextNumber(1.5, 2.2),
+				100
+			)
+		end
+		ring(pos, WHITE, 24, drift)
+		dust:Emit(8)
+		shine:Emit(10)
+		if mine then
+			thud.PlaybackSpeed = rng:NextNumber(1.5, 1.9)
+			thud.TimePosition = 0
+			thud:Play()
+			shake = math.max(shake, 0.2)
+		end
+		return
+	end
 	if mine then
 		thud.PlaybackSpeed = if strong then 0.8 else 1.25
 		thud.TimePosition = 0
@@ -566,12 +595,13 @@ RunService.PreSimulation:Connect(function(dt)
 			and gap.X * going.X + gap.Z * going.Z > 0
 			and crosses(item, from, to)
 		then
-			local strong = (player:GetAttribute("GemLeft") or 0) > 0
+			local light = item:GetAttribute("Light") == true -- легке не збиває з ніг і не забирає заряд
+			local strong = not light and (player:GetAttribute("GemLeft") or 0) > 0
 			local shield = player:GetAttribute("Shield") == true
 			local dir = going.Unit
 			smashEvent:FireServer(item)
 			playHit(item, player, strong)
-			if not strong and not shield and not hum.PlatformStand and os.clock() > safeUntil then
+			if not light and not strong and not shield and not hum.PlatformStand and os.clock() > safeUntil then
 				startTumble(hum, root, dir, speed)
 			end
 			return
@@ -618,6 +648,17 @@ local function updateGems(now)
 	end
 end
 
+-- Камінь, що стоїть на трасі, крутиться, щоб його помітили
+local function spinPickups(now)
+	for _, item in CollectionService:GetTagged("GemPickup") do
+		if item:IsA("BasePart") and item.Parent then
+			local up = Vector3.new(0, math.sin(now * 2.5) * 0.7, 0)
+			local base = Vector3.new(item.Position.X, 5, item.Position.Z)
+			item.CFrame = CFrame.new(base + up) * CFrame.Angles(0, now * 2.2, 0) * CFrame.Angles(math.rad(45), 0, math.rad(35))
+		end
+	end
+end
+
 Players.PlayerRemoving:Connect(function(p)
 	for _, stone in gems[p] or {} do
 		stone:Destroy()
@@ -629,6 +670,7 @@ RunService:BindToRenderStep("SmashFX", Enum.RenderPriority.Camera.Value + 3, fun
 	updateBits(dt)
 	updateFollowers(dt)
 	updateGems(os.clock())
+	spinPickups(os.clock())
 	if shake > 0.02 then
 		shake *= math.exp(-dt * 7)
 		local camera = workspace.CurrentCamera

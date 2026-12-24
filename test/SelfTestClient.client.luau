@@ -642,12 +642,37 @@ local function main()
 		-- Камінь Сили й перекид: біжимо в перешкоди, поки заряди не скінчаться, і ще в одну
 		if event == "none" then
 			local CollectionService = game:GetService("CollectionService")
-			check(label .. " gem charges", player:GetAttribute("GemLeft") == Config.GEM_CHARGES, player:GetAttribute("GemLeft"))
+			check(label .. " no gem at the start", player:GetAttribute("GemLeft") == 0, player:GetAttribute("GemLeft"))
+			check(label .. " gems on track", d("GemPickup") == #Config.GEM_SPOTS + 2, d("GemPickup"))
+			local gemZ = Config.START_Z + Config.GEM_SPOTS[1]
+			-- Легка річ розсипається, але з ніг не збиває
+			local toy
+			for _, item in CollectionService:GetTagged("Obstacle") do
+				if item:GetAttribute("Light") and item.CanCollide and (not toy or item.Position.Z < toy.Position.Z) then
+					toy = item
+				end
+			end
+			check(label .. " light things on track", toy ~= nil, "")
+			if toy then
+				local at, hum = toy.Position, getChar():WaitForChild("Humanoid")
+				tp(at.X, 4, at.Z - 14)
+				hum:MoveTo(Vector3.new(at.X, 3, at.Z + 20))
+				check(label .. " light thing smashed", waitFor(function()
+					return not toy.CanCollide
+				end, 4), toy.CanCollide)
+				task.wait(0.2)
+				check(label .. " light thing does not knock down", not hum.PlatformStand, "")
+			end
+			tp(0, 4, gemZ - 12)
+			getChar():WaitForChild("Humanoid"):MoveTo(Vector3.new(0, 3, gemZ + 12))
+			check(label .. " gem taken", waitFor(function()
+				return player:GetAttribute("GemLeft") == Config.GEM_CHARGES
+			end, 4), player:GetAttribute("GemLeft"))
 			for i = 1, Config.GEM_CHARGES + 1 do
 				local fromZ, target = getRoot().Position.Z + 40, nil
 				for _, item in CollectionService:GetTagged("Obstacle") do
 					local z = item.Position.Z
-					if item.CanCollide and z > fromZ and (not target or z < target.Position.Z) then
+					if item.CanCollide and not item:GetAttribute("Light") and z > fromZ and (not target or z < target.Position.Z) then
 						target = item
 					end
 				end

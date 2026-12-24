@@ -128,6 +128,14 @@ if map then
 	check("хмари на небі", workspace.Terrain:FindFirstChildOfClass("Clouds") ~= nil)
 	local obstacles = game:GetService("CollectionService"):GetTagged("Obstacle")
 	check("перешкоди на трасі мають мітку для ударів", #obstacles >= 20, #obstacles)
+	local light, empty = 0, 0
+	for _, item in obstacles do
+		if item:GetAttribute("Light") then
+			light += 1
+			empty += if #item:GetChildren() < 3 then 1 else 0
+		end
+	end
+	check("легкі речі на трасі стоять і мають шматки", light >= 40 and empty == 0, ("%d, порожніх %d"):format(light, empty))
 	check("карта не порожня", #map:GetDescendants() > 200, #map:GetDescendants())
 end
 

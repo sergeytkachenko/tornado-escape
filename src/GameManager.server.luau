@@ -776,6 +776,83 @@ local function makeObstacle(themeId, x, z, rng, parent)
 	}
 end
 
+-- Легкі речі, у які весело врізатися. Невидима коробка Hull ловить удар, а шматки в ній розлітаються кожен окремо.
+local makeLight
+do
+	local BALL, TUBE = Enum.PartType.Ball, Enum.PartType.Cylinder
+	local rgb = Color3.fromRGB
+
+	local function box(w, h, d, color, x, y, z)
+		return { Size = Vector3.new(w, h, d), Color = color, at = CFrame.new(x, y, z) }
+	end
+	local function ball(size, color, x, y, z)
+		return { Size = Vector3.new(size, size, size), Color = color, Shape = BALL, at = CFrame.new(x, y, z) }
+	end
+	local function tube(h, d, color, x, y, z)
+		return { Size = Vector3.new(h, d, d), Color = color, Shape = TUBE, at = CFrame.new(x, y, z) * UPRIGHT }
+	end
+
+	local card, card2, straw = rgb(224, 176, 116), rgb(206, 154, 94), rgb(240, 204, 96)
+	local melon, melon2, snow = rgb(72, 170, 72), rgb(46, 130, 62), rgb(250, 252, 255)
+	local red, blue, yellow = rgb(240, 72, 72), rgb(64, 140, 240), rgb(255, 210, 60)
+	local cone, clay, cactus = rgb(255, 122, 40), rgb(214, 112, 66), rgb(70, 160, 84)
+	local barrel, steel, white = rgb(176, 104, 58), rgb(120, 136, 156), rgb(250, 250, 250)
+
+	local KINDS = {
+		boxes = { hull = Vector3.new(8.4, 7.8, 2.8), box(2.6, 2.6, 2.6, card, -2.8, 1.3, 0), box(2.6, 2.6, 2.6, card2, 0, 1.3, 0), box(2.6, 2.6, 2.6, card, 2.8, 1.3, 0), box(2.6, 2.6, 2.6, card2, -1.4, 3.9, 0), box(2.6, 2.6, 2.6, card, 1.4, 3.9, 0), box(2.6, 2.6, 2.6, yellow, 0, 6.5, 0) },
+		pins = { hull = Vector3.new(7, 4, 5), tube(4, 1.3, white, 0, 2, -1.8), tube(4, 1.3, red, -1.5, 2, 0), tube(4, 1.3, white, 1.5, 2, 0), tube(4, 1.3, white, -2.8, 2, 1.8), tube(4, 1.3, red, 0, 2, 1.8), tube(4, 1.3, white, 2.8, 2, 1.8) },
+		melons = { hull = Vector3.new(6.4, 5, 6), ball(3, melon, -1.6, 1.5, -1.4), ball(3, melon2, 1.6, 1.5, -1.4), ball(3, melon2, -1.6, 1.5, 1.6), ball(3, melon, 1.6, 1.5, 1.6), ball(3, melon, 0, 3.9, 0) },
+		hay = { hull = Vector3.new(8, 7, 4), box(3.8, 3.4, 4, straw, -2, 1.7, 0), box(3.8, 3.4, 4, straw, 2, 1.7, 0), box(3.8, 3.4, 4, yellow, 0, 5.1, 0) },
+		barrels = { hull = Vector3.new(7, 8, 4), tube(4, 3.2, barrel, -1.8, 2, 0), tube(4, 3.2, barrel, 1.8, 2, 0), tube(4, 3.2, red, 0, 6, 0) },
+		pots = { hull = Vector3.new(7.6, 3.4, 3), tube(3, 2.2, clay, -2.7, 1.5, 0), ball(2.8, clay, 0, 1.4, 0.3), tube(3, 2.2, blue, 2.7, 1.5, 0) },
+		cactus = { hull = Vector3.new(6, 8, 2.4), tube(8, 2.2, cactus, 0, 4, 0), box(2, 1.4, 1.4, cactus, -1.9, 3.4, 0), tube(3, 1.4, cactus, -2.6, 4.8, 0), box(2, 1.4, 1.4, cactus, 1.9, 4.6, 0), ball(1.6, rgb(255, 122, 196), 0, 8.3, 0) },
+		snowman = { hull = Vector3.new(5, 10, 5), ball(5, snow, 0, 2.3, 0), ball(3.8, snow, 0, 5.8, 0), ball(2.8, snow, 0, 8.5, 0), box(0.5, 0.5, 1.6, cone, 0, 8.5, -1.9), tube(1.8, 2.2, rgb(50, 56, 78), 0, 10.4, 0) },
+		presents = { hull = Vector3.new(7.4, 6, 3.4), box(3.4, 3.4, 3.4, red, -1.9, 1.7, 0), box(3.4, 3, 3.4, blue, 1.9, 1.5, 0), box(2.6, 2.6, 2.6, yellow, 0, 4.7, 0) },
+		cones = { hull = Vector3.new(9.4, 3.6, 2.4), box(2.2, 0.5, 2.2, cone, -3.4, 0.25, 0), tube(3, 1.2, cone, -3.4, 2, 0), box(2.2, 0.5, 2.2, cone, 0, 0.25, 0), tube(3, 1.2, white, 0, 2, 0), box(2.2, 0.5, 2.2, cone, 3.4, 0.25, 0), tube(3, 1.2, cone, 3.4, 2, 0) },
+		bins = { hull = Vector3.new(6.6, 5, 3), tube(4.4, 2.8, steel, -1.7, 2.2, 0), tube(4.4, 2.8, melon2, 1.7, 2.2, 0), tube(0.6, 3.1, white, 1.7, 4.7, 0) },
+	}
+	local BY_THEME = {
+		meadow = { "hay", "melons", "boxes", "pins" },
+		desert = { "barrels", "pots", "cactus", "boxes" },
+		winter = { "snowman", "presents", "boxes", "pins" },
+		city = { "cones", "bins", "boxes", "barrels" },
+	}
+
+	function makeLight(themeId, x, z, rng, parent)
+		local names = BY_THEME[themeId] or BY_THEME.meadow
+		local kind = KINDS[names[rng:NextInteger(1, #names)]]
+		local base = CFrame.new(x, 0, z) * CFrame.Angles(0, rng:NextNumber(-0.4, 0.4), 0)
+		local hull = part({
+			Name = "Hull",
+			Size = kind.hull,
+			CFrame = base * CFrame.new(0, kind.hull.Y / 2, 0),
+			Transparency = 1,
+			CastShadow = false,
+			CanQuery = false,
+		}, parent)
+		local parts = { hull }
+		for _, look in ipairs(kind) do
+			table.insert(
+				parts,
+				part({
+					Name = "LightPiece",
+					Shape = look.Shape or Enum.PartType.Block,
+					Size = look.Size,
+					Color = look.Color,
+					CFrame = base * look.at,
+					Material = Enum.Material.SmoothPlastic,
+					CanCollide = false,
+					CanTouch = false,
+					CanQuery = false,
+				}, hull)
+			)
+		end
+		hull:SetAttribute("Light", true)
+		hull:AddTag("Obstacle")
+		return parts, kind.hull.Y
+	end
+end
+
 local function buildScenery(themeId)
 	if sceneryFolder then
 		sceneryFolder:Destroy()
@@ -895,6 +972,24 @@ local function buildScenery(themeId)
 		z += Config.JUMP_BAR_STEP
 	end
 
+	-- Легкі речі: то одна, то дві поруч
+	z = START_Z + 90
+	local pair = false
+	while z < FINISH_Z - 60 do
+		local firstX = rng:NextNumber(-W / 2 + 8, W / 2 - 8)
+		for i = 1, if pair then 2 else 1 do
+			-- Друга стоїть на іншій половині дороги, щоб вони не злиплись
+			local lx = if i == 1 then firstX elseif firstX > 0 then firstX - W / 2 else firstX + W / 2
+			lx = math.clamp(lx, -W / 2 + 8, W / 2 - 8)
+			local lz = z + rng:NextNumber(-14, 14)
+			local parts, height = makeLight(themeId, lx, lz, rng, sceneryFolder)
+			table.insert(destructibles, { z = lz, parts = parts, light = true })
+			table.insert(roadObstacles, { x = lx, z = lz, parts = parts, light = true, height = height })
+		end
+		pair = not pair
+		z += Config.LIGHT_STEP
+	end
+
 	table.sort(destructibles, function(a, b)
 		return a.z < b.z
 	end)
@@ -906,6 +1001,16 @@ local function destroyUpTo(zLimit)
 	while nextDestructible <= #destructibles and destructibles[nextDestructible].z < zLimit do
 		local item = destructibles[nextDestructible]
 		nextDestructible += 1
+		if item.light then
+			-- З легких речей у повітря летять лише два шматки: багато деталей у польоті гальмують телефон
+			local hull = item.parts[1]
+			for i = 2, 3 do
+				if item.parts[i] and hull.Parent and item.parts[i].Transparency < 1 then
+					item.parts[i].Parent = sceneryFolder
+				end
+			end
+			hull:Destroy()
+		end
 		for _, p in item.parts do
 			if p.Parent then
 				p.CanCollide = false
@@ -2698,12 +2803,13 @@ end
 -- Раунди
 ----------------------------------------------------------------------
 ----------------------------------------------------------------------
--- Бонуси на трасі: прискорювач (кожному гравцеві по разу), щит і кубок (дістаються першому)
+-- Бонуси на трасі: прискорювач і камінь Сили (кожному гравцеві по разу), щит і кубок (дістаються першому)
 ----------------------------------------------------------------------
 local PICKUP_LOOK = {
 	boost = { name = "BoostPad", icon = "⚡", color = Color3.fromRGB(90, 255, 130) },
 	shield = { name = "ShieldPickup", icon = "🛡️", color = Color3.fromRGB(90, 170, 255) },
 	cup = { name = "CupPickup", icon = "🏆", color = Color3.fromRGB(255, 205, 60) },
+	gem = { name = "GemPickup", icon = "💎", color = Color3.fromRGB(255, 59, 48) },
 }
 
 local function makePickup(kind, x, z)
@@ -2720,6 +2826,24 @@ local function makePickup(kind, x, z)
 	if kind == "boost" then
 		item.Size = Vector3.new(10, 0.3, 8)
 		item.CFrame = CFrame.new(x, 0.2, z)
+	elseif kind == "gem" then
+		item.Size = Vector3.new(4.5, 4.5, 4.5)
+		item.CFrame = CFrame.new(x, 5, z) * CFrame.Angles(math.rad(45), 0, math.rad(35))
+		-- Стовп світла, щоб камінь було видно здалеку
+		part({
+			Name = "GemBeam",
+			Shape = Enum.PartType.Cylinder,
+			Size = Vector3.new(46, 3.4, 3.4),
+			CFrame = CFrame.new(x, 23, z) * UPRIGHT,
+			Color = look.color,
+			Material = Enum.Material.Neon,
+			Transparency = 0.72,
+			CanCollide = false,
+			CanTouch = false,
+			CanQuery = false,
+			CastShadow = false,
+		}, item)
+		item:AddTag("GemPickup") -- клієнт (Smash) його крутить
 	else
 		item.Shape = Enum.PartType.Ball
 		item.Size = Vector3.new(4, 4, 4)
@@ -2753,6 +2877,15 @@ local function spawnPickups()
 			table.insert(list, makePickup("shield", lanes[other], z + 40))
 		end
 	end
+	for i, far in Config.GEM_SPOTS do
+		if i == 1 then
+			for _, x in lanes do
+				table.insert(list, makePickup("gem", x, START_Z + far))
+			end
+		else
+			table.insert(list, makePickup("gem", lanes[math.random(3)], START_Z + far))
+		end
+	end
 	for _ = 1, Config.TRACK_CUPS do
 		local side = if math.random() < 0.5 then -1 else 1
 		table.insert(list, makePickup("cup", side * 38, math.random(START_Z + 300, FINISH_Z - 200)))
@@ -2772,7 +2905,7 @@ local function collectPickups(list, p, root, fromZ)
 			and not item.used[p]
 			and item.z >= fromZ - 5
 			and item.z <= pos.Z + 5
-			and math.abs(pos.X - item.x) < 7
+			and math.abs(pos.X - item.x) < (if item.kind == "gem" then 15 else 7) -- повз камінь важко пробігти
 			-- Хто вже має щит, другого не бере: він лишається тим, хто біжить позаду
 			and not (item.kind == "shield" and shielded[p])
 		then
@@ -2780,6 +2913,14 @@ local function collectPickups(list, p, root, fromZ)
 				item.used[p] = true
 				giveBoost(p, Config.BOOST_FACTOR, Config.BOOST_TIME)
 				award(p, { "boost" })
+			elseif item.kind == "gem" then
+				-- Камінь лишається на місці: кожен бере свій
+				item.used[p] = true
+				if (p:GetAttribute("GemLeft") or 0) < Config.GEM_CHARGES then
+					p:SetAttribute("GemLeft", Config.GEM_CHARGES)
+					sfxEvent:FireClient(p, "chime")
+					notifyEvent:FireClient(p, "💎 Gem of Strength! Smash the crates!", Color3.fromRGB(255, 120, 90))
+				end
 			else
 				item.gone = true
 				item.part:Destroy()
@@ -2798,7 +2939,9 @@ local function collectPickups(list, p, root, fromZ)
 					award(p, { "trackcup" })
 				end
 			end
-			questAdd(p, "pickups", 1)
+			if item.kind ~= "gem" then -- камінь дістається всім, тож у завдання не рахується
+				questAdd(p, "pickups", 1)
+			end
 		end
 	end
 end
@@ -2873,7 +3016,7 @@ local function botHurdles(x)
 	local list = {}
 	for _, obstacle in roadObstacles do
 		if math.abs(obstacle.x - x) < 10.5 then -- половина машини, половина бота й те, як він хитається
-			table.insert(list, { z = obstacle.z, height = 10 })
+			table.insert(list, { z = obstacle.z, height = if obstacle.light then obstacle.height + 1 else 10 })
 		end
 	end
 	table.sort(list, function(a, b)
@@ -2990,13 +3133,9 @@ local function catchPlayer(p, hum, root)
 	end)
 end
 
-local giveGem
-
 -- Гравець збив перешкоду. Удар одразу малює його клієнт (Smash), а сервер перевіряє, чи гравець справді поруч,
 -- прибирає перешкоду для всіх і рахує заряди каменя та щит.
 do
-	local gemTold = setmetatable({}, { __mode = "k" }) -- [player] = true, коли про камінь у цій сесії вже сказали
-
 	smashEvent.OnServerEvent:Connect(function(p, main)
 		local root = getRoot(p)
 		local hum = getHumanoid(p)
@@ -3019,10 +3158,10 @@ do
 		end
 		item.smashed = true
 		local charges = p:GetAttribute("GemLeft") or 0
-		local strong = charges > 0
+		local strong = charges > 0 and not item.light
 		if strong then
 			p:SetAttribute("GemLeft", charges - 1)
-		else
+		elseif not item.light then
 			shieldSaves(p)
 		end
 		for _, piece in item.parts do
@@ -3035,21 +3174,6 @@ do
 			end
 		end)
 	end)
-
-	-- Заряди каменя на початку забігу. Працює через атрибут, щоб клієнти бачили камінці біля гравця.
-	function giveGem(p)
-		local s = stats[p]
-		local has = s ~= nil and (s.stickers.escape == true or s.bestTime > 0)
-		p:SetAttribute("GemLeft", if has then Config.GEM_CHARGES else 0)
-		if has and not gemTold[p] then
-			gemTold[p] = true
-			notifyEvent:FireClient(
-				p,
-				("💎 Gem of Strength: smash %d obstacles!"):format(Config.GEM_CHARGES),
-				Color3.fromRGB(255, 120, 90)
-			)
-		end
-	end
 end
 
 -- Рекорд часу: наступного забігу поруч побіжить привид із цим часом
@@ -3294,7 +3418,7 @@ local function runRound()
 	local half = math.floor(W / 2) - 8
 	for _, p in runners do
 		participants[p] = "running"
-		giveGem(p)
+		p:SetAttribute("GemLeft", 0)
 		teleport(p, Vector3.new(math.random(-half, half), 4, START_Z + math.random(2, 14)))
 		roundStartEvent:FireClient(p)
 	end

@@ -85,7 +85,7 @@ Language.UKRAINIAN = {
 	{ "🏆 TOP ON THIS SERVER", "🏆 НАЙКРАЩІ НА СЕРВЕРІ" },
 	{ "👑 ADMIN", "👑 АДМІН" },
 	{ "🛡️ Your shield saved you!", "🛡️ Щит врятував від удару!" },
-	{ "💎 Gem of Strength: smash {1} obstacles!", "💎 Камінь Сили: розбий {1} перешкоди!" },
+	{ "💎 Gem of Strength! Smash the crates!", "💎 Камінь Сили! Розбивай ящики!" },
 	{ "BOOM!", "БАБАХ!" },
 	{ "BONK!", "БОНЬ!" },
 	{ "⚡ Lightning! You are slowed down", "⚡ Блискавка! Ти сповільнений" },

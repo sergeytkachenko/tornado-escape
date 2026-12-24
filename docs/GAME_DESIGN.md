@@ -48,7 +48,7 @@ Press off the beat, step off the treadmill or miss several beats, and the combo 
 
 ## Race
 
-- The track is 4000 studs long and 90 wide. Every 150 studs there are two obstacles: smash them, jump over them or run around.
+- The track is 4000 studs long and 90 wide. Every 150 studs there are two heavy obstacles, and every 80 studs one or two light things: smash them, jump over them or run around.
 - The tornado appears 120 studs behind and speeds up over 10 seconds.
 - Whoever gets into the tornado is tossed and returns to the lobby. There they can train on a treadmill right away, while the others are still running.
 - Whoever was standing on a treadmill when the countdown ended skips the race.
@@ -58,13 +58,15 @@ Press off the beat, step off the treadmill or miss several beats, and the combo 
 
 Crates, rocks, ice blocks and cars on the road are not walls. A runner who hits one sends it flying, does a funny somersault with stars over the head and runs on after 0.6 seconds. For one more second the next obstacle does not knock them down. Jumping over works as before, and a shield saves from the fall.
 
+**Light things** are there for fun: cardboard boxes, bowling pins, hay, watermelons, barrels, pots, cacti, snowmen, presents, traffic cones and trash bins, a different set for each theme. They fall to pieces on impact, do not knock the runner down and do not spend a gem charge or a shield.
+
 Flying obstacles push nobody: they are drawn by each device and do not take part in the physics.
 
 ### Gems of power
 
 A gem changes what happens to obstacles. So far there is one.
 
-- **Strength.** Everyone who has escaped the tornado at least once has it, forever. The first 3 obstacles in a race are hit by a huge flaming fist and fly over the horizon, and the runner does not fall. Small red stones circle around the runner, one for each strong hit left. After that the usual hits return.
+- **Strength.** A big red stone with a column of light. Three stand side by side 120 studs after the start, so everyone can take one, and two more wait further on. Run through it, and the next 3 heavy obstacles are hit by a huge flaming fist and fly over the horizon, without a fall. Small red stones circle around the runner, one for each strong hit left. The stone stays for the others. The hits last until the end of the race.
 
 ### Bot runners
 
