@@ -38,6 +38,7 @@ local notifyEvent = remote("Notify")
 local roundStartEvent = remote("RoundStart")
 local sfxEvent = remote("Sfx") -- клієнт грає звук за назвою
 local gustEvent = remote("Gust") -- порив вітру зносить гравця вбік
+local smashEvent = remote("Smash") -- гравець збив перешкоду: клієнт каже яку, сервер перевіряє й показує іншим
 local trainEvent = remote("TrainHit") -- гравець натиснув у ритм на біговій доріжці
 
 local shopRemote = Instance.new("RemoteFunction")
@@ -722,7 +723,7 @@ local ROOF_COLORS = {
 local sceneryFolder
 local destructibles = {}
 local nextDestructible = 1
-local roadObstacles = {} -- { x, z } перешкод на дорозі: боти-бігуни їх перестрибують
+local roadObstacles = {} -- { x, z, parts, smashed } перешкод на дорозі: боти їх перестрибують, гравці збивають
 
 local CITY_COLORS = {
 	Color3.fromRGB(120, 130, 145),
@@ -776,7 +777,7 @@ local function makeObstacle(themeId, x, z, rng, parent)
 			CFrame = carCF * CFrame.new(0, 2.7, 0.6),
 			Color = Color3.fromRGB(40, 44, 52),
 			Material = Enum.Material.Glass,
-		}, parent)
+		}, body)
 		return { body, cabin }
 	end
 	return {
@@ -903,7 +904,8 @@ local function buildScenery(themeId)
 			local ox = rng:NextNumber(-W / 2 + 8, W / 2 - 8)
 			local parts = makeObstacle(themeId, ox, oz, rng, sceneryFolder)
 			table.insert(destructibles, { z = oz, parts = parts })
-			table.insert(roadObstacles, { x = ox, z = oz })
+			parts[1]:AddTag("Obstacle") -- за міткою клієнт (Smash) знаходить, об що можна вдаритись
+			table.insert(roadObstacles, { x = ox, z = oz, parts = parts })
 		end
 		z += Config.JUMP_BAR_STEP
 	end
@@ -1198,6 +1200,9 @@ local shielded = setmetatable({}, { __mode = "k" }) -- [player] = true, поки
 
 -- Невитрачений щит із собою в лобі не забирають: він зникає, щойно забіг для гравця скінчився
 local function dropShield(p)
+	if p.Parent and (p:GetAttribute("GemLeft") or 0) > 0 then
+		p:SetAttribute("GemLeft", 0) -- заряди каменя теж лише на один забіг
+	end
 	if shielded[p] then
 		shielded[p] = nil
 		if p.Parent then
@@ -1236,15 +1241,22 @@ local function giveBoost(p, factor, seconds)
 	end)
 end
 
+local function shieldSaves(p)
+	if not shielded[p] then
+		return false
+	end
+	-- Щит із траси забирає один удар на себе
+	shielded[p] = nil
+	p:SetAttribute("Shield", false)
+	sfxEvent:FireClient(p, "chime")
+	notifyEvent:FireClient(p, "🛡️ Your shield saved you!", Color3.fromRGB(120, 190, 255))
+	award(p, { "block" })
+	return true
+end
+
 -- Блискавка, смерч чи камінь сповільнюють гравця на кілька секунд
 local function stun(p, seconds, text)
-	if shielded[p] then
-		-- Щит із траси забирає один удар на себе
-		shielded[p] = nil
-		p:SetAttribute("Shield", false)
-		sfxEvent:FireClient(p, "chime")
-		notifyEvent:FireClient(p, "🛡️ Your shield saved you!", Color3.fromRGB(120, 190, 255))
-		award(p, { "block" })
+	if shieldSaves(p) then
 		return
 	end
 	stunnedUntil[p] = os.clock() + seconds
@@ -2998,6 +3010,68 @@ local function catchPlayer(p, hum, root)
 	end)
 end
 
+local giveGem
+
+-- Гравець збив перешкоду. Удар одразу малює його клієнт (Smash), а сервер перевіряє, чи гравець справді поруч,
+-- прибирає перешкоду для всіх і рахує заряди каменя та щит.
+do
+	local gemTold = setmetatable({}, { __mode = "k" }) -- [player] = true, коли про камінь у цій сесії вже сказали
+
+	smashEvent.OnServerEvent:Connect(function(p, main)
+		local root = getRoot(p)
+		local hum = getHumanoid(p)
+		if participants[p] ~= "running" or typeof(main) ~= "Instance" or not root or not hum then
+			return
+		end
+		local item
+		for _, obstacle in roadObstacles do
+			if obstacle.parts[1] == main then
+				item = obstacle
+				break
+			end
+		end
+		if not item or item.smashed or not main.Parent then
+			return
+		end
+		local reach = Config.SMASH_REACH + hum.WalkSpeed * 0.5 -- поки повідомлення летить, швидкий бігун уже далеко
+		if (Vector3.new(item.x, 0, item.z) - Vector3.new(root.Position.X, 0, root.Position.Z)).Magnitude > reach then
+			return
+		end
+		item.smashed = true
+		local charges = p:GetAttribute("GemLeft") or 0
+		local strong = charges > 0
+		if strong then
+			p:SetAttribute("GemLeft", charges - 1)
+		else
+			shieldSaves(p)
+		end
+		for _, piece in item.parts do
+			piece.CanCollide = false
+		end
+		smashEvent:FireAllClients(main, p, strong)
+		task.delay(0.6, function() -- клієнти вже показали свою копію, що летить
+			for _, piece in item.parts do
+				piece.Transparency = 1
+			end
+		end)
+	end)
+
+	-- Заряди каменя на початку забігу. Працює через атрибут, щоб клієнти бачили камінці біля гравця.
+	function giveGem(p)
+		local s = stats[p]
+		local has = s ~= nil and (s.stickers.escape == true or s.bestTime > 0)
+		p:SetAttribute("GemLeft", if has then Config.GEM_CHARGES else 0)
+		if has and not gemTold[p] then
+			gemTold[p] = true
+			notifyEvent:FireClient(
+				p,
+				("💎 Gem of Strength: smash %d obstacles!"):format(Config.GEM_CHARGES),
+				Color3.fromRGB(255, 120, 90)
+			)
+		end
+	end
+end
+
 -- Рекорд часу: наступного забігу поруч побіжить привид із цим часом
 local function recordTime(p, elapsed)
 	local s = stats[p]
@@ -3240,6 +3314,7 @@ local function runRound()
 	local half = math.floor(W / 2) - 8
 	for _, p in runners do
 		participants[p] = "running"
+		giveGem(p)
 		teleport(p, Vector3.new(math.random(-half, half), 4, START_Z + math.random(2, 14)))
 		roundStartEvent:FireClient(p)
 	end

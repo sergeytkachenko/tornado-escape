@@ -18,6 +18,7 @@
 | `src/Gifts.client.luau` | Client | Gifts window: the seven-day calendar and the gifts for playing |
 | `src/Stickers.client.luau` | Client | Sticker album window |
 | `src/Ghost.client.luau` | Client | The ghost of the player's best run |
+| `src/Smash.client.luau` | Client | Hitting track obstacles: the flying crate, the tumble, the Strength gem and its effects |
 | `src/Trampoline.client.luau` | Client | Throws the player up on the lobby trampolines |
 | `src/ShiftLock.client.luau` | Client | Custom Shift Lock: the Shift key or an on-screen button |
 | `src/Fly.client.luau` | Client | Flying for admins |
@@ -55,6 +56,7 @@ Everything lives in ReplicatedStorage.
 | `Gust` | RemoteEvent | server → client | A wind gust pushes sideways |
 | `RoundStart` | RemoteEvent | server → client | Race start |
 | `TrainHit` | RemoteEvent | client → server | A rhythm press |
+| `Smash` | RemoteEvent | both ways | The client reports an obstacle it hit and draws it at once. The server checks the distance, spends a gem charge or a shield, and shows the hit to the others |
 | `Shop` | RemoteFunction | client → server | Buy, equip, unequip, rebirth, open a gift. Returns the shop state |
 
 **Values:**

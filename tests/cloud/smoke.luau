@@ -44,6 +44,7 @@ local expected = {
 	{ starterScripts, "Ghost", "LocalScript" },
 	{ starterScripts, "Gifts", "LocalScript" },
 	{ starterScripts, "Results", "LocalScript" },
+	{ starterScripts, "Smash", "LocalScript" },
 	{ starterScripts, "ShiftLock", "LocalScript" },
 	{ starterScripts, "Fly", "LocalScript" },
 }
@@ -125,13 +126,15 @@ if map then
 	local lighting = game:GetService("Lighting")
 	check("світло: сяйво, промені й кольори", lighting:FindFirstChildOfClass("BloomEffect") ~= nil and lighting:FindFirstChildOfClass("SunRaysEffect") ~= nil and lighting:FindFirstChild("Daylight") ~= nil)
 	check("хмари на небі", workspace.Terrain:FindFirstChildOfClass("Clouds") ~= nil)
+	local obstacles = game:GetService("CollectionService"):GetTagged("Obstacle")
+	check("перешкоди на трасі мають мітку для ударів", #obstacles >= 20, #obstacles)
 	check("карта не порожня", #map:GetDescendants() > 200, #map:GetDescendants())
 end
 
 local remotes = ReplicatedStorage:FindFirstChild("Remotes")
 check("є папка Remotes", remotes ~= nil)
 if remotes then
-	for _, name in { "Notify", "Sfx", "Flung", "Gust", "RoundStart", "TrainHit", "Shop" } do
+	for _, name in { "Notify", "Sfx", "Flung", "Gust", "RoundStart", "TrainHit", "Smash", "Shop" } do
 		check("Remotes." .. name, remotes:FindFirstChild(name) ~= nil)
 	end
 end
