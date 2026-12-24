@@ -117,8 +117,8 @@ local balance = text(panel, {
 
 local closeButton = button(panel, {
 	AnchorPoint = Vector2.new(1, 0),
-	Position = UDim2.new(1, -10, 0, 8),
-	Size = UDim2.fromOffset(34, 34),
+	Position = UDim2.new(1, -4, 0, 2),
+	Size = UDim2.fromOffset(44, 44),
 	BackgroundColor3 = Color3.fromRGB(200, 60, 60),
 	TextSize = 18,
 	Text = "X",
@@ -157,7 +157,7 @@ end
 for index, tab in TABS do
 	local b = button(panel, {
 		Position = UDim2.new((index - 1) / #TABS, index == 1 and 12 or 3, 0, 48),
-		Size = UDim2.new(1 / #TABS, index == 1 and -15 or (index == #TABS and -15 or -6), 0, 32),
+		Size = UDim2.new(1 / #TABS, index == 1 and -15 or (index == #TABS and -15 or -6), 0, 42),
 		TextSize = 14,
 		Text = tab.title,
 	})
@@ -168,11 +168,11 @@ for index, tab in TABS do
 
 	local page = Instance.new("ScrollingFrame")
 	page.Name = tab.id
-	page.Position = UDim2.fromOffset(12, 88)
-	page.Size = UDim2.new(1, -24, 1, -130)
+	page.Position = UDim2.fromOffset(12, 96)
+	page.Size = UDim2.new(1, -24, 1, -134)
 	page.BackgroundTransparency = 1
 	page.BorderSizePixel = 0
-	page.ScrollBarThickness = 6
+	page.ScrollBarThickness = 10
 	page.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	page.CanvasSize = UDim2.new()
 	page.Visible = false
@@ -233,7 +233,7 @@ local function makeRow(page, index, def, subtitle, buildPreview)
 	local row = Instance.new("Frame")
 	row.Name = def.id
 	row.LayoutOrder = index
-	row.Size = UDim2.new(1, -8, 0, 54)
+	row.Size = UDim2.new(1, -14, 0, 68)
 	row.BackgroundColor3 = ROW
 	round(row, 10)
 	row.Parent = page
@@ -250,9 +250,11 @@ local function makeRow(page, index, def, subtitle, buildPreview)
 	text(row, { Position = UDim2.fromOffset(86, 6), Size = UDim2.new(1, -236, 0, 22), Text = def.name })
 	text(row, {
 		Position = UDim2.fromOffset(86, 28),
-		Size = UDim2.new(1, -236, 0, 20),
+		Size = UDim2.new(1, -236, 0, 34), -- довгий опис переходить на другий рядок
 		Font = Enum.Font.GothamMedium,
-		TextSize = 14,
+		TextSize = 13,
+		TextWrapped = true,
+		TextYAlignment = Enum.TextYAlignment.Top,
 		TextColor3 = GOOD,
 		Text = subtitle,
 	})
@@ -260,7 +262,7 @@ local function makeRow(page, index, def, subtitle, buildPreview)
 	return button(row, {
 		AnchorPoint = Vector2.new(1, 0.5),
 		Position = UDim2.new(1, -10, 0.5, 0),
-		Size = UDim2.fromOffset(130, 36),
+		Size = UDim2.fromOffset(130, 46),
 	})
 end
 

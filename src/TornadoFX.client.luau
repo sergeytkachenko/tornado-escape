@@ -358,6 +358,15 @@ do
 	button.Font = Enum.Font.GothamBold
 	button.TextSize = 22
 	button.Text = "🔊"
+	-- На телефоні внизу ліворуч джойстик, тому там кнопка стоїть угорі праворуч
+	local function placeMute()
+		local height = gui.AbsoluteSize.Y
+		local phone = height > 0 and height < Config.PHONE_HEIGHT
+		button.AnchorPoint = if phone then Vector2.new(1, 0) else Vector2.new(0, 1)
+		button.Position = if phone then UDim2.new(1, -12, 0, 6) else UDim2.new(0, 12, 1, -12)
+	end
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(placeMute)
+	placeMute()
 	local corner = Instance.new("UICorner")
 	corner.CornerRadius = UDim.new(0, 10)
 	corner.Parent = button

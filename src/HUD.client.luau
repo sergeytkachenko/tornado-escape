@@ -106,7 +106,7 @@ onLayout(function(small)
 	toast.Position = if small then UDim2.new(0.5, 0, 0, infoY + 24) else UDim2.new(0.5, 0, 0.32, 0)
 	toast.Size = UDim2.new(if small then 0.6 else 0.5, 0, 0, if small then 28 else 50)
 	speedLabel.Position = UDim2.new(0.5, 0, 1, if small then -34 else -70)
-	speedLabel.Size = UDim2.new(if small then 0.36 else 0.42, 0, 0, if small then 30 else 50)
+	speedLabel.Size = UDim2.new(if small then 0.46 else 0.42, 0, 0, if small then 30 else 50)
 end)
 
 -- Статус раунду
@@ -266,7 +266,7 @@ RunService:BindToRenderStep("TornadoHUD", Enum.RenderPriority.Camera.Value + 1, 
 		local danger = math.clamp(1 - gap / 150, 0, 1)
 		dangerLabel.BackgroundColor3 = calm:Lerp(alarm, danger)
 		if danger > 0.3 then
-			local m = (danger - 0.3) * 0.6
+			local m = (danger - 0.3) * (if phone then 0.3 else 0.6) -- на малому екрані тряска більше заважає
 			camera.CFrame = camera.CFrame * CFrame.new((math.random() - 0.5) * m, (math.random() - 0.5) * m, 0)
 		end
 	else
@@ -311,7 +311,7 @@ do
 	local text = Instance.new("TextLabel")
 	text.Name = "Text"
 	text.Position = UDim2.new(0, 12, 0, 5)
-	text.Size = UDim2.new(1, -56, 1, -22)
+	text.Size = UDim2.new(1, -64, 1, -22)
 	text.BackgroundTransparency = 1
 	text.TextColor3 = Color3.fromRGB(30, 30, 40)
 	text.Font = Enum.Font.GothamBold
@@ -349,7 +349,7 @@ do
 	close.Name = "Close"
 	close.AnchorPoint = Vector2.new(1, 0)
 	close.Position = UDim2.new(1, -6, 0, 6)
-	close.Size = UDim2.fromOffset(34, 34)
+	close.Size = UDim2.fromOffset(44, 44)
 	close.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
 	close.BackgroundTransparency = 0.2
 	close.TextColor3 = Color3.new(1, 1, 1)
@@ -704,6 +704,17 @@ do
 	local hitCorner = Instance.new("UICorner")
 	hitCorner.CornerRadius = UDim.new(0, 12)
 	hitCorner.Parent = hit
+	-- На телефоні кнопка велика й стоїть окремо праворуч від смужки, під великим пальцем
+	onLayout(function(small)
+		box.Size = if small then UDim2.fromOffset(270, 70) else UDim2.fromOffset(380, 78)
+		local gap = if small then -24 else -128
+		caption.Size = UDim2.new(1, gap, 0, 18)
+		combo.Size = UDim2.new(1, gap, 0, 20)
+		track.Size = UDim2.new(1, gap, 0, 14)
+		hit.AnchorPoint = if small then Vector2.new(0, 1) else Vector2.new(1, 0.5)
+		hit.Position = if small then UDim2.new(1, 10, 1, 0) else UDim2.new(1, -8, 0.5, 0)
+		hit.Size = if small then UDim2.fromOffset(84, 84) else UDim2.fromOffset(100, 62)
+	end)
 
 	local function press()
 		if not box.Visible then
@@ -746,7 +757,7 @@ do
 		end
 		local tutorial = gui:FindFirstChild("Tutorial")
 		local base = if phone then -40 else -82
-		box.Position = UDim2.new(0.5, 0, 1, if tutorial and tutorial.Visible then base - (if phone then 62 else 84) else base)
+		box.Position = UDim2.new(0.5, if phone then -20 else 0, 1, if tutorial and tutorial.Visible then base - (if phone then 62 else 84) else base)
 		local phase = (workspace:GetServerTimeNow() / PERIOD) % 1 -- 0 саме в мить удару
 		knob.Position = UDim2.fromScale((phase + ZONE_AT) % 1, 0.5)
 	end)
