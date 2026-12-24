@@ -49,6 +49,9 @@ local Config = {
 	DAILY_SPEED_PER_DAY = 300,
 	DAILY_MAX_STREAK = 7,
 
+	-- Навчання новачка: у старих збереженнях, зроблених до появи навчання, його не показуємо тим, хто вже грав
+	TUTORIAL_SKIP_SPEED = 1000, -- стільки очок швидкості означає «вже грав»
+
 	-- Збереження
 	DATASTORE_NAME = "TornadoEscape_v1",
 	AUTOSAVE_INTERVAL = 60,
@@ -206,6 +209,19 @@ function Config.tornadoStats(level)
 		max = maxSpeed,
 		accel = maxSpeed / Config.TORNADO_RAMP_TIME,
 	}
+end
+
+-- Чи пройшов гравець навчання, за його збереженими даними.
+-- saved — поле tutorialDone зі збереження: true, false або nil (старе збереження, зроблене до появи навчання).
+-- Кубки тут не доказ: щоденна нагорода дає кубок уже в перший візит. Тому, якщо записано false,
+-- дитина вийшла, не закінчивши навчання, і бачить його знову.
+function Config.tutorialFinished(saved, totalCups, speed, rebirths)
+	if saved == true or rebirths > 0 then
+		return true
+	elseif saved == false then
+		return false
+	end
+	return totalCups > 0 or speed >= Config.TUTORIAL_SKIP_SPEED
 end
 
 -- Скільки очок швидкості треба для наступного переродження

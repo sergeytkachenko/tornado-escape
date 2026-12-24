@@ -106,6 +106,19 @@ do
 	check("забіг вміщається в ROUND_MAX_TIME", t < Config.ROUND_MAX_TIME, ("торнадо йде до фінішу %.0f с"):format(t))
 end
 
+-- Навчання новачка -------------------------------------------------------
+between("TUTORIAL_SKIP_SPEED", Config.TUTORIAL_SKIP_SPEED, 100, 100000)
+do
+	local done = Config.tutorialFinished
+	check("навчання: пройдене не показуємо", done(true, 0, 0, 0) == true)
+	check("навчання: не закінчив і має кубок від щоденної нагороди, показуємо знову", done(false, 1, 300, 0) == false)
+	check("навчання: не закінчив і заходив багато днів, показуємо знову", done(false, 15, 4500, 0) == false)
+	check("навчання: після переродження не показуємо", done(false, 0, 0, 1) == true)
+	check("навчання: старе збереження з кубками не показуємо", done(nil, 3, 0, 0) == true)
+	check("навчання: старе збереження зі швидкістю не показуємо", done(nil, 0, Config.TUTORIAL_SKIP_SPEED, 0) == true)
+	check("навчання: старе порожнє збереження показуємо", done(nil, 0, 0, 0) == false)
+end
+
 -- Переродження -----------------------------------------------------------
 check("кожне переродження дорожче", Config.rebirthNeed(1) > Config.rebirthNeed(0) and Config.rebirthNeed(5) > Config.rebirthNeed(4))
 
