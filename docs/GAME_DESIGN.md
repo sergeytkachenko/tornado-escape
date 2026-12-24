@@ -54,6 +54,15 @@ Press off the beat, step off the treadmill or miss several beats, and the combo 
 - Whoever was standing on a treadmill when the countdown ended skips the race.
 - Once per race, when the tornado is less than 30 studs from catching a runner, the runner gets a speed burst by itself: running ×1.25 for 2 seconds. It is weaker than a speed boost from the track and does not start while a boost or a slowdown is on.
 
+### Bot runners
+
+When fewer than 4 players run, the race is filled up to 4 with bot runners: simple figures with a 🦊, 🐸 or 🤖 above the head. A child alone on a server has someone to beat.
+
+- A bot runs at a share of the average running speed of the players in this race: 🦊 0.94, 🐸 0.82, 🤖 1.06. It jumps over barriers and obstacles by itself.
+- Bots take nothing from players: no pickups, no cups, and they do not change the tornado level.
+- The tornado tosses a bot it catches, like the trees and houses.
+- Bots take places at the finish, so a player who beats them sees a place and a medal. The extra cups for first place still need at least two players.
+
 ### Tornado
 
 | | Formula | Level 1 | Level 5 |
@@ -66,7 +75,7 @@ The level is shared by the whole server. It goes up by 1 when at least half the 
 ### Finish reward
 
 - Cups: as many as the tornado level. Twice as many in a golden race.
-- First place gets one and a half times as many cups, if at least two ran.
+- First place gets one and a half times as many cups, if at least two players ran. Bots do not count for this.
 - Speed: 80 × tornado level, plus 1 for every 20 studs of the track (200 for the whole track), the same rate a caught runner gets. So escaping never gives less speed than being caught.
 
 ### Track pickups

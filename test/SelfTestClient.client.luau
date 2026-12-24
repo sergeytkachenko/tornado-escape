@@ -94,6 +94,7 @@ local WATCH = {
 	BoostPad = true,
 	ShieldPickup = true,
 	CupPickup = true,
+	BotRunner = true,
 }
 workspace.DescendantAdded:Connect(function(inst)
 	if WATCH[inst.Name] then
@@ -547,6 +548,16 @@ local function main()
 			return status:GetAttribute("Phase") == "race"
 		end, 10)
 		check(label .. " race began", go, status.Value)
+		-- Тест грає сам, тож забіг доповнюють боти-бігуни
+		local botsWanted = math.max(0, math.min(#Config.BOTS, Config.BOT_FILL_TO - 1))
+		check(label .. " bot runners join", d("BotRunner") == botsWanted, ("%d expected %d"):format(d("BotRunner"), botsWanted))
+		if event == "lightning" then
+			local bot = workspace.Map.Hazards:FindFirstChild("BotRunner")
+			local z0 = bot and bot.PrimaryPart and bot.PrimaryPart.Position.Z
+			task.wait(1.5)
+			local z1 = bot and bot.PrimaryPart and bot.PrimaryPart.Position.Z
+			check(label .. " bot runs forward", z0 ~= nil and z1 ~= nil and z1 > z0 + 5, ("%s -> %s"):format(tostring(z0), tostring(z1)))
+		end
 		check(label .. " pickups on track", d("BoostPad") == 22 and d("ShieldPickup") == 7 and d("CupPickup") == Config.TRACK_CUPS, ("%d/%d/%d"):format(d("BoostPad"), d("ShieldPickup"), d("CupPickup")))
 		if event == "lightning" then
 			local hud = player.PlayerGui.TornadoHUD
@@ -569,6 +580,8 @@ local function main()
 				return sawNote("caught you", notes0)
 			end, 30)
 			check(label .. " caught note", caught, notes[#notes])
+			-- Перед тим як торнадо наздожене, раз за забіг буває ривок
+			check(label .. " close-call burst note", sawNote("tornado is close", notes0), notes[#notes])
 			check(label .. " flung event", flungs > flungs0, flungs - flungs0)
 			check(label .. " caught sfx", ds("caught") >= 1, ds("caught"))
 			local died = waitFor(function()
@@ -646,6 +659,8 @@ local function main()
 			+ Config.QUEST_REWARD * countNotes("Quest done", extra0)
 			+ Config.QUEST_ALL_BONUS * countNotes("All of today's quests", extra0)
 		local expected = level0 * Config.CUPS_PER_LEVEL * mult + extras
+		-- Проти ботів є місце й медаль, але кубків за перше місце не додають (перевірка кубків нижче)
+		check(label .. " place medal against bots", botsWanted == 0 or sawNote("place!", notes0), notes[#notes])
 		check(label .. " cups reward", cups.Value - cups0 == expected, ("%d expected %d (extras %d)"):format(cups.Value - cups0, expected, extras))
 		check(label .. " boost pad speeds up", sawBoosted and maxWalk >= math.min(Config.MAX_WALKSPEED, walk0 * 1.5) - 1, ("%.0f -> %.0f"):format(walk0, maxWalk))
 		check(label .. " shield picked up", sawShield, "")

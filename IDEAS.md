@@ -12,7 +12,6 @@ Write here. The higher up, the sooner it gets done.
 
 The factory does not publish these by itself. It can prepare a pull request, and the owner merges it.
 
-- [ ] Friendly bot runners: when few players are in a race, the server adds two or three simple part-built runners with emoji faces, one a bit slower than the child, one about as fast, one a bit faster. A child alone on a server then has someone to beat. Simplest version: figures the server moves down the track at set speeds, no pathfinding. For the owner to decide: do bots count for medals and for the tornado level. Bots never take shields or cups from a child
 - [ ] Sticker album: about 20 emoji stickers earned by playing (block a rock with a shield, escape in Winter, reach a x3 combo, beat tornado level 5), with a small reward for a full row. Needs a new screen and new save fields. Roblox badges give much of the same for less work and show on the child's profile, but need images from the owner
 - [ ] Ghost of your best run: a see-through figure runs at the pace of your best escape; passing it is a new record. Overlaps with the bots: one bot could later run at your best pace. Needs a save field
 - [ ] Something to save cups for after the Unicorn, as a trophy plaza: statues in the lobby for 300, 600 and 1200 cups. Only reaches players who are already at the end of the shop
@@ -62,6 +61,7 @@ Ideas from the 2026-12-24 brainstorm (Claude and Gemini) that we do not plan, wi
 
 Here the factory records what is already in the game, with the date.
 
+- [x] 2026-12-24: friendly bot runners 🦊 🐸 🤖 fill a race up to 4 runners; beating them gives a place and a medal, but no extra cups, and they do not change the tornado level
 - [x] 2026-12-24: close-call burst: once per race, when the tornado is about to catch a runner, a short speed burst (×1.25 for 2 seconds) and a "💨" message
 - [x] 2026-12-24: a newcomer who left before finishing the tutorial sees it again on the next visit; the game decides by the saved "tutorial finished" mark, not by cups
 - [x] 2026-12-24: (factory's own find, a text mistake) the Ukrainian pet line in the shop no longer says "в 5 рази", "в 6 рази", "в 8 рази" for the Baby dragon, the Ice dragon and the Unicorn; it now reads "швидкість росте ×N швидше" for every pet

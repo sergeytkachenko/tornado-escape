@@ -180,6 +180,21 @@ between("BOOST_TIME", Config.BOOST_TIME, 1, 6)
 between("TRACK_CUPS", Config.TRACK_CUPS, 0, 6)
 between("PLACE_BONUS", Config.PLACE_BONUS, 0, 1)
 
+-- Боти-бігуни ------------------------------------------------------------
+between("BOT_FILL_TO", Config.BOT_FILL_TO, 0, 6)
+check("ботів не більше трьох (стільки смуг для них на трасі)", type(Config.BOTS) == "table" and #Config.BOTS >= 1 and #Config.BOTS <= 3)
+do
+	local slower, faster = false, false
+	for i, bot in Config.BOTS do
+		check(("BOTS[%d] значок і кольори"):format(i), isText(bot.icon) and bot.color ~= nil and bot.accent ~= nil)
+		between(("BOTS[%d] pace"):format(i), bot.pace, 0.5, 1.15)
+		slower = slower or bot.pace < 1
+		faster = faster or bot.pace >= 1
+	end
+	check("є бот, повільніший за гравця: новачкові є кого обігнати", slower)
+	check("є бот, не повільніший за гравця: є за ким гнатися", faster)
+end
+
 -- Завдання дня -----------------------------------------------------------
 between("QUEST_REWARD", Config.QUEST_REWARD, 1, 5)
 between("QUEST_ALL_BONUS", Config.QUEST_ALL_BONUS, 0, 10)
