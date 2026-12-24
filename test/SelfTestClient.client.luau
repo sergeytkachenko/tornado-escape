@@ -643,7 +643,7 @@ local function main()
 		if event == "none" then
 			local CollectionService = game:GetService("CollectionService")
 			check(label .. " no gem at the start", player:GetAttribute("GemLeft") == 0, player:GetAttribute("GemLeft"))
-			check(label .. " gems on track", d("GemPickup") == #Config.GEM_SPOTS + 2, d("GemPickup"))
+			check(label .. " gems on track", d("GemPickup") == #Config.GEM_SPOTS * 3, d("GemPickup"))
 			local gemZ = Config.START_Z + Config.GEM_SPOTS[1]
 			-- Легка річ розсипається, але з ніг не збиває
 			local toy
@@ -668,6 +668,8 @@ local function main()
 			check(label .. " gem taken", waitFor(function()
 				return player:GetAttribute("GemLeft") == Config.GEM_CHARGES
 			end, 4), player:GetAttribute("GemLeft"))
+			local gem = player:GetAttribute("Gem")
+			print("[T] info gem", gem)
 			for i = 1, Config.GEM_CHARGES + 1 do
 				local fromZ, target = getRoot().Position.Z + 40, nil
 				for _, item in CollectionService:GetTagged("Obstacle") do
@@ -691,12 +693,14 @@ local function main()
 				end, 4)
 				check(label .. " obstacle smashed " .. i, smashed, target.CanCollide)
 				local strong = i <= Config.GEM_CHARGES
+				local power = if strong then Config.gemPower(gem, at.Z) else ""
 				task.wait(0.2)
 				fell = fell or hum.PlatformStand
-				check(label .. " tumble only without a gem " .. i, fell ~= strong, fell)
+				check(label .. " tumble without a gem or leap on jelly " .. i, fell == (not strong or power == "jelly"), ("%s %s"):format(power, tostring(fell)))
 				check(label .. " charges left " .. i, waitFor(function()
 					return player:GetAttribute("GemLeft") == math.max(0, Config.GEM_CHARGES - i)
 				end, 2), player:GetAttribute("GemLeft"))
+				task.wait(1.6) -- доки закінчиться стрибок на желе або крижана брила збиває інші перешкоди
 			end
 			task.wait(Config.TUMBLE_TIME + 0.3)
 			check(label .. " back on feet", not getChar():WaitForChild("Humanoid").PlatformStand, "")

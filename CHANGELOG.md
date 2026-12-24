@@ -39,6 +39,7 @@ The factory adds one line here for every change: the date and what changed for t
 - 2026-12-24: funny crashes and the first gem of power. Obstacles on the track now fly away when you hit them, and the runner does a somersault and runs on. Whoever has escaped the tornado once gets the Gem of Strength: three times per race a flaming fist sends the obstacle over the horizon and the runner does not fall.
 - 2026-12-24: the orange bars across the track are gone. They stopped runners every few seconds and were annoying.
 - 2026-12-24: many more things to run into. Boxes, watermelons, hay, bowling pins, barrels, snowmen, presents and traffic cones fall to pieces and do not knock you down. The Gem of Strength now stands right on the track, near the start: run through it to get three strong hits.
+- 2026-12-24: five more gems of power. Jelly turns a crate into a trampoline, Ice makes it slide and knock others down, Gravity lifts it into a tiny space, Magic turns it into chickens, and Rainbow is a surprise every time. Three different gems stand in a row, and you choose which one to run through.
 
 ## v17 — 2026-12-16
 

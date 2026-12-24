@@ -2803,7 +2803,7 @@ end
 -- Раунди
 ----------------------------------------------------------------------
 ----------------------------------------------------------------------
--- Бонуси на трасі: прискорювач і камінь Сили (кожному гравцеві по разу), щит і кубок (дістаються першому)
+-- Бонуси на трасі: прискорювач і камінь (кожному гравцеві по разу), щит і кубок (дістаються першому)
 ----------------------------------------------------------------------
 local PICKUP_LOOK = {
 	boost = { name = "BoostPad", icon = "⚡", color = Color3.fromRGB(90, 255, 130) },
@@ -2812,11 +2812,11 @@ local PICKUP_LOOK = {
 	gem = { name = "GemPickup", icon = "💎", color = Color3.fromRGB(255, 59, 48) },
 }
 
-local function makePickup(kind, x, z)
+local function makePickup(kind, x, z, gem)
 	local look = PICKUP_LOOK[kind]
 	local item = part({
 		Name = look.name,
-		Color = look.color,
+		Color = if gem then gem.color else look.color,
 		Material = Enum.Material.Neon,
 		CanCollide = false,
 		CanTouch = false,
@@ -2835,7 +2835,7 @@ local function makePickup(kind, x, z)
 			Shape = Enum.PartType.Cylinder,
 			Size = Vector3.new(46, 3.4, 3.4),
 			CFrame = CFrame.new(x, 23, z) * UPRIGHT,
-			Color = look.color,
+			Color = item.Color,
 			Material = Enum.Material.Neon,
 			Transparency = 0.72,
 			CanCollide = false,
@@ -2843,6 +2843,7 @@ local function makePickup(kind, x, z)
 			CanQuery = false,
 			CastShadow = false,
 		}, item)
+		item:SetAttribute("Gem", gem.id)
 		item:AddTag("GemPickup") -- клієнт (Smash) його крутить
 	else
 		item.Shape = Enum.PartType.Ball
@@ -2859,9 +2860,9 @@ local function makePickup(kind, x, z)
 	label.Size = UDim2.fromScale(1, 1)
 	label.BackgroundTransparency = 1
 	label.TextScaled = true
-	label.Text = look.icon
+	label.Text = if gem then gem.icon else look.icon
 	label.Parent = sign
-	return { kind = kind, x = x, z = z, part = item, used = {} }
+	return { kind = kind, x = x, z = z, part = item, used = {}, gem = gem }
 end
 
 local function spawnPickups()
@@ -2877,13 +2878,11 @@ local function spawnPickups()
 			table.insert(list, makePickup("shield", lanes[other], z + 40))
 		end
 	end
-	for i, far in Config.GEM_SPOTS do
-		if i == 1 then
-			for _, x in lanes do
-				table.insert(list, makePickup("gem", x, START_Z + far))
-			end
-		else
-			table.insert(list, makePickup("gem", lanes[math.random(3)], START_Z + far))
+	-- У кожному ряду три різні камені: гравець обирає
+	for _, far in Config.GEM_SPOTS do
+		local bag = table.clone(Config.GEMS)
+		for _, x in lanes do
+			table.insert(list, makePickup("gem", x, START_Z + far, table.remove(bag, math.random(#bag))))
 		end
 	end
 	for _ = 1, Config.TRACK_CUPS do
@@ -2905,7 +2904,7 @@ local function collectPickups(list, p, root, fromZ)
 			and not item.used[p]
 			and item.z >= fromZ - 5
 			and item.z <= pos.Z + 5
-			and math.abs(pos.X - item.x) < (if item.kind == "gem" then 15 else 7) -- повз камінь важко пробігти
+			and math.abs(pos.X - item.x) < (if item.kind == "gem" then 14.5 else 7) -- повз камінь важко пробігти
 			-- Хто вже має щит, другого не бере: він лишається тим, хто біжить позаду
 			and not (item.kind == "shield" and shielded[p])
 		then
@@ -2914,13 +2913,16 @@ local function collectPickups(list, p, root, fromZ)
 				giveBoost(p, Config.BOOST_FACTOR, Config.BOOST_TIME)
 				award(p, { "boost" })
 			elseif item.kind == "gem" then
-				-- Камінь лишається на місці: кожен бере свій
-				item.used[p] = true
-				if (p:GetAttribute("GemLeft") or 0) < Config.GEM_CHARGES then
-					p:SetAttribute("GemLeft", Config.GEM_CHARGES)
-					sfxEvent:FireClient(p, "chime")
-					notifyEvent:FireClient(p, "💎 Gem of Strength! Smash the crates!", Color3.fromRGB(255, 120, 90))
+				-- Камінь лишається на місці для інших, але з ряду можна взяти лише один
+				for _, other in list do
+					if other.kind == "gem" and other.z == item.z then
+						other.used[p] = true
+					end
 				end
+				p:SetAttribute("Gem", item.gem.id)
+				p:SetAttribute("GemLeft", Config.GEM_CHARGES)
+				sfxEvent:FireClient(p, "chime")
+				notifyEvent:FireClient(p, item.gem.note, item.gem.color)
 			else
 				item.gone = true
 				item.part:Destroy()
@@ -3136,6 +3138,35 @@ end
 -- Гравець збив перешкоду. Удар одразу малює його клієнт (Smash), а сервер перевіряє, чи гравець справді поруч,
 -- прибирає перешкоду для всіх і рахує заряди каменя та щит.
 do
+	-- Прибирає перешкоду для всіх. power — яка сила спрацювала ("" — звичайний удар, "pin" — збила крижана брила).
+	local function smash(item, p, power, rainbow)
+		item.smashed = true
+		for _, piece in item.parts do
+			piece.CanCollide = false
+		end
+		smashEvent:FireAllClients(item.parts[1], p, power, rainbow)
+		task.delay(0.6, function() -- клієнти вже показали свою копію, що летить
+			for _, piece in item.parts do
+				piece.Transparency = 1
+			end
+		end)
+	end
+
+	-- Крижана брила ковзає вперед і збиває все, що стоїть на її смузі, коли доїде
+	local function slide(from, p, walkSpeed)
+		local speed = Config.iceSpeed(walkSpeed)
+		for _, item in roadObstacles do
+			local gap = item.z - from.z
+			if item ~= from and not item.smashed and gap > 3 and gap < Config.ICE_RANGE and math.abs(item.x - from.x) < 11 then
+				task.delay(gap / speed, function()
+					if not item.smashed and item.parts[1].Parent and p.Parent then
+						smash(item, p, "pin", false)
+					end
+				end)
+			end
+		end
+	end
+
 	smashEvent.OnServerEvent:Connect(function(p, main)
 		local root = getRoot(p)
 		local hum = getHumanoid(p)
@@ -3156,23 +3187,21 @@ do
 		if (Vector3.new(item.x, 0, item.z) - Vector3.new(root.Position.X, 0, root.Position.Z)).Magnitude > reach then
 			return
 		end
-		item.smashed = true
 		local charges = p:GetAttribute("GemLeft") or 0
-		local strong = charges > 0 and not item.light
-		if strong then
-			p:SetAttribute("GemLeft", charges - 1)
-		elseif not item.light then
-			shieldSaves(p)
-		end
-		for _, piece in item.parts do
-			piece.CanCollide = false
-		end
-		smashEvent:FireAllClients(main, p, strong)
-		task.delay(0.6, function() -- клієнти вже показали свою копію, що летить
-			for _, piece in item.parts do
-				piece.Transparency = 1
+		local gem = p:GetAttribute("Gem")
+		local power = ""
+		if not item.light then
+			if charges > 0 and type(gem) == "string" then
+				power = Config.gemPower(gem, item.parts[1].Position.Z)
+				p:SetAttribute("GemLeft", charges - 1)
+			else
+				shieldSaves(p)
 			end
-		end)
+		end
+		smash(item, p, power, power ~= "" and gem == "rainbow")
+		if power == "ice" then
+			slide(item, p, hum.WalkSpeed)
+		end
 	end)
 end
 

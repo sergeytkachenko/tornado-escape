@@ -31,13 +31,10 @@ Graphics, in the owner's chosen style (bright cartoon), one step at a time:
 
 Gems of power (the owner's idea): a gem changes what happens to an obstacle on impact. Three strong hits per race, then the usual ones. All of them must stay free.
 
-- [x] 2026-12-24: flying obstacles, the somersault and the Gem of Strength. It stands on the track: run through it and take the power. The gems below can stand there too, and then no window for choosing is needed; the conditions in brackets are the older plan
+- [x] 2026-12-24: flying obstacles, the somersault and the Gem of Strength. It stands on the track: run through it and take the power
 - [x] 2026-12-24: light things that are fun to run into: boxes, pins, watermelons, snowmen, presents
-- [ ] Jelly (smash 25 obstacles): the obstacle becomes a trampoline and throws the runner high up
-- [ ] Ice (escape 3 times in a row): the obstacle slides ahead and knocks others down like bowling pins
-- [ ] Weightlessness (escape a level 5 tornado): the obstacle floats up and the runner passes under it
-- [ ] Magic (collect 10 stickers): the obstacle turns into a flock of chickens that run along
-- [ ] Rainbow (collect all five): a random power each time
+- [x] 2026-12-24: the other five gems: Jelly, Ice, Gravity, Magic and Rainbow, three different ones in a row to choose from
+- [ ] Two runners with different gems side by side mix their powers (ice and jelly make a slippery jumping block)
 
 ## Factory ideas
 
