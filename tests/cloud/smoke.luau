@@ -122,6 +122,9 @@ if map then
 	check("батути в лобі стоять", trampolines ~= nil and #trampolines:GetChildren() == 3)
 	local plaza = map:FindFirstChild("TrophyPlaza")
 	check("площа трофеїв стоїть", plaza ~= nil and plaza:FindFirstChild(Config.TROPHIES[#Config.TROPHIES].id) ~= nil)
+	local lighting = game:GetService("Lighting")
+	check("світло: сяйво, промені й кольори", lighting:FindFirstChildOfClass("BloomEffect") ~= nil and lighting:FindFirstChildOfClass("SunRaysEffect") ~= nil and lighting:FindFirstChild("Daylight") ~= nil)
+	check("хмари на небі", workspace.Terrain:FindFirstChildOfClass("Clouds") ~= nil)
 	check("карта не порожня", #map:GetDescendants() > 200, #map:GetDescendants())
 end
 

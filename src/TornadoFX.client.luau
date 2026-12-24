@@ -209,13 +209,15 @@ local function dressTornado(level)
 	end
 end
 
--- Темне небо під час бурі
+-- Під час бурі небо хмарніє, але лишається мультяшним, а не страшним
 local cc = Instance.new("ColorCorrectionEffect")
 cc.Name = "StormTint"
 cc.Parent = Lighting
-local STORM_TINT = Color3.fromRGB(185, 195, 212)
+local STORM_TINT = Color3.fromRGB(216, 223, 238)
+local STORM_CLOUDS = Color3.fromRGB(150, 156, 174)
 local WHITE = Color3.new(1, 1, 1)
 local baseDensity
+local baseCover
 
 local pos = Vector3.zero
 local active = false
@@ -290,10 +292,17 @@ RunService.RenderStepped:Connect(function(dt)
 
 	-- Плавно затемнюємо небо, коли торнадо на карті
 	storm += ((active and 1 or 0) - storm) * math.min(1, dt * 1.5)
-	local flash = (active and t < flashUntil) and 0.3 or 0
-	cc.Brightness = -0.05 * storm + flash
-	cc.Contrast = 0.06 * storm
+	local flash = (active and t < flashUntil) and 0.16 or 0 -- спалах слабкий: небо тепер світле, і різко блимати не треба
+	cc.Brightness = -0.03 * storm + flash
+	cc.Contrast = 0.04 * storm
 	cc.TintColor = WHITE:Lerp(STORM_TINT, storm)
+
+	local clouds = workspace.Terrain:FindFirstChildOfClass("Clouds")
+	if clouds then
+		baseCover = baseCover or clouds.Cover
+		clouds.Cover = baseCover + (0.85 - baseCover) * storm
+		clouds.Color = WHITE:Lerp(STORM_CLOUDS, storm)
+	end
 
 	local atmosphere = Lighting:FindFirstChildOfClass("Atmosphere")
 	if atmosphere then
@@ -301,7 +310,7 @@ RunService.RenderStepped:Connect(function(dt)
 		-- У забігу з туманом повітря стає густішим
 		local wantFog = (active and ReplicatedStorage:GetAttribute("RoundEvent") == "fog") and 1 or 0
 		fog += (wantFog - fog) * math.min(1, dt)
-		atmosphere.Density = math.min(0.95, baseDensity + 0.16 * storm + 0.42 * fog)
+		atmosphere.Density = math.min(0.95, baseDensity + 0.1 * storm + 0.46 * fog)
 	end
 end)
 

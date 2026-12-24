@@ -22,6 +22,13 @@ The factory does not publish these by itself. It can prepare a pull request, and
 - [ ] Watching the race for those the tornado caught
 - [ ] Move the game rules out of `GameManager` into separate modules, so they can be tested in the cloud without Studio
 
+Graphics, in the owner's chosen style (bright cartoon), one step at a time:
+
+- [x] 2026-12-24: light and sky
+- [ ] Fuller trees, houses with windows, road markings, grass and flowers. Watch the number of objects: phones have to draw them, and the tornado tosses them
+- [ ] A smoother tornado with better dust and debris, and a lighter version for phones
+- [ ] One style for all windows and buttons: gradients, outlines, small animations
+
 ## Factory ideas
 
 Small ideas the factory noticed by itself and has not done yet.
