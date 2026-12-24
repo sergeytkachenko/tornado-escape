@@ -36,7 +36,6 @@ Small ideas the factory noticed by itself and has not done yet.
 - [ ] Decide whether a cup picked up on the track in a golden race should count double. The event says "cups ×2", but only the finish reward is doubled; a track cup still gives +1. A balance decision for the owner
 - [ ] Something to save cups for after the Unicorn (250): the shop has nothing pricier, so a player with more cups has no goal left there. A new top pet or trail raises the highest multiplier in the game, so it is a balance decision for the owner
 - [ ] A runner who resets their character in the middle of a race keeps the 🛡️ mark in the lobby until the race ends for everyone: the `Died` handler marks them as out before the race loop can drop the shield. Shows only with two or more players; a small server fix for another night
-- [ ] Close-call burst: once per race, when the tornado is almost on a runner, the server gives a short speed burst and a "💨 WHOA!" message. The boost from track pickups already works this way, so it is one number in `Config.luau`, one text and its Ukrainian row. Start weak, or the level 1 tornado stops being a threat. A new mechanic, so the owner says when
 - [ ] Lucky cup: one of the three cups at the edge of the track is bigger and golden and gives 2 cups. Easy, adds little; goes together with the golden-race decision above
 
 ## Not in the game: for the owner
@@ -63,6 +62,7 @@ Ideas from the 2026-12-24 brainstorm (Claude and Gemini) that we do not plan, wi
 
 Here the factory records what is already in the game, with the date.
 
+- [x] 2026-12-24: close-call burst: once per race, when the tornado is about to catch a runner, a short speed burst (×1.25 for 2 seconds) and a "💨" message
 - [x] 2026-12-24: a newcomer who left before finishing the tutorial sees it again on the next visit; the game decides by the saved "tutorial finished" mark, not by cups
 - [x] 2026-12-24: (factory's own find, a text mistake) the Ukrainian pet line in the shop no longer says "в 5 рази", "в 6 рази", "в 8 рази" for the Baby dragon, the Ice dragon and the Unicorn; it now reads "швидкість росте ×N швидше" for every pet
 - [x] 2026-12-23: (factory's own idea) Husky pet for 65 cups (×4), between the Bunny (40) and the Baby dragon (100), so the longest wait between two pets is shorter
