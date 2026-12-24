@@ -152,7 +152,7 @@ Opens with the shop button or the **B** key. Everything is bought with cups.
 
 ## Newcomer tutorial
 
-A newcomer is someone who has not finished the tutorial, has no cups and no rebirths, and has fewer than 1,000 speed points. Four steps guide them:
+A newcomer is someone who has not finished the tutorial. A child who leaves in the middle of it sees it again from the first step on the next visit. Cups do not count as "already played": the daily reward gives one on the very first visit. (Saves made before the tutorial existed have no such mark; there a player with cups, a rebirth or 1,000 speed points is not a newcomer.) Four steps guide them:
 
 1. Go to a treadmill (an arrow and a label show which one).
 2. Stand on it for 6 seconds.

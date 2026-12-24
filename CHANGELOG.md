@@ -20,6 +20,7 @@ The factory adds one line here for every change: the date and what changed for t
 - 2026-12-24: no update. Publishing stopped before anything reached Roblox: the pipeline's Roblox key was rejected. The night's text fix was taken back out of `main`. Nothing changed in the game.
 - 2026-12-24: for players who see the game in Ukrainian, the pet line in the shop now reads correctly for every pet ("швидкість росте ×5 швидше"). Before, the Baby dragon, the Ice dragon and the Unicorn said "в 5 рази", "в 6 рази", "в 8 рази", which is a grammar mistake. Nothing changed in English.
 - 2026-12-24: a close call. Once per race, when the tornado is about to catch you, you get a short speed burst by itself (running ×1.25 for 2 seconds) and the message "💨 The tornado is close! Speed burst!".
+- 2026-12-24: a newcomer who left before finishing the tutorial sees it again on the next visit, from the first step. Before, the cup from the daily reward made the game think they had already played, and the tutorial never came back.
 
 ## v17 — 2026-12-16
 
