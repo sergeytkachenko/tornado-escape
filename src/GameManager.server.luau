@@ -3192,7 +3192,7 @@ do
 		local power = ""
 		if not item.light then
 			if charges > 0 and type(gem) == "string" then
-				power = Config.gemPower(gem, main.Position.Z)
+				power = Config.gemPower(gem, item.parts[1].Position.Z)
 				p:SetAttribute("GemLeft", charges - 1)
 			else
 				shieldSaves(p)
