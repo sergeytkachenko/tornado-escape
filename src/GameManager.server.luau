@@ -80,7 +80,7 @@ do
 	local function decorate(what, build)
 		local ok, err = pcall(build)
 		if not ok then
-			warn("Light, skipping " .. what .. ": " .. tostring(err))
+			warn("[light]", what, err)
 		end
 	end
 	local function effect(class, props)
@@ -91,7 +91,7 @@ do
 		e.Parent = if class == "Clouds" then workspace.Terrain else Lighting -- хмари видно лише в Terrain
 	end
 
-	decorate("warm light", function()
+	decorate("warmLight", function()
 		Lighting.Ambient = Color3.fromRGB(96, 100, 118)
 		Lighting.ColorShift_Top = Color3.fromRGB(38, 30, 12) -- освітлене сонцем трохи тепліше
 		atmosphere.Glare = 0.2
@@ -107,7 +107,7 @@ do
 	decorate("bloom", function()
 		effect("BloomEffect", { Intensity = 0.25, Size = 18, Threshold = 1.6 })
 	end)
-	decorate("sun rays", function()
+	decorate("sunRays", function()
 		effect("SunRaysEffect", { Intensity = 0.07, Spread = 0.6 })
 	end)
 	-- Соковитіші кольори. Затемнення бурі — окремий ефект StormTint на клієнті.
