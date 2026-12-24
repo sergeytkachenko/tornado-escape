@@ -13,7 +13,6 @@ Write here. The higher up, the sooner it gets done.
 The factory does not publish these by itself. It can prepare a pull request, and the owner merges it.
 
 - [ ] Team boost and lobby piñata: runners close together get a small speed boost, and when two or more escape, a piñata in the lobby gives speed to everyone. Needs two players on a server, so it waits until the game has them
-- [ ] Bonus cups when a friend is on the same server, and an invite button. No chat needed
 - [ ] Your best distance, shown before each race, so there is a goal even when the tornado always wins
 - [ ] Funnel analytics: joined, stood on a treadmill, first race, first purchase. Shows where newcomers leave; today we are guessing
 - [ ] Landmarks along the track, two or three for each theme (a windmill on the meadow, a snowman in winter, a billboard in the city), and flags at the finish. More for the tornado to toss. Try it on a phone first: every tossed object costs frame rate
@@ -58,6 +57,7 @@ Ideas from the 2026-12-24 brainstorm (Claude and Gemini) that we do not plan, wi
 
 Here the factory records what is already in the game, with the date.
 
+- [x] 2026-12-24: one more cup for every escape while a friend is on the same server, and an invite button in the 🎁 window
 - [x] 2026-12-24: gifts for playing (three a day, 5 minutes apart) and a visible seven-day calendar of the daily reward
 - [x] 2026-12-24: tornado hats: sunglasses from level 3, a pirate hat from level 5, a crown from level 10; escaping the tornado gives the player the same hat
 - [x] 2026-12-24: trophy plaza: golden statues in the lobby for 300, 600 and 1200 cups, so there is something to save for after the Unicorn. They give no speed, so the balance stays the same

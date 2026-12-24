@@ -93,6 +93,7 @@ The stronger the tornado, the sillier it looks. Whoever escapes it gets the same
 
 - Cups: as many as the tornado level. Twice as many in a golden race.
 - First place gets one and a half times as many cups, if at least two players ran. Bots do not count for this.
+- One more cup if a Roblox friend is on the same server, for both of them. They do not have to run in the same race. The reward is for playing together, not for sending an invite.
 - Speed: 80 × tornado level, plus 1 for every 20 studs of the track (200 for the whole track), the same rate a caught runner gets. So escaping never gives less speed than being caught.
 
 ### Track pickups
@@ -174,7 +175,7 @@ Opens with the shop button or the **B** key. Everything is bought with cups.
 
 - **Daily reward.** For the first visit of the day: cups and speed. The more days in a row, the bigger it is (up to 7 days).
 - **Gifts for playing.** Three a day: after 5 minutes in the game, 5 more and 5 more. They hold 1, 2 and 3 cups. The count of opened gifts is kept until the next day; the timer starts again on every visit. There are only three on purpose: the game should not reward a child for sitting in it for long.
-- **Gifts window.** The 🎁 button shows the time to the next gift and turns gold when it is ready. The window has the seven-day calendar and the three gifts.
+- **Gifts window.** The 🎁 button shows the time to the next gift and turns gold when it is ready. The window has the seven-day calendar, the three gifts and a button to invite a friend. The invite window is Roblox's own; a player who may not send invites does not see the button.
 - **Daily quests.** Three of six quests. 2 cups for each, 3 more for all three.
 
 | Quest, as the game shows it | Goal |

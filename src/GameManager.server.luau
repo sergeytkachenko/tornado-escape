@@ -2942,6 +2942,70 @@ local function recordTime(p, elapsed)
 	notifyEvent:FireClient(p, note, Color3.fromRGB(150, 225, 255))
 end
 
+----------------------------------------------------------------------
+-- Друзі на сервері: поки поруч є друг із Roblox, кожна втеча дає ще Config.FRIEND_CUPS кубків
+----------------------------------------------------------------------
+local friendsHere = {} -- [player] = { [друг] = true }
+
+local function setFriend(p, friend)
+	friendsHere[p] = friendsHere[p] or {}
+	if friendsHere[p][friend] then
+		return
+	end
+	friendsHere[p][friend] = true
+	p:SetAttribute("FriendHere", true) -- вікно подарунків показує, що бонус діє
+	sfxEvent:FireClient(p, "chime")
+	notifyEvent:FireClient(
+		p,
+		("🤝 Your friend %s is here! +%d 🏆 for every escape"):format(friend.Name, Config.FRIEND_CUPS),
+		Color3.fromRGB(140, 230, 140)
+	)
+end
+
+local function findFriends(p)
+	for _ = 1, 3 do -- запит до Roblox інколи не вдається, тож пробуємо ще
+		local ok, list = pcall(function()
+			return p:GetFriendsInServerAsync()
+		end)
+		if not p.Parent then
+			return
+		end
+		if ok then
+			for _, friend in list do
+				if friend.Parent == Players then
+					setFriend(p, friend)
+					setFriend(friend, p)
+				end
+			end
+			return
+		end
+		task.wait(10)
+	end
+end
+
+local function welcomeFriends(p)
+	task.wait(8) -- після щоденної нагороди, щоб повідомлення не злились
+	if p.Parent then
+		findFriends(p)
+	end
+end
+Players.PlayerAdded:Connect(welcomeFriends)
+for _, p in Players:GetPlayers() do
+	task.spawn(welcomeFriends, p)
+end
+
+Players.PlayerRemoving:Connect(function(p)
+	friendsHere[p] = nil
+	for other, list in friendsHere do
+		if list[p] then
+			list[p] = nil
+			if not next(list) then
+				other:SetAttribute("FriendHere", false)
+			end
+		end
+	end
+end)
+
 local function finishPlayer(p, elapsed)
 	participants[p] = "finished"
 	dropShield(p)
@@ -2976,6 +3040,11 @@ local function finishPlayer(p, elapsed)
 		note,
 		Color3.fromRGB(255, 215, 60)
 	)
+	if s and p:GetAttribute("FriendHere") then
+		s.cups.Value += Config.FRIEND_CUPS
+		s.totalCups.Value += Config.FRIEND_CUPS
+		notifyEvent:FireClient(p, ("🤝 Playing with a friend: +%d 🏆"):format(Config.FRIEND_CUPS), Color3.fromRGB(140, 230, 140))
+	end
 	recordTime(p, elapsed)
 	tutorialRaced(p)
 	questAdd(p, "win", 1)

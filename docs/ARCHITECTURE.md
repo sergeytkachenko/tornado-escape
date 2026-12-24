@@ -81,6 +81,7 @@ Everything lives in ReplicatedStorage.
 | `BestTime` | The fastest escape in seconds, 0 if there is none yet |
 | `DailyStreak` | Which day in a row it is, 1 to 7 |
 | `Gifts`, `GiftAt` | Gifts for playing opened today; the server time the next one is ready, 0 if there are no more today |
+| `FriendHere` | A Roblox friend is on the same server |
 | `Shield` | Has a shield from the track |
 | `Boosted` | A speed boost is active |
 | `TutorialStep` | Tutorial step: 1 go to the treadmill, 2 train, 3 escape, 4 shop, 0 done |
