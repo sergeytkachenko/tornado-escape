@@ -534,6 +534,7 @@ local ROOF_COLORS = {
 local sceneryFolder
 local destructibles = {}
 local nextDestructible = 1
+local roadObstacles = {} -- { x, z } перешкод на дорозі: боти-бігуни їх перестрибують
 
 local CITY_COLORS = {
 	Color3.fromRGB(120, 130, 145),
@@ -609,6 +610,7 @@ local function buildScenery(themeId)
 	sceneryFolder.Name = "Scenery"
 	sceneryFolder.Parent = map
 	destructibles = {}
+	roadObstacles = {}
 	local rng = Random.new()
 	local minX = W / 2 + 16
 	local maxX = GROUND_W / 2 - 20
@@ -710,8 +712,10 @@ local function buildScenery(themeId)
 	while z < FINISH_Z - 80 do
 		for _ = 1, 2 do
 			local oz = z + rng:NextNumber(-20, 20)
-			local parts = makeObstacle(themeId, rng:NextNumber(-W / 2 + 8, W / 2 - 8), oz, rng, sceneryFolder)
+			local ox = rng:NextNumber(-W / 2 + 8, W / 2 - 8)
+			local parts = makeObstacle(themeId, ox, oz, rng, sceneryFolder)
 			table.insert(destructibles, { z = oz, parts = parts })
+			table.insert(roadObstacles, { x = ox, z = oz })
 		end
 		z += Config.JUMP_BAR_STEP
 	end
@@ -1959,7 +1963,9 @@ local hazardFolder
 local goldenRound = false
 local roundEvent = "none" -- подія поточного забігу
 local roundCount = 0 -- скільки гравців стартувало
-local roundPlace = 0 -- скільки вже фінішувало
+local roundPlace = 0 -- скільки вже фінішувало, разом із ботами (для медалі)
+local roundRealPlace = 0 -- скільки фінішувало гравців (для кубків за перше місце)
+local roundBots = {} -- боти-бігуни поточного забігу
 local PLACE_MEDALS = { "🥇 1st place!", "🥈 2nd place!", "🥉 3rd place!" }
 
 local function lightningStrike(x, z)
@@ -2232,6 +2238,177 @@ local function collectPickups(list, p, root, fromZ)
 	end
 end
 
+----------------------------------------------------------------------
+-- Боти-бігуни: коли гравців у забігу мало, поруч біжать прості фігурки, щоб було кого обганяти.
+-- Вони нічого не забирають у гравців: не беруть бонусів, не отримують кубків і не міняють рівень торнадо.
+-- Сервер рухає лише тулуб, решта деталей приварена до нього.
+----------------------------------------------------------------------
+local BOT_LANES = { -14, 14, -41 } -- між смугами прискорювачів, щоб фігурка їх не затуляла
+local BOT_BODY_Y = 3.1 -- висота тулуба, коли ноги стоять на дорозі
+
+local function makeBot(def, x, z)
+	local model = Instance.new("Model")
+	model.Name = "BotRunner"
+	local bodyCF = CFrame.new(x, BOT_BODY_Y, z)
+	local body = part({
+		Name = "BotBody",
+		Size = Vector3.new(2.4, 2.2, 1.4),
+		CFrame = bodyCF,
+		Color = def.color,
+		Material = Enum.Material.SmoothPlastic,
+		CanCollide = false,
+		CanQuery = false,
+		CanTouch = false,
+	}, model)
+	model.PrimaryPart = body
+
+	local function add(name, size, offset, color)
+		local p = part({
+			Name = name,
+			Size = size,
+			CFrame = bodyCF * offset,
+			Color = color,
+			Material = Enum.Material.SmoothPlastic,
+			Anchored = false,
+			Massless = true,
+			CanCollide = false,
+			CanQuery = false,
+			CanTouch = false,
+		}, model)
+		local weld = Instance.new("WeldConstraint")
+		weld.Part0 = body
+		weld.Part1 = p
+		weld.Parent = p
+		return p
+	end
+
+	local head = add("BotHead", Vector3.new(2, 2, 2), CFrame.new(0, 2.1, 0), def.color)
+	add("BotLeg", Vector3.new(1, 2, 1), CFrame.new(-0.65, -2.1, 0), def.accent)
+	add("BotLeg", Vector3.new(1, 2, 1), CFrame.new(0.65, -2.1, 0), def.accent)
+	add("BotArm", Vector3.new(0.7, 2, 0.7), CFrame.new(-1.55, 0, 0), def.accent)
+	add("BotArm", Vector3.new(0.7, 2, 0.7), CFrame.new(1.55, 0, 0), def.accent)
+
+	-- Замість обличчя й імені: великий значок над головою, його видно здалеку й ззаду
+	local sign = Instance.new("BillboardGui")
+	sign.Size = UDim2.fromScale(4.5, 4.5)
+	sign.StudsOffset = Vector3.new(0, 3.4, 0)
+	sign.MaxDistance = 500
+	sign.Parent = head
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.fromScale(1, 1)
+	label.BackgroundTransparency = 1
+	label.TextScaled = true
+	label.Text = def.icon
+	label.Parent = sign
+	return model, body
+end
+
+-- Що бот перестрибує на своїй смузі: бар'єри впоперек дороги й перешкоди, які стоять на його шляху
+local function botHurdles(x)
+	local list = {}
+	local barZ = START_Z + 150
+	while barZ < FINISH_Z - 60 do
+		table.insert(list, { z = barZ, height = 4.5 })
+		barZ += Config.JUMP_BAR_STEP
+	end
+	for _, obstacle in roadObstacles do
+		if math.abs(obstacle.x - x) < 10.5 then -- половина машини, половина бота й те, як він хитається
+			table.insert(list, { z = obstacle.z, height = 10 })
+		end
+	end
+	table.sort(list, function(a, b)
+		return a.z < b.z
+	end)
+	return list
+end
+
+local function spawnBots(runners)
+	roundBots = {}
+	local want = math.min(#Config.BOTS, Config.BOT_FILL_TO - #runners)
+	if want <= 0 then
+		return
+	end
+	-- Боти рівняються на середню швидкість бігу гравців цього забігу
+	local sum = 0
+	for _, p in runners do
+		local s = stats[p]
+		sum += Config.walkSpeedFor(if s then s.speed.Value else 0, p:GetAttribute("TrailBoost") or 0)
+	end
+	local pace = sum / #runners
+	for i = 1, want do
+		local def = Config.BOTS[i]
+		local x = BOT_LANES[(i - 1) % #BOT_LANES + 1]
+		local z = START_Z + 8
+		local model, body = makeBot(def, x, z)
+		model.Parent = hazardFolder
+		table.insert(roundBots, {
+			model = model,
+			body = body,
+			x = x,
+			z = z,
+			speed = math.min(Config.MAX_WALKSPEED, pace * def.pace),
+			parkZ = FINISH_Z + 24 + i * 8, -- де бот зупиняється за фінішем
+			hurdles = botHurdles(x),
+			nextHurdle = 1,
+			t = 0,
+			delay = 0.1 + math.random() * 0.4, -- стартує не всі разом, як живі бігуни
+			phase = math.random() * 6,
+			state = "running",
+		})
+	end
+end
+
+-- tz — де зараз торнадо. Бота, якого воно наздогнало, підкидає, як дерева й будинки.
+local function updateBots(dt, tz)
+	for _, bot in roundBots do
+		if bot.state == "caught" then
+			continue
+		end
+		bot.t += dt
+		local moving = false
+		if bot.state == "running" then
+			if bot.t > bot.delay then
+				bot.z += bot.speed * (1 + 0.05 * math.sin(bot.t * 0.9 + bot.phase)) * dt
+				moving = true
+			end
+			if bot.z < tz + Config.TORNADO_RADIUS then
+				bot.state = "caught"
+				bot.body.Anchored = false
+				bot.body.AssemblyLinearVelocity = Vector3.new(math.random(-50, 50), math.random(110, 170), math.random(0, 60))
+				bot.body.AssemblyAngularVelocity = Vector3.new(math.random(-6, 6), math.random(-6, 6), math.random(-6, 6))
+				Debris:AddItem(bot.model, 5)
+				continue
+			elseif bot.z >= FINISH_Z then
+				bot.state = "finished"
+				roundPlace += 1
+			end
+		elseif bot.z < bot.parkZ then
+			-- Після фінішу добігає до свого місця біля кубка й стає
+			bot.z = math.min(bot.parkZ, bot.z + bot.speed * dt)
+			moving = true
+		end
+
+		-- Стрибок: дуга над найближчими бар'єрами й перешкодами
+		local reach = math.clamp(bot.speed * 0.22, 9, 22)
+		local hurdles = bot.hurdles
+		while bot.nextHurdle <= #hurdles and hurdles[bot.nextHurdle].z < bot.z - reach do
+			bot.nextHurdle += 1
+		end
+		local hop = 0
+		for i = bot.nextHurdle, #hurdles do
+			local d = (hurdles[i].z - bot.z) / reach
+			if d >= 1 then
+				break
+			end
+			hop = math.max(hop, hurdles[i].height * (1 - d * d))
+		end
+		local bob = if moving then math.abs(math.sin(bot.t * 9 + bot.phase)) * 0.5 else 0
+		local sway = if moving then math.sin(bot.t * 1.3 + bot.phase) * 1.5 else 0
+		local lean = if moving then math.rad(12) else 0
+		bot.body.CFrame = CFrame.new(bot.x + sway, BOT_BODY_Y + hop + bob, bot.z) * CFrame.Angles(lean, 0, 0)
+	end
+end
+
 local function catchPlayer(p, hum, root)
 	participants[p] = "dead"
 	dropShield(p)
@@ -2255,13 +2432,15 @@ local function finishPlayer(p)
 	-- Кубки за втечу від торнадо: що сильніше торнадо, то більше кубків. У золотому забігу вдвічі більше.
 	local s = stats[p]
 	local cupsGain = levelValue.Value * Config.CUPS_PER_LEVEL * (goldenRound and 2 or 1)
-	-- Місця рахуються, коли біжать хоча б двоє. Перший отримує більше кубків.
+	-- Місця рахуються, коли біжать хоча б двоє, і боти теж займають місця: обігнав бота — маєш медаль.
+	-- Більше кубків за перше місце дають лише тоді, коли гравців хоча б двоє: боти цін не міняють.
 	roundPlace += 1
+	roundRealPlace += 1
 	local medal = nil
-	if roundCount >= 2 then
-		if roundPlace == 1 then
-			cupsGain = math.ceil(cupsGain * (1 + Config.PLACE_BONUS))
-		end
+	if roundCount >= 2 and roundRealPlace == 1 then
+		cupsGain = math.ceil(cupsGain * (1 + Config.PLACE_BONUS))
+	end
+	if roundCount + #roundBots >= 2 then
 		medal = PLACE_MEDALS[roundPlace]
 	end
 	if s then
@@ -2323,6 +2502,7 @@ local function runRound()
 	roundEvent = event
 	roundCount = count
 	roundPlace = 0
+	roundRealPlace = 0
 
 	buildScenery(themeId)
 	if hazardFolder then
@@ -2342,6 +2522,7 @@ local function runRound()
 		teleport(p, Vector3.new(math.random(-half, half), 4, START_Z + math.random(2, 14)))
 		roundStartEvent:FireClient(p)
 	end
+	spawnBots(runners)
 
 	local theme = THEMES[themeId]
 	local info = if event ~= "none"
@@ -2423,6 +2604,7 @@ local function runRound()
 				end
 			end
 		end
+		updateBots(dt, tz)
 
 		-- Небезпеки події з'являються попереду випадкового гравця, який ще біжить
 		if elapsed >= nextHazard and #alive > 0 then
@@ -2517,9 +2699,11 @@ local function runRound()
 		tz += speed * dt
 		updateTornado(tz, t)
 		destroyUpTo(tz + Config.TORNADO_RADIUS)
+		updateBots(dt, tz)
 	end
 	tornado.Parent = nil
 	participants = {}
+	roundBots = {}
 	if hazardFolder then
 		hazardFolder:Destroy()
 		hazardFolder = nil
