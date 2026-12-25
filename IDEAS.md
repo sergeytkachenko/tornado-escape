@@ -42,7 +42,6 @@ Small ideas the factory noticed by itself and has not done yet.
 
 - [ ] A seventh daily quest ("Run in 3 races"), so the three quests of the day stop alternating between the same two sets. Needs the owner: `tests/unit/balance_spec.luau` requires exactly six quests
 - [ ] Decide whether a cup picked up on the track in a golden race should count double. The event says "cups ×2", but only the finish reward is doubled; a track cup still gives +1. A balance decision for the owner
-- [ ] A runner who resets their character in the middle of a race keeps the 🛡️ mark in the lobby until the race ends for everyone: the `Died` handler marks them as out before the race loop can drop the shield. Shows only with two or more players; a small server fix for another night
 - [ ] Lucky cup: one of the three cups at the edge of the track is bigger and golden and gives 2 cups. Easy, adds little; goes together with the golden-race decision above
 
 ## Not in the game: for the owner
@@ -69,6 +68,7 @@ Ideas from the 2026-12-24 brainstorm (Claude and Gemini) that we do not plan, wi
 
 Here the factory records what is already in the game, with the date.
 
+- [x] 2026-12-25: (factory's own find, a bug) a runner who resets their character in the middle of a race loses the unused shield and gem charges at once; before, the 🛡️ mark stayed on in the lobby until the race ended for everyone
 - [x] 2026-12-24: results table after the race: place, name, time or distance, cups; bots are in it too
 - [x] 2026-12-24: newcomer statistics in Creator Hub → Analytics → Funnel: joined, trained, raced, escaped, and bought something
 - [x] 2026-12-24: one more cup for every escape while a friend is on the same server, and an invite button in the 🎁 window

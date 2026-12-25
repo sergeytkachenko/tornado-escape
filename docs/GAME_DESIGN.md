@@ -129,7 +129,7 @@ When the race is over, everyone who ran sees a small table in the lobby for 9 se
 | Shield | 7 of them | Saves you from one hit by lightning, a rock or a twister. Goes to whoever gets there first. A runner who already holds a shield does not take another one: it stays for those behind |
 | Cup | 3 at the edges of the track | +1 cup. Goes to whoever gets there first |
 
-An unused shield disappears as soon as your own race is over: at the finish or when the tornado catches you. It is not carried into the lobby.
+An unused shield disappears as soon as your own race is over: at the finish, when the tornado catches you, or when you reset your character in the middle of a race. It is not carried into the lobby. Unused gem charges go the same way.
 
 ### Events
 
