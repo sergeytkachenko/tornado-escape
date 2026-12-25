@@ -3531,6 +3531,10 @@ local function runRound()
 						notifyEvent:FireClient(p, "💨 The tornado is close! Speed burst!", Color3.fromRGB(120, 230, 255))
 					end
 				end
+			elseif state == "dead" then
+				-- Хто сам скинув персонажа посеред забігу, того вибуття помітив обробник Died, а не цей цикл:
+				-- щит і заряди каменя забираємо тут, щоб позначка не висіла в лобі до кінця забігу
+				dropShield(p)
 			end
 		end
 		updateBots(dt, tz)
