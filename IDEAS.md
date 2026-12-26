@@ -68,6 +68,7 @@ Ideas from the 2026-12-24 brainstorm (Claude and Gemini) that we do not plan, wi
 
 Here the factory records what is already in the game, with the date.
 
+- [x] 2026-12-26: (factory's own find, a bug) the third row of gems stands 2850 studs after the start instead of 2800, halfway between two rows of heavy obstacles like the other two rows; before, a heavy obstacle could stand up to 5 studs in front of a gem
 - [x] 2026-12-25: (factory's own find, a bug) a runner who resets their character in the middle of a race loses the unused shield and gem charges at once; before, the 🛡️ mark stayed on in the lobby until the race ended for everyone
 - [x] 2026-12-24: results table after the race: place, name, time or distance, cups; bots are in it too
 - [x] 2026-12-24: newcomer statistics in Creator Hub → Analytics → Funnel: joined, trained, raced, escaped, and bought something

@@ -64,7 +64,7 @@ Flying obstacles push nobody: they are drawn by each device and do not take part
 
 ### Gems of power
 
-A gem changes what happens to heavy obstacles. Gems stand on the track in rows of three different ones, 120, 1500 and 2800 studs after the start. Run through one: it works for the next 3 heavy obstacles, and the runner does not fall. Only one gem can be taken from a row, and a new one replaces the old. Small stones of the same color circle around the runner, one for each hit left. The hits last until the end of the race.
+A gem changes what happens to heavy obstacles. Gems stand on the track in rows of three different ones, 120, 1500 and 2850 studs after the start, each row halfway between two rows of heavy obstacles, so no crate stands right in front of a gem. Run through one: it works for the next 3 heavy obstacles, and the runner does not fall. Only one gem can be taken from a row, and a new one replaces the old. Small stones of the same color circle around the runner, one for each hit left. The hits last until the end of the race.
 
 | Gem | Sign | What the obstacle does |
 | --- | --- | --- |
