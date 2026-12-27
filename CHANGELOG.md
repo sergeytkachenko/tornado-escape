@@ -42,6 +42,7 @@ The factory adds one line here for every change: the date and what changed for t
 - 2026-12-24: five more gems of power. Jelly turns a crate into a trampoline, Ice makes it slide and knock others down, Gravity lifts it into a tiny space, Magic turns it into chickens, and Rainbow is a surprise every time. Three different gems stand in a row, and you choose which one to run through.
 - 2026-12-25: a runner who resets their character in the middle of a race no longer keeps the shield mark 🛡️ and the gem charges in the lobby while friends are still running. They go away at once, as they do at the finish or when the tornado catches you.
 - 2026-12-26: the third row of gems on the track moved 50 studs further, to a clear spot. Before, a crate, a rock or a car could stand right in front of a gem there, and a runner going for the gem ran into it and fell.
+- 2026-12-27: speed boosts, shields and cups on the track no longer end up under a crate, a rock, an ice block or a car. Before, in about two races out of three one of them stood right where a heavy obstacle was, and a runner going for it ran into the obstacle and fell.
 
 ## v17 — 2026-12-16
 
