@@ -129,6 +129,8 @@ When the race is over, everyone who ran sees a small table in the lobby for 9 se
 | Shield | 7 of them | Saves you from one hit by lightning, a rock or a twister. Goes to whoever gets there first. A runner who already holds a shield does not take another one: it stays for those behind |
 | Cup | 3 at the edges of the track | +1 cup. Goes to whoever gets there first |
 
+A pickup is never put where a heavy obstacle stands (a crate, a rock, an ice block or a car closer than 10 studs sideways and 14 along the track): a boost or a shield takes another lane, a cup another spot. Light things do not count: they do not knock a runner down.
+
 An unused shield disappears as soon as your own race is over: at the finish, when the tornado catches you, or when you reset your character in the middle of a race. It is not carried into the lobby. Unused gem charges go the same way.
 
 ### Events

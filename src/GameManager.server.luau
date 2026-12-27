@@ -2865,16 +2865,46 @@ local function makePickup(kind, x, z, gem)
 	return { kind = kind, x = x, z = z, part = item, used = {}, gem = gem }
 end
 
+-- Чи стоїть важка перешкода (ящик, скеля, брила, машина) просто на цьому місці або впритул до нього
+local function crateAt(x, z)
+	for _, obstacle in roadObstacles do
+		if
+			not obstacle.light
+			and math.abs(obstacle.x - x) < Config.PICKUP_CLEAR_SIDE
+			and math.abs(obstacle.z - z) < Config.PICKUP_CLEAR_ALONG
+		then
+			return true
+		end
+	end
+	return false
+end
+
+-- Випадкова смуга для бонуса, де він не опиниться під ящиком. skip — номер смуги, яку брати не можна.
+-- Якщо зайняті всі, бере будь-яку: бонусів на трасі має бути стільки ж, як завжди.
+local function freeLane(lanes, z, skip: number?)
+	local free, any = {}, {}
+	for i, x in lanes do
+		if i ~= skip then
+			table.insert(any, i)
+			if not crateAt(x, z) then
+				table.insert(free, i)
+			end
+		end
+	end
+	local pool = if #free > 0 then free else any
+	return pool[math.random(#pool)]
+end
+
 local function spawnPickups()
 	local list = {}
 	local lanes = { -28, 0, 28 }
 	local n = 0
 	for z = START_Z + 200, FINISH_Z - 150, Config.PICKUP_STEP do
 		n += 1
-		local lane = math.random(3)
+		local lane = freeLane(lanes, z)
 		table.insert(list, makePickup("boost", lanes[lane], z))
 		if n % 3 == 0 then
-			local other = (lane + math.random(2) - 1) % 3 + 1 -- інша смуга, ніж у прискорювача
+			local other = freeLane(lanes, z + 40, lane) -- інша смуга, ніж у прискорювача
 			table.insert(list, makePickup("shield", lanes[other], z + 40))
 		end
 	end
@@ -2887,7 +2917,14 @@ local function spawnPickups()
 	end
 	for _ = 1, Config.TRACK_CUPS do
 		local side = if math.random() < 0.5 then -1 else 1
-		table.insert(list, makePickup("cup", side * 38, math.random(START_Z + 300, FINISH_Z - 200)))
+		local z = math.random(START_Z + 300, FINISH_Z - 200)
+		for _ = 1, 5 do -- кубок теж не ховаємо за ящиком: шукаємо інше місце
+			if not crateAt(side * 38, z) then
+				break
+			end
+			z = math.random(START_Z + 300, FINISH_Z - 200)
+		end
+		table.insert(list, makePickup("cup", side * 38, z))
 	end
 	return list
 end
