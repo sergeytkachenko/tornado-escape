@@ -10,6 +10,7 @@ Language.UKRAINIAN = {
 	{ "Rainbow trail", "Веселковий слід" },
 	{ "Gold trail", "Золотий слід" },
 	{ "Star trail", "Зоряний слід" },
+	{ "Candy trail", "Цукерковий слід" },
 	{ "Puppy", "Песик" },
 	{ "Kitty", "Котик" },
 	{ "Bunny", "Зайчик" },

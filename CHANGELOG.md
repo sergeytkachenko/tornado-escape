@@ -43,6 +43,7 @@ The factory adds one line here for every change: the date and what changed for t
 - 2026-12-25: a runner who resets their character in the middle of a race no longer keeps the shield mark 🛡️ and the gem charges in the lobby while friends are still running. They go away at once, as they do at the finish or when the tornado catches you.
 - 2026-12-26: the third row of gems on the track moved 50 studs further, to a clear spot. Before, a crate, a rock or a car could stand right in front of a gem there, and a runner going for the gem ran into it and fell.
 - 2026-12-27: speed boosts, shields and cups on the track no longer end up under a crate, a rock, an ice block or a car. Before, in about two races out of three one of them stood right where a heavy obstacle was, and a runner going for it ran into the obstacle and fell.
+- 2026-12-28: the shop has a new Candy trail for 60 cups: pink, white and mint. It adds +40 to running speed and is the best trail now, so there is something to save cups for after the Star trail (35).
 
 ## v17 — 2026-12-16
 
