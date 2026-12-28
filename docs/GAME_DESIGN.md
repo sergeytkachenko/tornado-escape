@@ -167,6 +167,7 @@ Opens with the shop button or the **B** key. Everything is bought with cups.
 | Rainbow | 12 | +15 |
 | Gold | 20 | +22 |
 | Star | 35 | +30 |
+| Candy | 60 | +40 |
 
 **Pets** multiply speed gain:
 

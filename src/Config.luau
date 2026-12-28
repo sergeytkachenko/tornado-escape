@@ -113,6 +113,13 @@ Config.TRAILS = {
 		boost = 30,
 		colors = { Color3.fromRGB(200, 225, 255), Color3.fromRGB(125, 95, 255), Color3.fromRGB(45, 25, 120) },
 	},
+	{
+		id = "candy",
+		name = "Candy trail",
+		price = 60,
+		boost = 40,
+		colors = { Color3.fromRGB(255, 250, 250), Color3.fromRGB(255, 140, 200), Color3.fromRGB(130, 235, 215) },
+	},
 }
 
 -- Улюбленці: бігають поруч і множать приріст швидкості. Купуються за кубки.

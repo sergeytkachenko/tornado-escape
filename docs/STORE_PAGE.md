@@ -24,7 +24,7 @@ HOW TO PLAY
 4. Spend cups in the shop (B).
 
 IN THE GAME
-• 7 trails that make you faster
+• 8 trails that make you faster
 • 7 pets that run with you
 • 3 worlds: Desert, Winter, City
 • Race events: lightning, wind, falling rocks, twisters, fog, golden race
@@ -58,7 +58,7 @@ Made for kids 5–8. Simple controls, nothing scary, no Robux purchases.
 4. За кубки купуй усе в магазині (B).
 
 У ГРІ
-• 7 слідів, які роблять тебе швидшим
+• 8 слідів, які роблять тебе швидшим
 • 7 улюбленців, які біжать поруч
 • 3 світи: Пустеля, Зима, Місто
 • Події забігу: гроза, вітер, каміння, смерчі, туман, золотий забіг
