@@ -581,6 +581,10 @@ local function main()
 		check(label .. " bot runners join", d("BotRunner") == botsWanted, ("%d expected %d"):format(d("BotRunner"), botsWanted))
 		-- Привид найкращого забігу біжить лише в того, хто вже втікав
 		local best0 = player:GetAttribute("BestTime") or 0
+		-- Рекорд відстані: прапорець на смужці й нагадування перед стартом лише в того, хто бігав, але ще не втікав
+		local meters0 = player:GetAttribute("BestMeters") or 0
+		local flagWanted = meters0 > 0 and meters0 < Config.TRACK_LENGTH
+		check(label .. " best run reminder", sawNote("Your best run", notes0) == flagWanted, meters0)
 		task.wait(0.2)
 		local ghost = workspace:FindFirstChild("BestGhost")
 		check(label .. " ghost of the best run", (ghost ~= nil) == (best0 > 0), best0)
@@ -596,6 +600,8 @@ local function main()
 			local hud = player.PlayerGui.TornadoHUD
 			task.wait(0.3)
 			check(label .. " race bar shown", hud.RaceBar.Visible and hud.RaceBar:FindFirstChild("Me") ~= nil, hud.RaceBar.Visible)
+			local flag = hud.RaceBar:FindFirstChild("Best")
+			check(label .. " best run flag", flag ~= nil and flag.Visible == flagWanted, flag and flag.Visible)
 			check(label .. " countdown says go", hud.Countdown.Text == "RUN!", hud.Countdown.Text)
 		end
 		if event == "lightning" then
@@ -613,6 +619,10 @@ local function main()
 				return sawNote("caught you", notes0)
 			end, 30)
 			check(label .. " caught note", caught, notes[#notes])
+			-- Хто вже втікав, у того рекорд — уся траса, і спійманий забіг його не міняє
+			local meters1 = player:GetAttribute("BestMeters") or 0
+			check(label .. " best run kept", meters1 >= meters0 and (meters1 > 0 or not caught), ("%d -> %d"):format(meters0, meters1))
+			check(label .. " best run note", sawNote("New best run", notes0) == (meters0 > 0 and meters1 > meters0), ("%d -> %d"):format(meters0, meters1))
 			-- Перед тим як торнадо наздожене, раз за забіг буває ривок
 			check(label .. " close-call burst note", sawNote("tornado is close", notes0), notes[#notes])
 			check(label .. " flung event", flungs > flungs0, flungs - flungs0)
@@ -788,6 +798,7 @@ local function main()
 		end
 		local best1 = player:GetAttribute("BestTime") or 0
 		check(label .. " best time saved", best1 > 0 and (best0 == 0 or best1 <= best0), ("%.1f -> %.1f"):format(best0, best1))
+		check(label .. " best run is the whole track", player:GetAttribute("BestMeters") == Config.TRACK_LENGTH, player:GetAttribute("BestMeters"))
 		local album = "," .. (player:GetAttribute("Stickers") or "") .. ","
 		check(label .. " theme sticker", string.find(album, ",theme_" .. theme .. ",", 1, true) ~= nil, album)
 		if event == "lightning" then

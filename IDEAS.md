@@ -13,7 +13,6 @@ Write here. The higher up, the sooner it gets done.
 The factory does not publish these by itself. It can prepare a pull request, and the owner merges it.
 
 - [ ] Team boost and lobby piñata: runners close together get a small speed boost, and when two or more escape, a piñata in the lobby gives speed to everyone. Needs two players on a server, so it waits until the game has them
-- [ ] Your best distance, shown before each race, so there is a goal even when the tornado always wins
 - [ ] Landmarks along the track, two or three for each theme (a windmill on the meadow, a snowman in winter, a billboard in the city), and flags at the finish. More for the tornado to toss. Try it on a phone first: every tossed object costs frame rate
 - [ ] A lighter tornado for weak phones: fewer smoke sources and funnel parts (now 53 smoke sources and more than 100 moving parts). First find out whether the game lags on a phone, because this changes the look
 - [ ] A short phone vibration on a rhythm hit, a pickup and a stun
@@ -68,6 +67,7 @@ Ideas from the 2026-12-24 brainstorm (Claude and Gemini) that we do not plan, wi
 
 Here the factory records what is already in the game, with the date.
 
+- [x] 2026-12-29: (from "Big ideas") your best distance: a message before each race, a 🚩 on the race bar and a "New best run" message for getting further, saved between visits; gone after the first escape, when the ghost takes over
 - [x] 2026-12-28: (factory's own idea) Candy trail for 60 cups (+40), pricier than the Star trail (35, +30), so the Trails tab has something to save for again
 - [x] 2026-12-27: (factory's own find, a bug) a speed boost, a shield or a cup is no longer put where a heavy obstacle stands: the boost and the shield take a free lane, the cup another spot; before, about two races out of three had a pickup with a crate right on it
 - [x] 2026-12-26: (factory's own find, a bug) the third row of gems stands 2850 studs after the start instead of 2800, halfway between two rows of heavy obstacles like the other two rows; before, a heavy obstacle could stand up to 5 studs in front of a gem
