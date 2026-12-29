@@ -90,7 +90,7 @@ local function fill(list, mine)
 			row.who.Text = item.name
 			row.score.Text = if item.time
 				then (if item.record then "⭐ %.1f s" else "%.1f s"):format(item.time)
-				else ("%d m"):format(item.meters)
+				else (if item.record then "⭐ %d m" else "%d m"):format(item.meters)
 			row.cups.Text = if item.cups then ("+%d 🏆"):format(item.cups) else ""
 		end
 	end

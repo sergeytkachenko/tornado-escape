@@ -1561,6 +1561,7 @@ local function saveData(p)
 			questDone = { s.quests[1].done, s.quests[2].done, s.quests[3].done },
 			stickers = listOf(s.stickers),
 			bestTime = s.bestTime,
+			bestMeters = s.bestMeters,
 		})
 		if topStore then
 			topStore:SetAsync(tostring(p.UserId), s.totalCups.Value)
@@ -1952,6 +1953,8 @@ shopRemote.OnServerInvoke = function(p, action, id)
 		-- Швидкість почалася з нуля, тож старий рекорд був би недосяжним: привид теж починає спочатку
 		s.bestTime = 0
 		p:SetAttribute("BestTime", 0)
+		s.bestMeters = 0
+		p:SetAttribute("BestMeters", 0)
 		refreshMult(p)
 		sfxEvent:FireClient(p, "chime")
 		award(p, { "rebirth" })
@@ -1991,6 +1994,7 @@ local function onPlayerAdded(p)
 	local equipped, petEquipped, hatEquipped = "", "", ""
 	local dailyDay, dailyStreak = 0, 0
 	local bestTime = 0 -- найшвидша втеча в секундах, 0 — ще не втікав
+	local bestMeters = 0 -- докуди гравець добігав найдалі, у студах від старту; 0 — ще не бігав
 	local data, loaded = loadData(p)
 	if type(data) == "table" then
 		rebirths.Value = tonumber(data.rebirths) or 0
@@ -2044,6 +2048,11 @@ local function onPlayerAdded(p)
 			equipped = data.equipped
 		end
 		bestTime = math.max(0, tonumber(data.bestTime) or 0)
+		bestMeters = math.clamp(math.floor(tonumber(data.bestMeters) or 0), 0, Config.TRACK_LENGTH)
+		-- Хто втікав ще до появи рекорду відстані, той уже пробіг усю трасу
+		if bestTime > 0 then
+			bestMeters = Config.TRACK_LENGTH
+		end
 		if type(data.stickers) == "table" then
 			for _, id in data.stickers do
 				if stickerIndex[id] then
@@ -2085,6 +2094,7 @@ local function onPlayerAdded(p)
 		giftAt = 0,
 		stickers = stickers,
 		bestTime = bestTime,
+		bestMeters = bestMeters,
 		dailyDay = dailyDay,
 		dailyStreak = dailyStreak,
 		canSave = loaded,
@@ -2107,6 +2117,7 @@ local function onPlayerAdded(p)
 	refreshPlaza()
 	pushStickers(p, s)
 	p:SetAttribute("BestTime", bestTime) -- клієнт малює привида з цим часом (Ghost)
+	p:SetAttribute("BestMeters", bestMeters) -- клієнт ставить прапорець на смужці забігу (HUD)
 	p:SetAttribute("TutorialStep", if tutorialDone then 0 else 1)
 	totalCups.Parent = p
 	rebirths.Parent = p
@@ -3153,15 +3164,32 @@ local function updateBots(dt, tz)
 	end
 end
 
+-- Рекорд відстані: докуди гравець добігав найдалі. Це мета для тих, кого торнадо поки що щоразу наздоганяє.
+-- Повертає true, коли побито старий рекорд (перший забіг ще не рекорд, бо порівнювати нема з чим).
+local function recordMeters(p, meters)
+	local s = stats[p]
+	if not s or meters <= s.bestMeters or p:GetAttribute("AdminFly") then
+		return false -- політ адміна рекордом не рахується
+	end
+	local beaten = s.bestMeters > 0
+	s.bestMeters = meters
+	p:SetAttribute("BestMeters", meters)
+	return beaten
+end
+
 local function catchPlayer(p, hum, root)
 	participants[p] = "dead"
 	dropShield(p)
-	local dist = math.max(0, math.floor(root.Position.Z - START_Z))
-	roundResults[p] = { meters = dist }
+	local dist = math.clamp(math.floor(root.Position.Z - START_Z), 0, Config.TRACK_LENGTH)
+	local record = recordMeters(p, dist)
+	roundResults[p] = { meters = dist, record = record }
 	local bonus = addSpeed(p, math.floor(dist / Config.DISTANCE_PER_BONUS))
 	flungEvent:FireClient(p, Vector3.new(math.random(-70, 70), 170, math.random(-30, 60)))
 	sfxEvent:FireClient(p, "caught")
 	notifyEvent:FireClient(p, ("The tornado caught you! +%d ⚡ for %d m"):format(bonus, dist), Color3.fromRGB(255, 90, 90))
+	if record then
+		notifyEvent:FireClient(p, ("⭐ New best run: %d m!"):format(dist), Color3.fromRGB(150, 225, 255))
+	end
 	tutorialRaced(p)
 	questAdd(p, "meters", dist)
 	award(p, { "race" })
@@ -3374,6 +3402,7 @@ local function finishPlayer(p, elapsed)
 		notifyEvent:FireClient(p, ("🤝 Playing with a friend: +%d 🏆"):format(Config.FRIEND_CUPS), Color3.fromRGB(140, 230, 140))
 	end
 	recordTime(p, elapsed)
+	recordMeters(p, Config.TRACK_LENGTH) -- втік, отже, пробіг усю трасу: далі мета вже привид із найкращим часом
 	tutorialRaced(p)
 	questAdd(p, "win", 1)
 	questAdd(p, "meters", Config.TRACK_LENGTH)
@@ -3487,6 +3516,11 @@ local function runRound()
 		p:SetAttribute("GemLeft", 0)
 		teleport(p, Vector3.new(math.random(-half, half), 4, START_Z + math.random(2, 14)))
 		roundStartEvent:FireClient(p)
+		-- Хто ще не втікав, тому перед стартом нагадуємо, докуди він добігав найдалі
+		local best = if stats[p] then stats[p].bestMeters else 0
+		if best > 0 and best < Config.TRACK_LENGTH then
+			notifyEvent:FireClient(p, ("🚩 Your best run: %d m. Beat it!"):format(best), Color3.fromRGB(150, 225, 255))
+		end
 	end
 	spawnBots(runners)
 

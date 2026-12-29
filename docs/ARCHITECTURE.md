@@ -83,6 +83,7 @@ Everything lives in ReplicatedStorage.
 | `Quests` | Daily quests as JSON |
 | `Stickers` | Ids of the stickers the player has, separated by commas |
 | `BestTime` | The fastest escape in seconds, 0 if there is none yet |
+| `BestMeters` | The furthest the player has run in a race, in meters from the start; the whole track after an escape, 0 if they have not raced yet |
 | `DailyStreak` | Which day in a row it is, 1 to 7 |
 | `Gifts`, `GiftAt` | Gifts for playing opened today; the server time the next one is ready, 0 if there are no more today |
 | `FriendHere` | A Roblox friend is on the same server |
@@ -147,6 +148,7 @@ worlds                     bought worlds
 dailyDay, dailyStreak      daily reward
 tutorialDone               tutorial finished
 questDay, questProgress, questDone   daily quests
+bestTime, bestMeters       records: fastest escape, furthest run
 ```
 
 Rules:

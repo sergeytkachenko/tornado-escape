@@ -548,6 +548,9 @@ do
 	local tornadoMark = marker("Tornado", "🌪️")
 	local meMark = marker("Me", "🏃")
 	meMark.ZIndex = 2
+	-- Прапорець: докуди гравець добігав найдалі. Хто вже втікав, тому він не потрібен.
+	local bestMark = marker("Best", "🚩")
+	bestMark.Visible = false
 
 	local function along(z)
 		return math.clamp((z - Config.START_Z) / Config.TRACK_LENGTH, 0, 1)
@@ -560,6 +563,9 @@ do
 		if core and root and root.Position.Z > Config.START_Z - 150 then
 			tornadoMark.Position = UDim2.fromScale(along(core.Position.Z + Config.TORNADO_RADIUS), 0.5)
 			meMark.Position = UDim2.fromScale(along(root.Position.Z), 0.5)
+			local best = player:GetAttribute("BestMeters") or 0
+			bestMark.Visible = best > 0 and best < Config.TRACK_LENGTH
+			bestMark.Position = UDim2.fromScale(along(Config.START_Z + best), 0.5)
 			bar.Visible = true
 		elseif bar.Visible then
 			bar.Visible = false

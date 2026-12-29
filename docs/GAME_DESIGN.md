@@ -91,6 +91,15 @@ After the first escape a see-through light blue figure runs next to the player i
 - It runs through everything and takes nothing. Beating it gives a "New record" message and a faster ghost next time, but no cups: a growing child beats it often, so cups would add up too fast.
 - A rebirth clears the record, because speed starts from zero.
 
+### Your best run
+
+For a player who has not escaped yet, the goal is to get further than last time. The game remembers the furthest point the tornado caught them at, in meters from the start, and saves it between visits.
+
+- Before each race a message says "🚩 Your best run: 850 m. Beat it!", and a 🚩 on the race bar at the top of the screen marks that spot next to the tornado, the runner and the finish.
+- Caught further than ever: a "⭐ New best run" message, and a ⭐ next to the distance in the results table. The first race only sets the mark. No cups or speed are given for it: the speed for the meters is already the reward.
+- After the first escape the best run is the whole track, so the message and the flag are gone; from then on the goal is the ghost with the best time.
+- A rebirth clears it together with the time record. A runner who resets their character or falls off the track sets no mark.
+
 ### Tornado
 
 | | Formula | Level 1 | Level 5 |
