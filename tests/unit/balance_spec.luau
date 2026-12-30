@@ -200,7 +200,46 @@ end
 -- Завдання дня -----------------------------------------------------------
 between("QUEST_REWARD", Config.QUEST_REWARD, 1, 5)
 between("QUEST_ALL_BONUS", Config.QUEST_ALL_BONUS, 0, 10)
-check("завдань рівно шість (на це розраховує вибір завдань дня)", #Config.QUESTS == 6)
+check("завдань не менше трьох: щодня діють три", #Config.QUESTS >= 3)
+do
+	-- Вибір завдань дня (Config.questsForDay) повторюється через #QUESTS днів, тож досить перевірити стільки діб
+	local count = #Config.QUESTS
+	local used, usedCount = {}, 0
+	local proper, changing = true, true
+	local function sameTrio(a, b)
+		local inA = {}
+		for _, index in a do
+			inA[index] = true
+		end
+		for _, index in b do
+			if not inA[index] then
+				return false
+			end
+		end
+		return true
+	end
+	for day = 0, count - 1 do
+		local picks = Config.questsForDay(day)
+		if #picks ~= 3 or picks[1] == picks[2] or picks[1] == picks[3] or picks[2] == picks[3] then
+			proper = false
+		end
+		for _, index in picks do
+			if Config.QUESTS[index] == nil then
+				proper = false
+			elseif not used[index] then
+				used[index] = true
+				usedCount += 1
+			end
+		end
+		-- Учорашня й позавчорашня трійки мають бути інші: шість завдань давали ті самі дві трійки через день
+		if sameTrio(picks, Config.questsForDay(day + 1)) or sameTrio(picks, Config.questsForDay(day + 2)) then
+			changing = false
+		end
+	end
+	check("завдання дня: щодня три різні завдання зі списку", proper)
+	check("завдання дня: кожне завдання колись трапляється", usedCount == count, ("%d із %d"):format(usedCount, count))
+	check("завдання дня: трійка не повторюється ні завтра, ні післязавтра", changing)
+end
 do
 	local seen = {}
 	for i, quest in Config.QUESTS do

@@ -40,7 +40,6 @@ Gems of power (the owner's idea): a gem changes what happens to an obstacle on i
 
 Small ideas the factory noticed by itself and has not done yet.
 
-- [ ] A seventh daily quest ("Run in 3 races"), so the three quests of the day stop alternating between the same two sets. Needs the owner: `tests/unit/balance_spec.luau` requires exactly six quests
 - [ ] Decide whether a cup picked up on the track in a golden race should count double. The event says "cups ×2", but only the finish reward is doubled; a track cup still gives +1. A balance decision for the owner
 - [ ] Lucky cup: one of the three cups at the edge of the track is bigger and golden and gives 2 cups. Easy, adds little; goes together with the golden-race decision above
 
@@ -68,6 +67,7 @@ Ideas from the 2026-12-24 brainstorm (Claude and Gemini) that we do not plan, wi
 
 Here the factory records what is already in the game, with the date.
 
+- [x] 2026-12-30: (from "Factory ideas") a seventh daily quest, "Run in 3 races"; a caught race counts too. The three quests of the day are now different every day of the week; with six quests the same two sets took turns
 - [x] 2026-12-28: (factory's own idea) Candy trail for 60 cups (+40), pricier than the Star trail (35, +30), so the Trails tab has something to save for again
 - [x] 2026-12-27: (factory's own find, a bug) a speed boost, a shield or a cup is no longer put where a heavy obstacle stands: the boost and the shield take a free lane, the cup another spot; before, about two races out of three had a pickup with a crate right on it
 - [x] 2026-12-26: (factory's own find, a bug) the third row of gems stands 2850 studs after the start instead of 2800, halfway between two rows of heavy obstacles like the other two rows; before, a heavy obstacle could stand up to 5 studs in front of a gem

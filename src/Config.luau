@@ -251,7 +251,7 @@ Config.FRIEND_CUPS = 1
 Config.GIFT_MINUTES = 5
 Config.GIFTS = { 1, 2, 3 } -- кубків у першому, другому і третьому подарунку дня
 
--- Щоденні завдання: щодня діють три з цих шести (парні й непарні дні чергуються)
+-- Щоденні завдання: щодня діють три з цих семи, і щодня трійка інша (див. Config.questsForDay)
 Config.QUEST_REWARD = 2 -- кубків за одне завдання
 Config.QUEST_ALL_BONUS = 3 -- ще кубків, коли виконано всі три
 Config.QUESTS = {
@@ -261,6 +261,7 @@ Config.QUESTS = {
 	{ id = "pickups", text = "Grab 8 pickups in races", goal = 8 },
 	{ id = "combo", text = "Get a x3 combo on a treadmill", goal = 1 },
 	{ id = "event", text = "Escape in a race with an event", goal = 1 },
+	{ id = "races", text = "Run in 3 races", goal = 3 }, -- рахується й забіг, де торнадо спіймало
 }
 
 -- Альбом наліпок: кожну отримують один раз і назавжди. Ідуть рядками по STICKERS_PER_ROW, за повний рядок є кубки.
@@ -331,6 +332,17 @@ function Config.tutorialFinished(saved, totalCups, speed, rebirths)
 		return false
 	end
 	return totalCups > 0 or speed >= Config.TUTORIAL_SKIP_SPEED
+end
+
+-- Номери трьох завдань дня в Config.QUESTS. day — номер доби. Щодня починаємо з наступного завдання
+-- й беремо через одне. Коли завдань сім, трійка повторюється лише через тиждень; коли їх було шість,
+-- чергувались ті самі дві трійки.
+function Config.questsForDay(day)
+	local picks = {}
+	for k = 0, 2 do
+		picks[k + 1] = (day + k * 2) % #Config.QUESTS + 1
+	end
+	return picks
 end
 
 -- Скільки очок швидкості треба для наступного переродження

@@ -406,6 +406,12 @@ local function main()
 			return HttpService:JSONDecode(player:GetAttribute("Quests"))
 		end)
 		check("quests: three today", ok and type(list) == "table" and #list == 3, player:GetAttribute("Quests"))
+		local picks = Config.questsForDay(math.floor(os.time() / 86400))
+		local asPicked = ok and type(list) == "table" and #list == 3
+		for i, index in picks do
+			asPicked = asPicked and list[i].text == Config.QUESTS[index].text
+		end
+		check("quests: today's three are the ones Config.questsForDay picks", asPicked, table.concat(picks, ","))
 		local button = hudGui:FindFirstChild("QuestsButton")
 		local panel = hudGui:FindFirstChild("QuestsPanel")
 		check("quests: button with counter", button ~= nil and string.match(button.Text, "Quests %d/3") ~= nil, button and button.Text)
@@ -964,6 +970,12 @@ local function main()
 			table.insert(texts, ("%s %d/%d %s"):format(q.text, q.progress, q.goal, tostring(q.done)))
 		end
 		check("quests: at least two done after all rounds", done >= 2, table.concat(texts, " ; "))
+		-- Завдання «Run in 3 races» діє не щодня. Коли діє, вісім забігів (сім утеч і один спійманий) його виконують.
+		for _, q in list do
+			if q.text == "Run in 3 races" then
+				check("quests: races counted, caught ones too", q.done == true and q.progress == q.goal, q.progress)
+			end
+		end
 		check("quests: rewards announced", countNotes("Quest done") == done, countNotes("Quest done"))
 		check("race bar hidden in lobby", player.PlayerGui.TornadoHUD.RaceBar.Visible == false, "")
 	end
