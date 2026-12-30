@@ -34,6 +34,7 @@ Language.UKRAINIAN = {
 	{ "Grab 8 pickups in races", "Збери 8 бонусів на трасі" },
 	{ "Get a x3 combo on a treadmill", "Набери комбо x3 на доріжці" },
 	{ "Escape in a race with an event", "Втечи в забігу з подією" },
+	{ "Run in 3 races", "Пробіжи в 3 забігах" },
 	{ "Train on a treadmill", "Потренуйся на доріжці" },
 	{ "Run in a race", "Пробіжи в забігу" },
 	{ "Escape the tornado", "Втечи від торнадо" },

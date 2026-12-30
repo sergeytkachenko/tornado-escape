@@ -1380,9 +1380,8 @@ end
 
 local function newQuests(day)
 	local list = {}
-	for k = 0, 2 do
-		local def = Config.QUESTS[(day + k * 2) % #Config.QUESTS + 1]
-		table.insert(list, { def = def, progress = 0, done = false })
+	for _, index in Config.questsForDay(day) do
+		table.insert(list, { def = Config.QUESTS[index], progress = 0, done = false })
 	end
 	return list
 end
@@ -3163,6 +3162,7 @@ local function catchPlayer(p, hum, root)
 	sfxEvent:FireClient(p, "caught")
 	notifyEvent:FireClient(p, ("The tornado caught you! +%d ⚡ for %d m"):format(bonus, dist), Color3.fromRGB(255, 90, 90))
 	tutorialRaced(p)
+	questAdd(p, "races", 1)
 	questAdd(p, "meters", dist)
 	award(p, { "race" })
 	task.delay(2, function()
@@ -3376,6 +3376,7 @@ local function finishPlayer(p, elapsed)
 	recordTime(p, elapsed)
 	tutorialRaced(p)
 	questAdd(p, "win", 1)
+	questAdd(p, "races", 1)
 	questAdd(p, "meters", Config.TRACK_LENGTH)
 	if roundEvent ~= "none" then
 		questAdd(p, "event", 1)
