@@ -2777,6 +2777,22 @@ local function pickEvent()
 	return "none"
 end
 
+-- Спокійний перший забіг: поки всі бігуни ще проходять навчання, подій немає, лише «тікай від торнадо».
+-- Рахуємо такі забіги за візит, щоб новачок, який так і не тренувався, теж побачив події.
+local calmRaces = setmetatable({}, { __mode = "k" }) -- [player] = скільки спокійних забігів уже було
+local function calmRace(runners)
+	for _, p in runners do
+		local s = stats[p]
+		if not s or s.tutorialDone or (calmRaces[p] or 0) >= Config.CALM_FIRST_RACES then
+			return false
+		end
+	end
+	for _, p in runners do
+		calmRaces[p] = (calmRaces[p] or 0) + 1
+	end
+	return true
+end
+
 -- Тема траси: луг або один зі світів, які купив хтось із гравців на сервері
 local lastTheme = "meadow"
 local function pickTheme()
@@ -3460,7 +3476,7 @@ local function runRound()
 	lastTheme = themeId
 	local event = ReplicatedStorage:GetAttribute("ForceEvent")
 	if type(event) ~= "string" or (event ~= "none" and not Config.EVENTS[event]) then
-		event = pickEvent()
+		event = if calmRace(runners) then "none" else pickEvent()
 	end
 	goldenRound = event == "golden"
 	roundEvent = event

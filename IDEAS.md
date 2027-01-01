@@ -68,6 +68,7 @@ Ideas from the 2026-12-24 brainstorm (Claude and Gemini) that we do not plan, wi
 
 Here the factory records what is already in the game, with the date.
 
+- [x] 2027-01-01: (factory's own idea) a calm first race: while every runner is still in the tutorial, the race has no event (at most two such races a visit), so a newcomer's first race is only "run from the tornado"
 - [x] 2026-12-28: (factory's own idea) Candy trail for 60 cups (+40), pricier than the Star trail (35, +30), so the Trails tab has something to save for again
 - [x] 2026-12-27: (factory's own find, a bug) a speed boost, a shield or a cup is no longer put where a heavy obstacle stands: the boost and the shield take a free lane, the cup another spot; before, about two races out of three had a pickup with a crate right on it
 - [x] 2026-12-26: (factory's own find, a bug) the third row of gems stands 2850 studs after the start instead of 2800, halfway between two rows of heavy obstacles like the other two rows; before, a heavy obstacle could stand up to 5 studs in front of a gem
