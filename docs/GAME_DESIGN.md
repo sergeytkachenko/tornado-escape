@@ -148,6 +148,8 @@ A race may get one event:
 
 A slowed player runs at 0.35 of their speed for a few seconds.
 
+A newcomer's first races are calm: while every player in a race is still in the tutorial, the race gets no event. This holds for the first two such races of a visit (`Config.CALM_FIRST_RACES`), so a child who never trains still sees events later. Bots do not count. If at least one runner has finished the tutorial, the event is picked as usual.
+
 ### Track themes
 
 The meadow is always there. Desert, winter and city appear once someone on the server has bought that world.
